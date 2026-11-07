@@ -20,8 +20,8 @@ def softplus(z): return ca.fmax(z, 0) + ca.log1p(ca.exp(-ca.fabs(z)))
 def sigmoid(z): return ca.if_else(z >= 0, 1 / (1 + ca.exp(-z)), ca.exp(z) / (1 + ca.exp(z)))
 
 class AMPred3:
-    def __init__(self, k=C["contact"]["k_N_m"], c=C["contact"]["c_pred_Ns_m"], mu=C["contact"]["mu"], eps_g=1e-5, eps_F=1e-3, v_eps=2e-3, coupling="full"):
-        self.k, self.c, self.mu, self.eps_g, self.eps_F, self.v_eps, self.coupling = k, c, mu, eps_g, eps_F, v_eps, coupling
+    def __init__(self, k=C["contact"]["k_N_m"], c=C["contact"]["c_pred_Ns_m"], mu=C["contact"]["mu"], eps_g=1e-5, eps_F=1e-3, v_eps=2e-3, coupling="full", payload=None):
+        self.k, self.c, self.mu, self.eps_g, self.eps_F, self.v_eps, self.coupling = k, c, mu, eps_g, eps_F, v_eps, coupling; self.payload = payload          # payload: diagnostic true-model positive control only, {"kg", "pos_hand_m"} as in the plant mismatch
         S, ch, P, Sv = C["supplied"], C["chain_m"], C["propulsion"], C["servo"]; self.nx, self.nu, self.nd = 23, 7, 2; self.P = P
         self.kf = P["f_max_N"] / P["omega_max_rad_s"] ** 2; self.om_max = P["omega_max_rad_s"]; self.om_min = np.sqrt(P["f_min_N"] / self.kf); self.tau_c = Sv["continuous_torque_Nm"]; self.D = C["joint_damping_Nms_per_rad"]
         self.r_pad = C["pad"]["radius_m"]; self.x_wall = C["wall_x_m"]; beta = np.radians(C["wrist_beta_deg"]); mx = C["mount_x_m"]; mA, cA, IA = airframe_inertial(C, mx)
@@ -32,6 +32,8 @@ class AMPred3:
         R3 = R2 @ Ry(q[2]); o4 = o3 + R3 @ ca.DM([0, 0, -ch["forearm"]]); Rh = R3 @ Ry(beta); axes = [ez, R1 @ ey, R2 @ ey]; origins = [o1, o2, o3]; r_pad = o4 + Rh @ ca.DM(C["pad"]["centre_hand_m"])
         bodies = [(mA, ca.DM(cA), ca.DM.eye(3), IA, 0), (S["link1"]["mass_kg"], o1 + R1 @ ca.DM(S["link1"]["com_m"]), R1, np.diag(S["link1"]["I_diag"]), 1), (S["link2"]["mass_kg"], o2 + R2 @ ca.DM(S["link2"]["com_m"]), R2, np.diag(S["link2"]["I_diag"]), 2),
                   (S["link3"]["mass_kg"], o3 + R3 @ ca.DM(S["link3"]["com_m"]), R3, np.diag(S["link3"]["I_diag"]), 3), (S["hand"]["mass_kg"], o4 + Rh @ ca.DM(S["hand"]["com_m"]), Rh, np.diag(S["hand"]["I_diag"]), 3)]
+        if payload:          # point mass of the plant mismatch (solid sphere r = 2 cm as in AMPlant3.apply_mismatch) fixed in the hand frame
+            bodies.append((payload["kg"], o4 + Rh @ ca.DM(payload["pos_hand_m"]), Rh, np.diag([0.4 * payload["kg"] * 0.02 ** 2] * 3), 3)); self.m_tot += payload["kg"]
         def jac(cpos, nj):                        # base-frame joint columns for the velocity of a point fixed in a body whose ancestors are joints 0..nj-1
             Jr = ca.horzcat(*[ca.cross(axes[j], cpos - origins[j]) if j < nj else ca.DM.zeros(3) for j in range(3)]); Jo = ca.horzcat(*[axes[j] if j < nj else ca.DM.zeros(3) for j in range(3)]); return Jr, Jo
         kin, kind = ca.vertcat(Q, q), ca.vertcat(quat_rate(Q, w), qd); M = ca.SX.zeros(9, 9); bvel = ca.SX.zeros(9); Gv = ca.SX.zeros(9)

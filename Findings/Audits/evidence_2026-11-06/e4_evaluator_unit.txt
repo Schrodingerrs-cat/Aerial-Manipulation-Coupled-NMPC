@@ -1,0 +1,16 @@
+clean                              all=True
+solver failures=3 fallback=0       all=True
+solver failures=3 fallback=3       all=False
+force spike 6 N                    all=False
+base excursion 25 mm               all=False
+tilt 20 deg                        all=False
+unexpected contact                 all=False
+3 contact losses                   all=False
+rotor reserve 0.1 N                all=False
+path RMS 5 mm                      all=False
+coverage 0.5                       all=False
+endpoint 8 mm                      all=False
+contact fraction 0.5               all=False
+aborted                            all=False
+retreat gap 20 mm                  all=False
+unexpected: 0

@@ -92,7 +92,7 @@ class AcadosNMPC:
         ocp.parameter_values = default_params(); so = ocp.solver_options; so.cost_scaling = np.ones(N + 1); so.integrator_type = "DISCRETE"
         so.nlp_solver_type = "SQP_RTI" if rti else "SQP"; so.hessian_approx = "GAUSS_NEWTON"; so.qp_solver = "PARTIAL_CONDENSING_HPIPM"; so.nlp_solver_max_iter = sqp_iters; so.qp_solver_iter_max = 100
         so.nlp_solver_tol_stat = so.nlp_solver_tol_eq = so.nlp_solver_tol_ineq = so.nlp_solver_tol_comp = 1e-4; so.globalization = "MERIT_BACKTRACKING" if not rti else "FIXED_STEP"; so.print_level = 0; so.levenberg_marquardt = 1e-4; so.ext_fun_compile_flags = "-O3 -march=native"
-        src = b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("am3_pred.py", "am3_nmpc.py")) + open(os.path.join(HERE, "..", "config", "am3_design_v3.json"), "rb").read() + repr((flavour, N, h, form.nsub, rti, sqp_iters, form.pr.k, form.pr.c, form.pr.mu, form.pr.coupling)).encode()
+        src = b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("am3_pred.py", "am3_nmpc.py")) + open(os.path.join(HERE, "..", "config", "am3_design_v3.json"), "rb").read() + repr((flavour, N, h, form.nsub, rti, sqp_iters, form.pr.k, form.pr.c, form.pr.mu, form.pr.coupling, getattr(form.pr, "payload", None))).encode()
         d = os.path.abspath(os.path.join(GEN_DIR, f"{name}_{hashlib.sha1(src).hexdigest()[:12]}")); os.makedirs(d, exist_ok=True); ocp.code_export_directory = d; stamp = os.path.join(d, "built"); self.build_dir = d
         with open(os.path.join(GEN_DIR, ".build.lock"), "w") as lk:                        # serial builds only
             fcntl.flock(lk, fcntl.LOCK_EX); fresh = os.path.exists(stamp); t0 = time.time()
