@@ -1,0 +1,32 @@
+{
+ "version": "v3",
+ "note": "Environment for the 2026-11-05 RL pilot: missed-cycle-correct corrector/EKF timeline, 65-dim observation, evaluator-based success, sparse/shaped reward, curriculum. Supersedes v2 for training; v2 is untouched. Authority multiplier OCRL_D_SCALE (default 1).",
+ "files": {
+  "ocrl/am3_ctrl_b.py": "d931b727aea0c4583a82ba6febbb4d87565dd220e982671afb904692252ab8b4",
+  "ocrl/am3_ctrl_b_v4.py": "92cfdce527034dd50f54881c9482906cdd6cbd193b1cb677001fe25d8966f4fd",
+  "ocrl/am3_ctrl_corr.py": "07b525330dfa68844e4f61b812a9e3ea463a6e4978f6f4f11a2132001e95ff01",
+  "ocrl/am3_ctrl_n.py": "1f8268aea19d86b062355ffc3f6db562a7f53cfa59fdb48e79a0d7484cc34cdc",
+  "ocrl/am3_curriculum.py": "1b486f9e319ffab1c1071a1e3918b5dd278d5f467afee6efff696a0f2c2edd68",
+  "ocrl/am3_ekf.py": "d8b980b0972a807005face38ba03250b2450bae5992c142b673e6ca831128d4b",
+  "ocrl/am3_episode.py": "d51311963bbe8b8f9151a757e66e9c13621521a3ad5eff94e5d534b36f115d39",
+  "ocrl/am3_eval.py": "52d481f1e5d7de8e0d6a93d9958e72b1130c3d4c1451b844cbad0be8b022e24d",
+  "ocrl/am3_free_motion.py": "4481a4a5139060223cfbf3e9b1774e20d0fb1f765214b28945a981d7b4b8763e",
+  "ocrl/am3_mismatch.py": "68513230581beae37b3fe138d99e7f7010affe9017a348e3dec9784539b56394",
+  "ocrl/am3_nmpc.py": "7800d7905c1753c179bcc1b8a516869641356429ebf4b75db0a990b0b810e178",
+  "ocrl/am3_path.py": "d80c3f4d3937ff5316988e92e41738a89de1667c60db7b551e9a56fdea00a56e",
+  "ocrl/am3_plant.py": "55d02eae2243523bf96c6d13a6ae2e2ab12e375c17fba7c1205c5c0fe2192e05",
+  "ocrl/am3_pred.py": "acf7d9e02aa1ec290d30e7cab58d2dd0f32b40e42a459369723ce33df61f6d6f",
+  "ocrl/am3_probe.py": "2adb50d7232b7be9ae057bade13e72dedf9a4a4a6f2a622a4796048782882619",
+  "ocrl/am3_record.py": "aeac562060614be5058f102531b38ff972e73766d5e2fc8a9776a0eed8b775bc",
+  "ocrl/am3_ref.py": "a52723e70cd98a4a5915fc328136f5dd509912412a615dc245f3e2803f1e5db7",
+  "ocrl/am3_rl.py": "e516281898dacf9fc62f0b0df51fd5a1f41572257bb37fbc5b67225c9a15e2dc",
+  "ocrl/am3_static.py": "79d12cc68017742be85d52b638b22bc3fc8f7a6bcaaa875c33c3f6c3cdf95452",
+  "ocrl/am3_task.py": "d76a3ceb5582875c9ecb8672893067e7587d83e25eeee0baa88bcaa52b6d4522",
+  "scripts/am3_train.py": "a7275a9ea90bb4f7def07c1283a1b2a79d80960d50760ccb7334beef39d0b9bd",
+  "scripts/am3_run.py": "c5161e0b761d828a88f12d740a96836ad6f9b98ec11bf414243367f58473ea98"
+ },
+ "python": "3.10.12",
+ "mujoco": "3.10.0",
+ "casadi": "3.8.1",
+ "numpy": "2.2.6"
+}

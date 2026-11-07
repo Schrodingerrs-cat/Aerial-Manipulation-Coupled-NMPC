@@ -21,7 +21,8 @@ W = {"free":    (2.0, 1.0, 6.0, 2.0, 0.3, 1.0, 0.2, 0.3),
      "contact":  (2.0, 1.0, 6.0, 2.0, 0.3, 1.0, 0.2, 0.3),
      "trace":    (3.0, 1.5, 6.0, 2.0, 0.3, 1.0, 0.2, 0.3)}
 PH_W = dict(hover="free", position="free", approach="approach", recover="approach", settle="contact", settle_resume="contact", trace="trace", endhold="contact", release="contact", retreat="free", done="free")
-D_MAX = np.array([0.5, 0.10]); D_RATE = np.array([0.25, 0.05])            # correction channels (used by D/L only)
+D_SCALE = float(os.environ.get("OCRL_D_SCALE", 1.0))          # authority multiplier for the correction limits (1 = original +-0.5 N / +-0.10 Nm)
+D_MAX = D_SCALE * np.array([0.5, 0.10]); D_RATE = D_SCALE * np.array([0.25, 0.05])            # correction channels (used by D/L only)
 
 class Formulation:
     def __init__(self, pred: AMPred3, N=10, h=0.02, nsub=4):

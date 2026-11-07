@@ -299,6 +299,8 @@ Use measured-contact persistence/hysteresis and bounded recovery. During loss, p
 
 ## 8. Classical and learned correction after nominal validation
 
+The [5 November implementation handoff](Findings/Planning/Next_phase_2026-11-05.md) expands this stage into observer validation and parallel SAC/PPO experiments on Turing, comparing sparse/shaped rewards and curriculum/full-distribution training. It includes configurable correction authority and separately labeled extensions; the primary two-channel proposal comparison below remains the reference experiment.
+
 Retain the proposal's correction contract in the coupled predictor:
 
 \[
