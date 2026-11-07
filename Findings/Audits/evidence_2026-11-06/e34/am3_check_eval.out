@@ -1,0 +1,96 @@
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+{
+ "baseline": {
+  "passes": {
+   "no_abort": true,
+   "base_max": true,
+   "tilt": true,
+   "trace_metrics_present": true,
+   "retreat_clear": true,
+   "path_tracking_rms": true,
+   "coverage": true,
+   "endpoint": true,
+   "contact_fraction": true,
+   "force_peak": true,
+   "no_unexpected_contact": true,
+   "recovery": true,
+   "rotor_reserve": true,
+   "solver": true,
+   "all": true
+  },
+  "completed": true
+ },
+ "drifting_base": {
+  "passes": {
+   "base_max": false,
+   "all": false
+  },
+  "all": false,
+  "key": {
+   "base_max": 30.40469266388719,
+   "coverage": 1.0,
+   "valid_fraction": 1.0,
+   "completed": true,
+   "over_period": 1.0
+  }
+ },
+ "detached_tool_in_trace": {
+  "passes": {
+   "coverage": false,
+   "contact_fraction": false,
+   "all": false
+  },
+  "all": false,
+  "key": {
+   "base_max": 0.4181842677939905,
+   "coverage": 0.0,
+   "valid_fraction": 0.0,
+   "completed": true,
+   "over_period": 1.0
+  }
+ },
+ "partial_path": {
+  "passes": {
+   "no_abort": false,
+   "trace_metrics_present": false,
+   "retreat_clear": false,
+   "all": false
+  },
+  "all": false,
+  "key": {
+   "base_max": 0.28100044242930966,
+   "coverage": null,
+   "valid_fraction": 1.0,
+   "completed": false,
+   "over_period": 1.0
+  }
+ },
+ "deadline_overruns": {
+  "passes": {},
+  "all": true,
+  "key": {
+   "base_max": 0.4181842677939905,
+   "coverage": 1.0,
+   "valid_fraction": 1.0,
+   "completed": true,
+   "over_period": 1.0
+  }
+ },
+ "free_arm_metre_error": {
+  "passes": {
+   "free_pad_tracking_rms": false,
+   "all": false
+  }
+ },
+ "wall_missing_trace_metrics": {
+  "passes": {
+   "trace_metrics_present": false,
+   "all": false
+  }
+ }
+}

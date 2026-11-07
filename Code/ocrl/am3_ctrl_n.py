@@ -8,9 +8,9 @@ from ocrl.am3_task import BASE, CP
 
 class NMPC:
     period = 0.02
-    def __init__(self, coupling="full", N=10, h=0.02, nsub=4, solver="acados", rti=True, sqp_iters=30, name=None):
-        self.name = name or ("N" if coupling == "full" else "N_decoupled"); self.N, self.h = N, h; self.form = Formulation(AMPred3(coupling=coupling), N=N, h=h, nsub=nsub)
-        self.solver = AcadosNMPC(self.form, rti=rti, name=f"am3_{coupling}_N{N}", sqp_iters=sqp_iters) if solver == "acados" else IpoptNMPC(self.form); self.is_acados = solver == "acados"; self.d = np.zeros(2)
+    def __init__(self, coupling="full", N=10, h=0.02, nsub=4, solver="acados", rti=True, sqp_iters=30, name=None, payload=None):
+        self.name = name or ("N" if coupling == "full" else "N_decoupled"); self.N, self.h = N, h; self.form = Formulation(AMPred3(coupling=coupling, payload=payload), N=N, h=h, nsub=nsub)
+        self.solver = AcadosNMPC(self.form, rti=rti, name=f"am3_{coupling}_N{N}" + ("_tm" if payload else ""), sqp_iters=sqp_iters) if solver == "acados" else IpoptNMPC(self.form); self.is_acados = solver == "acados"; self.d = np.zeros(2)
     def reset(self, x0, u0, task):
         self.u_pend = np.asarray(u0, float).copy(); self.Xg = np.tile(np.asarray(x0, float)[:, None], (1, self.N + 1)); self.Ug = np.tile(self.u_pend[:, None], (1, self.N)); self.n_fail = 0
         if self.is_acados: self.solver.reset()

@@ -6,7 +6,7 @@ import os, json, copy, numpy as np
 from ocrl.am3_pred import C
 from ocrl.am3_path import line_path, circle_path, rounded_polygon, min_jerk, reference
 
-HERE = os.path.dirname(os.path.abspath(__file__)); TASK = json.load(open(os.path.join(HERE, "..", "config", "am3_task_v1.json"))); CP = TASK["contact_policy"]
+HERE = os.path.dirname(os.path.abspath(__file__)); TASK = json.load(open(os.path.join(HERE, "..", "config", os.environ.get("OCRL_TASK_CONFIG", "am3_task_v1.json")))); CP = TASK["contact_policy"]          # default = the baseline task; OCRL_TASK_CONFIG selects a separately versioned pose ablation
 XW, R_PAD = C["wall_x_m"], C["pad"]["radius_m"]; BASE = np.array(TASK["base_ref_world"]); YZ0 = np.array(TASK["patch_centre_world_yz_m"]); DELTA = CP["indentation_ref_m"]
 SMOOTH = lambda x: 3 * np.clip(x, 0, 1) ** 2 - 2 * np.clip(x, 0, 1) ** 3
 
