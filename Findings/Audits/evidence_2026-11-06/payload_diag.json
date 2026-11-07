@@ -1,0 +1,1142 @@
+[
+ {
+  "id": "mm_train_000",
+  "path": "line",
+  "kg": 0.0414,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.279999999987064,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 2.496351616194865,
+  "tilt_max_before": 2.827251618368217,
+  "rotor_f_range": [
+   1.085312048737769,
+   7.216423956228553
+  ],
+  "tau_util_max": 0.7181719025388625
+ },
+ {
+  "id": "mm_train_005",
+  "path": "rounded_triangle",
+  "kg": 0.0939,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 40 deg, base error 95 mm",
+  "t_end": 1.3000000000000178,
+  "t_div": 0.5599999999999661,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.263765198745567,
+  "tilt_max_before": 3.575937031385574,
+  "rotor_f_range": [
+   2.2246597645580284,
+   6.111586442814359
+  ],
+  "tau_util_max": 0.4533172701523046
+ },
+ {
+  "id": "mm_train_010",
+  "path": "line",
+  "kg": 0.0328,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.279999999987064,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 1.7269301612871988,
+  "tilt_max_before": 2.7893335052495347,
+  "rotor_f_range": [
+   1.2528604542328445,
+   6.989307525802751
+  ],
+  "tau_util_max": 0.6616218754717159
+ },
+ {
+  "id": "mm_train_015",
+  "path": "line",
+  "kg": 0.0724,
+  "ok": false,
+  "abort": "recovery timeout",
+  "t_end": 27.900000000042205,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": true,
+  "t_sat": 19.66000000000286,
+  "base_max_mm_before": 6.313848462440812,
+  "tilt_max_before": 2.2135383240716333,
+  "rotor_f_range": [
+   0.9176565590042435,
+   10.0
+  ],
+  "tau_util_max": 0.7787314357521082
+ },
+ {
+  "id": "mm_train_020",
+  "path": "line",
+  "kg": 0.0734,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 88 mm",
+  "t_end": 1.2600000000000044,
+  "t_div": 0.5399999999999683,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.34643217488388,
+  "tilt_max_before": 3.2718064302932928,
+  "rotor_f_range": [
+   2.379363420929597,
+   5.80422908151035
+  ],
+  "tau_util_max": 0.41697915775408845
+ },
+ {
+  "id": "mm_train_025",
+  "path": "line",
+  "kg": 0.0925,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 4.691527278535794,
+  "tilt_max_before": 0.7868123993148368,
+  "rotor_f_range": [
+   1.80565533513053,
+   6.480433917587275
+  ],
+  "tau_util_max": 0.6062784772442027
+ },
+ {
+  "id": "mm_train_030",
+  "path": "line",
+  "kg": 0.0487,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.579999999986365,
+  "t_div": 0.8799999999999308,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.01929781465178,
+  "tilt_max_before": 2.0498609714215075,
+  "rotor_f_range": [
+   2.4928041628659896,
+   5.368311382812866
+  ],
+  "tau_util_max": 0.36259795359380353
+ },
+ {
+  "id": "mm_train_035",
+  "path": "line",
+  "kg": 0.0855,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 1.0799999999999443,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.41018265830396,
+  "tilt_max_before": 3.175843803699311,
+  "rotor_f_range": [
+   2.312441299839825,
+   6.318883052129776
+  ],
+  "tau_util_max": 0.4555057416892826
+ },
+ {
+  "id": "mm_train_040",
+  "path": "line",
+  "kg": 0.0552,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.839999999985759,
+  "t_div": 0.759999999999944,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.187004527089066,
+  "tilt_max_before": 2.5612870688562857,
+  "rotor_f_range": [
+   2.353524909611603,
+   5.540786155790851
+  ],
+  "tau_util_max": 0.378214300626761
+ },
+ {
+  "id": "mm_train_045",
+  "path": "line",
+  "kg": 0.0434,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.25999999998711,
+  "t_div": 1.3600000000000378,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.473000516472922,
+  "tilt_max_before": 1.8981816577678272,
+  "rotor_f_range": [
+   2.5075077531288272,
+   5.6079039928055225
+  ],
+  "tau_util_max": 0.3734180994920685
+ },
+ {
+  "id": "mm_train_050",
+  "path": "rounded_triangle",
+  "kg": 0.047,
+  "ok": true,
+  "abort": null,
+  "t_end": 21.88000000001346,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 2.8950182683351726,
+  "tilt_max_before": 3.220576648386617,
+  "rotor_f_range": [
+   1.2833753546079765,
+   7.132750403624483
+  ],
+  "tau_util_max": 0.7267986391081533
+ },
+ {
+  "id": "mm_train_055",
+  "path": "rounded_triangle",
+  "kg": 0.067,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 2.0000000000002514,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.76912748358349,
+  "tilt_max_before": 0.765656307909269,
+  "rotor_f_range": [
+   2.3247264263796033,
+   5.773873193831952
+  ],
+  "tau_util_max": 0.4271399755453884
+ },
+ {
+  "id": "mm_train_060",
+  "path": "circle",
+  "kg": 0.0742,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 4.160716026717631,
+  "tilt_max_before": 0.5190046976445639,
+  "rotor_f_range": [
+   2.000132040802096,
+   6.120076106795689
+  ],
+  "tau_util_max": 0.6088248825107249
+ },
+ {
+  "id": "mm_train_065",
+  "path": "line",
+  "kg": 0.044,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.459999999986644,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 2.4123498167304445,
+  "tilt_max_before": 2.8403358163195893,
+  "rotor_f_range": [
+   1.00626335060896,
+   7.375817318641299
+  ],
+  "tau_util_max": 0.7072487448899063
+ },
+ {
+  "id": "mm_train_070",
+  "path": "circle",
+  "kg": 0.0709,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 5.258906728826912,
+  "tilt_max_before": 1.4988985428437038,
+  "rotor_f_range": [
+   1.2375685419040294,
+   8.247829498741158
+  ],
+  "tau_util_max": 0.7421533273269971
+ },
+ {
+  "id": "mm_train_075",
+  "path": "rounded_triangle",
+  "kg": 0.0597,
+  "ok": false,
+  "abort": "recovery timeout",
+  "t_end": 16.259999999986626,
+  "t_div": 0.6199999999999595,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.056709459296847,
+  "tilt_max_before": 2.877822086466656,
+  "rotor_f_range": [
+   2.343462145968416,
+   5.731469199329426
+  ],
+  "tau_util_max": 0.39247571336915155
+ },
+ {
+  "id": "mm_train_080",
+  "path": "circle",
+  "kg": 0.053,
+  "ok": true,
+  "abort": null,
+  "t_end": 22.520000000016516,
+  "t_div": 0.8999999999999286,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.37436686581179,
+  "tilt_max_before": 2.220297081803012,
+  "rotor_f_range": [
+   2.4672006317586126,
+   5.7826345254045295
+  ],
+  "tau_util_max": 0.36682722449314176
+ },
+ {
+  "id": "mm_train_085",
+  "path": "line",
+  "kg": 0.0851,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 5.177779230467563,
+  "tilt_max_before": 0.868687614366843,
+  "rotor_f_range": [
+   0.9131420863329732,
+   7.991887724341613
+  ],
+  "tau_util_max": 0.734892131275672
+ },
+ {
+  "id": "mm_train_090",
+  "path": "rounded_triangle",
+  "kg": 0.0833,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 0.6999999999999507,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.219117834257634,
+  "tilt_max_before": 3.1153675852813922,
+  "rotor_f_range": [
+   2.518831495459886,
+   5.752272571055351
+  ],
+  "tau_util_max": 0.4535549630823834
+ },
+ {
+  "id": "mm_train_095",
+  "path": "line",
+  "kg": 0.0654,
+  "ok": true,
+  "abort": null,
+  "t_end": 22.380000000015848,
+  "t_div": 0.5799999999999639,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.954782783289218,
+  "tilt_max_before": 3.06284932053916,
+  "rotor_f_range": [
+   2.4499465572054095,
+   5.698314786071962
+  ],
+  "tau_util_max": 0.40654963150696205
+ },
+ {
+  "id": "mm_train_100",
+  "path": "line",
+  "kg": 0.0944,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 40 deg, base error 149 mm",
+  "t_end": 1.4400000000000646,
+  "t_div": 1.0799999999999443,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.82308079891333,
+  "tilt_max_before": 3.210914224892023,
+  "rotor_f_range": [
+   2.1929078985952355,
+   6.391720208978273
+  ],
+  "tau_util_max": 0.48865635270513913
+ },
+ {
+  "id": "mm_train_105",
+  "path": "rounded_triangle",
+  "kg": 0.0492,
+  "ok": true,
+  "abort": null,
+  "t_end": 22.24000000001518,
+  "t_div": 0.5399999999999683,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.656810236245693,
+  "tilt_max_before": 2.9178942526966476,
+  "rotor_f_range": [
+   2.4526942937880825,
+   5.265884204274533
+  ],
+  "tau_util_max": 0.37179753101544605
+ },
+ {
+  "id": "mm_train_110",
+  "path": "line",
+  "kg": 0.0577,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.999999999985386,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 3.7372952085947975,
+  "tilt_max_before": 1.704856443503635,
+  "rotor_f_range": [
+   1.1925668714866684,
+   7.20103669563673
+  ],
+  "tau_util_max": 0.7501935465104558
+ },
+ {
+  "id": "mm_train_115",
+  "path": "line",
+  "kg": 0.0876,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 93 mm",
+  "t_end": 1.1399999999999644,
+  "t_div": 0.45999999999997704,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.965827292843287,
+  "tilt_max_before": 4.305813994687984,
+  "rotor_f_range": [
+   2.304712521950436,
+   5.789592123939036
+  ],
+  "tau_util_max": 0.4643880845157932
+ },
+ {
+  "id": "mm_train_120",
+  "path": "line",
+  "kg": 0.0463,
+  "ok": true,
+  "abort": null,
+  "t_end": 15.399999999986784,
+  "t_div": 0.5399999999999683,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.143602439960638,
+  "tilt_max_before": 2.8759485774439555,
+  "rotor_f_range": [
+   2.565737844712524,
+   5.208300466476113
+  ],
+  "tau_util_max": 0.3689943780003988
+ },
+ {
+  "id": "mm_train_125",
+  "path": "rounded_triangle",
+  "kg": 0.0555,
+  "ok": true,
+  "abort": null,
+  "t_end": 25.08000000002874,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 5.397876205081146,
+  "tilt_max_before": 3.1003054838843904,
+  "rotor_f_range": [
+   0.9419958386989142,
+   8.438611378424417
+  ],
+  "tau_util_max": 0.7557353196838771
+ },
+ {
+  "id": "mm_train_130",
+  "path": "line",
+  "kg": 0.0861,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 116 mm",
+  "t_end": 3.279999999999542,
+  "t_div": 1.0799999999999443,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.178285681084155,
+  "tilt_max_before": 3.0849093376899797,
+  "rotor_f_range": [
+   2.3812826309144612,
+   6.066676048453333
+  ],
+  "tau_util_max": 0.4563504686887628
+ },
+ {
+  "id": "mm_train_135",
+  "path": "line",
+  "kg": 0.0627,
+  "ok": true,
+  "abort": null,
+  "t_end": 17.359999999991878,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 5.018528768606584,
+  "tilt_max_before": 2.2906614868510924,
+  "rotor_f_range": [
+   0.8587216952967757,
+   7.6724326227655855
+  ],
+  "tau_util_max": 0.7577495144122092
+ },
+ {
+  "id": "mm_train_140",
+  "path": "circle",
+  "kg": 0.0401,
+  "ok": true,
+  "abort": null,
+  "t_end": 21.820000000013174,
+  "t_div": 1.4000000000000512,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.68810083516388,
+  "tilt_max_before": 1.544029534147051,
+  "rotor_f_range": [
+   2.4090578286096362,
+   5.3941026980637385
+  ],
+  "tau_util_max": 0.36063697965884756
+ },
+ {
+  "id": "mm_train_145",
+  "path": "line",
+  "kg": 0.0968,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 146 mm",
+  "t_end": 2.080000000000207,
+  "t_div": 1.600000000000118,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.97134416124895,
+  "tilt_max_before": 4.595058604448927,
+  "rotor_f_range": [
+   2.1253636897769823,
+   6.452300592569798
+  ],
+  "tau_util_max": 0.5221141652713468
+ },
+ {
+  "id": "mm_train_150",
+  "path": "rounded_triangle",
+  "kg": 0.0808,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 4.384286623974021,
+  "tilt_max_before": 0.8701089053539884,
+  "rotor_f_range": [
+   1.7580886192811216,
+   6.312299003626729
+  ],
+  "tau_util_max": 0.5905355077941692
+ },
+ {
+  "id": "mm_train_155",
+  "path": "circle",
+  "kg": 0.0713,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 0.5599999999999661,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.25000331356729,
+  "tilt_max_before": 3.0698119989766504,
+  "rotor_f_range": [
+   2.393756279930373,
+   5.917427288170349
+  ],
+  "tau_util_max": 0.41657745981198757
+ },
+ {
+  "id": "mm_train_160",
+  "path": "rounded_triangle",
+  "kg": 0.0525,
+  "ok": true,
+  "abort": null,
+  "t_end": 25.200000000029313,
+  "t_div": 1.0199999999999243,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.722263515418057,
+  "tilt_max_before": 2.0357766650477593,
+  "rotor_f_range": [
+   2.4657133151900177,
+   5.462029482697776
+  ],
+  "tau_util_max": 0.3951122869310662
+ },
+ {
+  "id": "mm_train_165",
+  "path": "rounded_triangle",
+  "kg": 0.0425,
+  "ok": true,
+  "abort": null,
+  "t_end": 21.88000000001346,
+  "t_div": 0.859999999999933,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.18148884115757,
+  "tilt_max_before": 1.972069479655159,
+  "rotor_f_range": [
+   2.470757588963629,
+   5.31809626708337
+  ],
+  "tau_util_max": 0.3506303008903536
+ },
+ {
+  "id": "mm_train_170",
+  "path": "rounded_triangle",
+  "kg": 0.0934,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 165 mm",
+  "t_end": 7.120000000002956,
+  "t_div": 0.49999999999997263,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.193659089607305,
+  "tilt_max_before": 3.8640179902472,
+  "rotor_f_range": [
+   2.25139015792056,
+   5.834288098887469
+  ],
+  "tau_util_max": 0.44788467814129185
+ },
+ {
+  "id": "mm_train_175",
+  "path": "circle",
+  "kg": 0.0854,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 43 deg, base error 126 mm",
+  "t_end": 4.179999999999363,
+  "t_div": 3.719999999999298,
+  "phase_div": "approach",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.00459226840897,
+  "tilt_max_before": 4.440671696978575,
+  "rotor_f_range": [
+   2.105924240175475,
+   7.025045054329773
+  ],
+  "tau_util_max": 0.503002865816365
+ },
+ {
+  "id": "mm_train_180",
+  "path": "circle",
+  "kg": 0.0401,
+  "ok": true,
+  "abort": null,
+  "t_end": 21.92000000001365,
+  "t_div": 0.759999999999944,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.707616790665178,
+  "tilt_max_before": 1.9903328040247437,
+  "rotor_f_range": [
+   2.530687175889696,
+   5.287546182731051
+  ],
+  "tau_util_max": 0.34460146487902704
+ },
+ {
+  "id": "mm_train_185",
+  "path": "line",
+  "kg": 0.0993,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 40 deg, base error 220 mm",
+  "t_end": 2.559999999999941,
+  "t_div": 2.040000000000229,
+  "phase_div": "position",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.3657973335111,
+  "tilt_max_before": 3.937371038342981,
+  "rotor_f_range": [
+   2.1108868537889034,
+   6.966316021971495
+  ],
+  "tau_util_max": 0.5472127950220377
+ },
+ {
+  "id": "mm_train_190",
+  "path": "circle",
+  "kg": 0.0369,
+  "ok": true,
+  "abort": null,
+  "t_end": 21.74000000001279,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 2.1775900902583536,
+  "tilt_max_before": 2.8874086532692824,
+  "rotor_f_range": [
+   1.2125400248517284,
+   7.037499224864819
+  ],
+  "tau_util_max": 0.6650514947398581
+ },
+ {
+  "id": "mm_train_195",
+  "path": "line",
+  "kg": 0.0853,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 0.49999999999997263,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.85176887772587,
+  "tilt_max_before": 3.7386810890746593,
+  "rotor_f_range": [
+   2.39953263599092,
+   5.889828101976411
+  ],
+  "tau_util_max": 0.4423236649978116
+ },
+ {
+  "id": "mm_train_200",
+  "path": "circle",
+  "kg": 0.085,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 220 mm",
+  "t_end": 2.539999999999952,
+  "t_div": 0.7799999999999419,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.141299926183834,
+  "tilt_max_before": 2.847527110895316,
+  "rotor_f_range": [
+   2.173705015994568,
+   6.011721592900685
+  ],
+  "tau_util_max": 0.48077972649916434
+ },
+ {
+  "id": "mm_train_205",
+  "path": "rounded_triangle",
+  "kg": 0.0955,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 73 mm",
+  "t_end": 2.4999999999999742,
+  "t_div": 0.7199999999999485,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.143352312736237,
+  "tilt_max_before": 3.090663448695255,
+  "rotor_f_range": [
+   2.256187065535363,
+   6.020934563769763
+  ],
+  "tau_util_max": 0.49733474177026854
+ },
+ {
+  "id": "mm_train_210",
+  "path": "rounded_triangle",
+  "kg": 0.0662,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": true,
+  "t_sat": 7.420000000003323,
+  "base_max_mm_before": 5.9974666792907945,
+  "tilt_max_before": 2.2237705174737568,
+  "rotor_f_range": [
+   0.6837860857981459,
+   10.0
+  ],
+  "tau_util_max": 0.7606414695579304
+ },
+ {
+  "id": "mm_train_215",
+  "path": "rounded_triangle",
+  "kg": 0.0992,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 73 mm",
+  "t_end": 4.179999999999363,
+  "t_div": 0.5599999999999661,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.237260499630278,
+  "tilt_max_before": 3.559951727172778,
+  "rotor_f_range": [
+   2.2034223101052888,
+   6.5674710732701875
+  ],
+  "tau_util_max": 0.45631722747060355
+ },
+ {
+  "id": "mm_train_220",
+  "path": "rounded_triangle",
+  "kg": 0.0819,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 4.31531424125849,
+  "tilt_max_before": 0.9510597398246092,
+  "rotor_f_range": [
+   1.8971267194674366,
+   6.332762576939714
+  ],
+  "tau_util_max": 0.5161197587531304
+ },
+ {
+  "id": "mm_train_225",
+  "path": "circle",
+  "kg": 0.0675,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": true,
+  "t_sat": 7.520000000003445,
+  "base_max_mm_before": 5.959836693093299,
+  "tilt_max_before": 1.8018996433349639,
+  "rotor_f_range": [
+   0.9284238479098136,
+   9.876474770135388
+  ],
+  "tau_util_max": 0.7419372302025158
+ },
+ {
+  "id": "mm_train_230",
+  "path": "rounded_triangle",
+  "kg": 0.0785,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 0.6799999999999529,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.12120987861755,
+  "tilt_max_before": 3.149582199302162,
+  "rotor_f_range": [
+   2.2649482258649782,
+   6.067111105941061
+  ],
+  "tau_util_max": 0.4405382093029464
+ },
+ {
+  "id": "mm_train_235",
+  "path": "circle",
+  "kg": 0.0664,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 0.5399999999999683,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.538231914801212,
+  "tilt_max_before": 2.859968329282893,
+  "rotor_f_range": [
+   2.53255410285775,
+   5.718439636667009
+  ],
+  "tau_util_max": 0.3945426434706349
+ },
+ {
+  "id": "mm_train_240",
+  "path": "line",
+  "kg": 0.0939,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 89 mm",
+  "t_end": 4.219999999999412,
+  "t_div": 0.47999999999997484,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.804806047735497,
+  "tilt_max_before": 4.180211715333921,
+  "rotor_f_range": [
+   2.231262860995433,
+   5.912003523235876
+  ],
+  "tau_util_max": 0.4830727116150145
+ },
+ {
+  "id": "mm_train_245",
+  "path": "circle",
+  "kg": 0.042,
+  "ok": true,
+  "abort": null,
+  "t_end": 22.000000000014033,
+  "t_div": 21.92000000001365,
+  "phase_div": "done",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.72009844411152,
+  "tilt_max_before": 2.645506458465547,
+  "rotor_f_range": [
+   1.2752965139814827,
+   6.855340921588159
+  ],
+  "tau_util_max": 0.6778542529355661
+ },
+ {
+  "id": "mm_train_250",
+  "path": "circle",
+  "kg": 0.0859,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 42 deg, base error 94 mm",
+  "t_end": 1.5200000000000913,
+  "t_div": 0.759999999999944,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.698106954573596,
+  "tilt_max_before": 2.922838263816501,
+  "rotor_f_range": [
+   2.2819428820720784,
+   6.0137154323617406
+  ],
+  "tau_util_max": 0.4786672701686753
+ },
+ {
+  "id": "mm_train_255",
+  "path": "rounded_triangle",
+  "kg": 0.0953,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 238 mm",
+  "t_end": 5.580000000001074,
+  "t_div": 0.6999999999999507,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 22.288626061701404,
+  "tilt_max_before": 3.092512049036797,
+  "rotor_f_range": [
+   2.16657755644736,
+   6.415588648909385
+  ],
+  "tau_util_max": 0.4563043780243488
+ },
+ {
+  "id": "mm_train_260",
+  "path": "line",
+  "kg": 0.0679,
+  "ok": true,
+  "abort": null,
+  "t_end": 24.880000000027785,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": true,
+  "t_sat": 10.919999999997225,
+  "base_max_mm_before": 6.210288173923706,
+  "tilt_max_before": 2.252928449906029,
+  "rotor_f_range": [
+   0.6564451427713492,
+   9.716187504368218
+  ],
+  "tau_util_max": 0.7656444187604121
+ },
+ {
+  "id": "mm_train_265",
+  "path": "circle",
+  "kg": 0.0381,
+  "ok": true,
+  "abort": null,
+  "t_end": 21.780000000012983,
+  "t_div": 0.7399999999999463,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.372654974934733,
+  "tilt_max_before": 1.882443285431838,
+  "rotor_f_range": [
+   2.437241732844435,
+   5.161894720941108
+  ],
+  "tau_util_max": 0.3342911576154676
+ },
+ {
+  "id": "mm_train_270",
+  "path": "rounded_triangle",
+  "kg": 0.0669,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 0.5999999999999617,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.89019059078522,
+  "tilt_max_before": 2.84686062778755,
+  "rotor_f_range": [
+   2.5074752041784496,
+   5.638901953539793
+  ],
+  "tau_util_max": 0.3926549600228394
+ },
+ {
+  "id": "mm_train_275",
+  "path": "rounded_triangle",
+  "kg": 0.0356,
+  "ok": true,
+  "abort": null,
+  "t_end": 21.560000000011932,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 2.501586894071814,
+  "tilt_max_before": 3.4269706244851137,
+  "rotor_f_range": [
+   1.1675503653272201,
+   7.028921140133058
+  ],
+  "tau_util_max": 0.7073874619772298
+ },
+ {
+  "id": "mm_train_280",
+  "path": "line",
+  "kg": 0.0872,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": null,
+  "phase_div": null,
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 4.981633149363377,
+  "tilt_max_before": 0.6858418863179732,
+  "rotor_f_range": [
+   1.87443853696199,
+   6.481588778415482
+  ],
+  "tau_util_max": 0.6653708823965853
+ },
+ {
+  "id": "mm_train_285",
+  "path": "circle",
+  "kg": 0.0491,
+  "ok": true,
+  "abort": null,
+  "t_end": 22.400000000015943,
+  "t_div": 0.8199999999999374,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.03203040165496,
+  "tilt_max_before": 2.229189456570334,
+  "rotor_f_range": [
+   2.409811791617279,
+   5.43890600423964
+  ],
+  "tau_util_max": 0.37331236569205356
+ },
+ {
+  "id": "mm_train_290",
+  "path": "line",
+  "kg": 0.0948,
+  "ok": false,
+  "abort": "loss of control (failsafe): tilt 41 deg, base error 152 mm",
+  "t_end": 2.300000000000085,
+  "t_div": 0.6799999999999529,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 21.534729637979243,
+  "tilt_max_before": 3.1179171525155476,
+  "rotor_f_range": [
+   2.217048206587649,
+   6.134985762149986
+  ],
+  "tau_util_max": 0.4966169950523767
+ },
+ {
+  "id": "mm_train_295",
+  "path": "line",
+  "kg": 0.0799,
+  "ok": false,
+  "abort": "no contact acquired",
+  "t_end": 10.999999999997039,
+  "t_div": 0.859999999999933,
+  "phase_div": "hover",
+  "sat_before_div": false,
+  "t_sat": null,
+  "base_max_mm_before": 20.183625707886893,
+  "tilt_max_before": 2.671779050713375,
+  "rotor_f_range": [
+   2.2953064951428668,
+   5.809070084753198
+  ],
+  "tau_util_max": 0.45051713451206876
+ }
+]

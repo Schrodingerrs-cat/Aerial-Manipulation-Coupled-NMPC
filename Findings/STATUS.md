@@ -87,3 +87,8 @@ Historical v2 (33 cm probe) gates, code and results were deleted in the 26 Oct c
 - Arm-motion study, 30 Oct: `Findings/Physics/arm_motion_vs_hover_2026-10-30.md`. Free-flight arm loops displace B 30-129 mm (N 0.3 mm); B loses control under a 2 Hz +-6 cm pad oscillation while N completes it, but that run includes a wall collision (8.13 N at 3.784 s); the clean case is the 6 cm, 2 Hz circle.
 - Arm-motion failure recordings, 30 Oct: oscillation (+-6 cm, ~2 Hz) and circle (r 6 cm, 2 Hz) in `Media_results/AM3_BvsN_arm_{oscillation,circle_2Hz}_B_loses_control_2026-10-30/`; B aborts in all seeds, N completes (circle: rotor change 80 %, near its limit). Mechanism not isolated.
 - Index of all 30 Oct work: `Findings/session_2026-10-30_index.md`. Scripts changed since freeze v2 (`am3_compare.py`, `am3_run.py`, `am3_arm_motion*.py`, `ocrl/am3_free_motion.py`, `am3_ctrl_b.py`, `am3_episode.py`); no freeze v3 yet; nothing committed.
+
+
+## 2026-11-06 audit and decision (see Findings/Audits/2026-11-06_AUDIT.md, 2026-11-06_PAYLOAD_CAUSALITY.md)
+- Task contract confirmed: Plan.md 25 Oct. RL stopped (array 2480224 cancelled, checkpoints archived); no new RL until the gates in the audit pass.
+- Payload: N loses control in hover at 75-100 g (and in some 43-53 g start configurations) after joint 2 reaches its upper operational limit; not a mismatch-code artefact, not a rotor/torque limit; the two correction channels span only ~5-8% of the payload's generalized-force error (quasi-static). Next gates: true-model positive control, evaluator tests (E4), feasibility/fidelity tables (E3).
