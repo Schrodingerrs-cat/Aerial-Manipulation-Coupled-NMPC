@@ -92,3 +92,5 @@ Historical v2 (33 cm probe) gates, code and results were deleted in the 26 Oct c
 ## 2026-11-06 audit and decision (see Findings/Audits/2026-11-06_AUDIT.md, 2026-11-06_PAYLOAD_CAUSALITY.md)
 - Task contract confirmed: Plan.md 25 Oct. RL stopped (array 2480224 cancelled, checkpoints archived); no new RL until the gates in the audit pass.
 - Payload: N loses control in hover at 75-100 g (and in some 43-53 g start configurations) after joint 2 reaches its upper operational limit; not a mismatch-code artefact, not a rotor/torque limit; the two correction channels span only ~5-8% of the payload's generalized-force error (quasi-static). Next gates: true-model positive control, evaluator tests (E4), feasibility/fidelity tables (E3).
+
+- 2026-11-07: true-model positive control passes the payload panel 22/22 (both poses); nominal N fails 11/11 in both poses (runaway only with the 7.9 deg joint-2 margin). Bounded time-varying two-channel witnesses: contact 2/2, propulsion 2/2, payload stabilised but no task pass. See `Findings/Audits/2026-11-06_AUDIT.md` addendum 2. RL still blocked.

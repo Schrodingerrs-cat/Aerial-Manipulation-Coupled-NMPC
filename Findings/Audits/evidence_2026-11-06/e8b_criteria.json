@@ -1,0 +1,83 @@
+[
+ {
+  "id": "mm_train_030",
+  "failed": [
+   "path_tracking_rms",
+   "coverage",
+   "endpoint",
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms_mm": 47.598886679613074,
+  "coverage": 0.0,
+  "endpoint_mm": 50.613072284475614,
+  "base_max": 2.886081595401546,
+  "contact_fraction": 0.6587134022159526,
+  "abort": null
+ },
+ {
+  "id": "mm_train_045",
+  "failed": [
+   "path_tracking_rms",
+   "coverage",
+   "endpoint"
+  ],
+  "track_rms_mm": 46.74611512284,
+  "coverage": 0.0,
+  "endpoint_mm": 49.904544623532225,
+  "base_max": 2.652820219217469,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_080",
+  "failed": [
+   "no_abort",
+   "trace_metrics_present",
+   "retreat_clear",
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms_mm": null,
+  "coverage": null,
+  "endpoint_mm": null,
+  "base_max": 2.670103671717586,
+  "contact_fraction": 0.1375295657565389,
+  "abort": null
+ },
+ {
+  "id": "mm_train_105",
+  "failed": [
+   "no_abort",
+   "trace_metrics_present",
+   "retreat_clear",
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms_mm": null,
+  "coverage": null,
+  "endpoint_mm": null,
+  "base_max": 9.180838776685846,
+  "contact_fraction": 0.13431315151192585,
+  "abort": null
+ },
+ {
+  "id": "mm_train_020",
+  "failed": [
+   "no_abort",
+   "base_max",
+   "tilt",
+   "trace_metrics_present",
+   "retreat_clear",
+   "contact_fraction",
+   "no_unexpected_contact",
+   "rotor_reserve"
+  ],
+  "track_rms_mm": null,
+  "coverage": null,
+  "endpoint_mm": null,
+  "base_max": 114.8598807693948,
+  "contact_fraction": NaN,
+  "abort": "no contact acquired"
+ }
+]
