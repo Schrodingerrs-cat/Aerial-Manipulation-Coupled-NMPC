@@ -14,8 +14,8 @@ def make_ctrl(name):
         if os.path.exists(r): e = json.load(open(r)); qs = np.r_[[e["p"]["sigma_mad"]] * 3, [e["att"]["sigma_mad"]] * 3, [e["v"]["sigma_mad"]] * 3, [e["w"]["sigma_mad"]] * 3, [e["q"]["sigma_mad"]] * 3, [e["qd"]["sigma_mad"]] * 3, [e["Om"]["sigma_mad"]] * 4]
         n.corrector = ClassicalCorrector(n.form.pr, n.form.step_d, q_state=qs); return n
     if name.startswith("L:"):
-        from stable_baselines3 import SAC; from ocrl.am3_ctrl_corr import CorrectedNMPC; from ocrl.am3_rl import PolicyCorrector
-        n = CorrectedNMPC(None, "L"); n.corrector = PolicyCorrector(SAC.load(os.path.join(HERE, "..", name[2:]), device="cpu"), n.form.pr); return n
+        from stable_baselines3 import SAC, PPO; from ocrl.am3_ctrl_corr import CorrectedNMPC; from ocrl.am3_rl import PolicyCorrector
+        path = os.path.join(HERE, "..", name[2:]); n = CorrectedNMPC(None, "L"); n.corrector = PolicyCorrector((PPO if "ppo_" in path else SAC).load(path, device="cpu"), n.form.pr); return n
     if name == "Z":
         from ocrl.am3_ctrl_corr import CorrectedNMPC, ZeroCorrector; return CorrectedNMPC(ZeroCorrector(), "Z")
     if name == "B4": from ocrl.am3_ctrl_b_v4 import BaselineBV4; return BaselineBV4()          # archived information-sharing B v4

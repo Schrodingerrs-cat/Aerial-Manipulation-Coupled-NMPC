@@ -40,6 +40,54 @@ An implementation is complete ONLY when:
 
 ---
 
+## Controller Failure Cases — MANDATORY STANDARD
+
+Applies to every experiment, evaluation and comparison of N (nominal NMPC), D (NMPC + classical correction/observer) and L (NMPC + learned residual correction). A controller failure is only claimed when the evidence meets all of the following.
+
+### A valid failure case must be
+
+- **Controller-specific:** attributable to the controller's modeling assumptions, prediction accuracy, estimation, optimization, robustness or decision-making, not to an unrelated implementation issue.
+- **Physically realistic:** plausible for the aerial contact task (drone + arm + wall).
+- **Task-relevant:** concerns the Plan.md objectives: holding the base reference, pad path tracking, maintaining contact / avoiding contact loss, contact-force limits and impact transients, rotor reserve, completing the tangential trace (the acceptance criteria). No probe/alignment objective exists in the current plan.
+- **Reproducible:** repeats across several initial conditions and seeds, not isolated runs.
+- **Feasible:** achievable within the actuator, dynamic and contact limits. An infeasible request is not controller deficiency.
+
+### Does NOT qualify as a failure case
+
+- Seed failures with no identifiable controller-level cause.
+- Failure to hover, stabilize, initialize or fly (basic flight).
+- Simulator bugs, numerical instability from incorrect implementation, solver configuration mistakes, invalid initial conditions.
+- Scaling velocities, forces, disturbances or trajectory aggressiveness by 10x/100x to manufacture failure.
+- Demands beyond the robot's physical capability, or unrealistically aggressive references.
+- Comparisons under different physical constraints or unequal computational budgets.
+
+Reaching a genuine physical limit is not automatically a design deficiency; a valid failure exposes a meaningful limitation under realistic, feasible conditions.
+
+### Required for every proposed failure case
+
+1. Describe the physical scenario and why it is realistic.
+2. Name the controller assumption or mechanism expected to fail.
+3. Give the predicted failure mechanism (mathematical or physical).
+4. Show the task remains feasible.
+5. Define measurable failure criteria (use the common evaluator / acceptance version).
+6. Run nominal NMPC and record its actual behavior.
+7. Repeat across multiple seeds and initial conditions.
+8. Compare against appropriate baselines under identical conditions.
+9. Decide whether the cause is the controller rather than implementation, tuning or infeasibility.
+10. Document evidence: trajectories, tracking errors, contact forces, control inputs, constraint violations, solver diagnostics.
+
+Do not label a result a controller failure until the results support it.
+
+### Learned NMPC (L)
+
+The same standards apply. If L fails, identify the limitation of that architecture; do not blame seeds, simulator instability or an unrealistic task. If L beats N (or D), explain why the learned component produces the improvement: check that the residual corrects a meaningful prediction error the nominal model cannot represent, not only that the metrics are better.
+
+### Scientific integrity
+
+Do not manufacture failure cases to justify an architecture. Always label each claim as one of: hypothesized failure mechanism; experimentally observed failure; validated controller limitation; physically infeasible task; implementation or simulation failure.
+
+---
+
 ## Code Quality — KEEP IT SIMPLE
 
 Write clean, minimal, readable, and auditable code.

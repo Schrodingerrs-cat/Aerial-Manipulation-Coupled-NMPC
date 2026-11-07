@@ -1,0 +1,117 @@
+{
+ "controller": "N",
+ "path": "free_circ_A0.06_f3.0",
+ "seed": 0,
+ "abort": [
+  6.2400000000018805,
+  "loss of control (failsafe): tilt 41 deg, base error 54 mm"
+ ],
+ "t_end": 6.220000000001856,
+ "wall_s": 38.67090344429016,
+ "base": {
+  "rms_mm": 42.01498755370447,
+  "max_mm": 102.56040891087109,
+  "final_mm": 51.296806405244006,
+  "vel_max": 0.5728418776986535,
+  "settle_s": 6.220000000001856
+ },
+ "com": {
+  "range_mm": [
+   76.1669731581035,
+   141.58848241690094,
+   86.92222020595608
+  ],
+  "rms_dev_mm": 37.00179956243734
+ },
+ "attitude": {
+  "tilt_max_deg": 38.31040776884349,
+  "tilt_rms_deg": 12.9244129447011,
+  "omega_max": 10.75641521841114
+ },
+ "pad_vs_reference": {
+  "rms_mm": 18.311954320665272,
+  "max_mm": 59.529968889571
+ },
+ "contact": {
+  "valid_fraction": NaN,
+  "longest_s": 0.0,
+  "detached_intervals_s": [],
+  "detached_total_s": 0.0,
+  "losses": 0,
+  "recovery_s": 0.0,
+  "recoveries": [],
+  "peak_Fn_N": 0.0,
+  "impulse_Ns": 0.0,
+  "peak_ft_N": 0.0,
+  "Fn_mean_trace_N": 0.0,
+  "Fn_std_trace_N": 0.0,
+  "unexpected": [
+   [
+    "finger_l",
+    "prop1"
+   ],
+   [
+    "pad",
+    "prop1"
+   ],
+   [
+    "prop1",
+    "wall"
+   ]
+  ],
+  "unexpected_first": [
+   4.197999999999385,
+   [
+    [
+     "prop1",
+     "wall"
+    ],
+    [
+     "prop1",
+     "wall"
+    ],
+    [
+     "prop1",
+     "wall"
+    ]
+   ]
+  ]
+ },
+ "actuation": {
+  "tau_util_max": [
+   0.3898501984430545,
+   1.0,
+   0.5443680130651168
+  ],
+  "rotor_force_min_N": 0.13306530553088491,
+  "rotor_force_max_N": 9.905858393137404,
+  "rotor_reserve_up_N": 0.0941416068625962,
+  "rotor_reserve_down_N": 0.03306530553088491,
+  "qd_max": [
+   5.609468457524912,
+   6.876875903943757,
+   3.2670176654060272
+  ],
+  "cmd_clip_fraction": 1.0
+ },
+ "solver": {
+  "failures": 0,
+  "retries": 0,
+  "fallback": 0,
+  "slack_max": 5.449247019233949
+ },
+ "timing": {
+  "median_ms": 16.613245999906212,
+  "p95_ms": 39.238892349385424,
+  "p99_ms": 40.786388930719106,
+  "max_ms": 42.139886998484144,
+  "period_ms": 20.0,
+  "over_period_fraction": 0.10256410256410256,
+  "injected_misses": 0
+ },
+ "final_gap_mm": null,
+ "completed": false,
+ "command": "scripts/am3_compare.py AM3_BvsN_arm_circle_3Hz_N_and_B_lose_control_2026-11-05 free_circ_A0.06_f3.0 --seed 0",
+ "source_hash": "a745eaf7af1b",
+ "miss_p": 0.0
+}

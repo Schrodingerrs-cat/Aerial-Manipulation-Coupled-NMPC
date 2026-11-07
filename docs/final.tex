@@ -1,0 +1,469 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% Progress report, prepared 5 November 2026 from repository evidence.
+% Diagrams and plot coordinates are in this file; media images are in images/.
+% Compile with pdflatex twice (IEEEtran, TikZ and PGFPlots required).
+% Compile from docs/: pdflatex final.tex (twice).
+% On Overleaf upload final.tex and the images/ directory together.
+% No bibliography files, shell escape or simulation are required.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\graphicspath{{images/}{docs/images/}}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\pgfplotsset{compat=1.17}
+\definecolor{baseblue}{RGB}{205,95,25}
+\definecolor{mpcorange}{RGB}{35,93,160}
+\pgfplotsset{every axis/.append style={font=\footnotesize,label style={font=\footnotesize},tick label style={font=\scriptsize},legend style={font=\scriptsize,draw=none},grid=major,grid style={gray!20}}}
+\tikzset{box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=9mm,inner sep=4pt},arr/.style={-{Latex[length=2mm]},thick}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\newcommand{\crossmat}[1]{[#1]_\times}
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\R}{\mathbb{R}}
+\begin{document}
+\title{Nominal Predictive Control for Aerial Contact: Progress Toward Learned Model Correction}
+\author{\IEEEauthorblockN{Sahil Gajera}
+\IEEEauthorblockA{Worcester Polytechnic Institute\\Worcester, MA, USA\\sgajera@wpi.edu}
+\and
+\IEEEauthorblockN{Aryan Shah}
+\IEEEauthorblockA{Worcester Polytechnic Institute\\Worcester, MA, USA\\ajshah1@wpi.edu}}
+\maketitle
+\begin{abstract}
+This report summarizes progress on learned model correction for aerial contact. We developed coupled quadrotor--arm dynamics and a nonlinear model predictive controller (NMPC), referred to as N, for hover and hand-contact trajectory tracking. N meets the functional criteria in 29 of 30 nominal scenarios; the remaining case has a reference outside the joint limits, so all 29 feasible scenarios pass. A separate-control baseline (B), which differs from N in rate, preview and tuning, serves as an auxiliary reference rather than a test that isolates the effect of coupling. Under unmodeled errors, N passes 35 of 60 scenarios: all 24 base-disturbance scenarios, but only 11 of the 36 payload, contact and propulsion scenarios. These prediction-model errors are where model correction is needed. The observer and learned-correction milestones have not yet been reached; the mismatch results motivate that comparison but do not show that learning is necessary or superior. We describe how the correction will be applied, note that the two-channel correction may need to be widened, and outline the remaining work.
+\end{abstract}
+
+\begin{IEEEkeywords}
+aerial manipulation, nonlinear model predictive control, coupled dynamics, model correction, contact trajectory tracking
+\end{IEEEkeywords}
+
+\section{Introduction}
+The project investigates learned model correction for nonlinear model predictive control (NMPC) in aerial contact. Its research question is which kinds of model error benefit from reinforcement learning and which are already handled by classical disturbance compensation. The planned comparison is between nominal NMPC, NMPC with a disturbance observer, and NMPC with learned correction of its prediction model. Learned correction does not replace NMPC's actuator-command optimization.
+
+\textbf{Notation.} N is the nominal NMPC, B the auxiliary separate-control baseline, D the NMPC with an observer-based (EKF) correction, and L the NMPC with a learned correction.
+
+\textbf{Scope of this progress report.} The work reported here establishes the coupled dynamic model and the proposal's nominal NMPC, denoted N. A quadrotor maintains a hover-position reference while a three-joint arm moves its hand in wall contact. Arm acceleration creates base reactions, posture changes the mass distribution, and contact introduces an external wrench. N coordinates rotor and joint commands to account for these effects. Small vehicle tilts remain necessary to balance horizontal forces.
+
+Results cover model verification, the nominal acceptance gate, wall trajectories, arm-motion limits and N's behavior under model mismatch. A separate drone/arm controller, B, provides a supporting check of the practical importance of coordinated control on a physically coupled plant. It is not one of the proposal's three model-correction variants, and the B/N comparison does not isolate coupling from differences in rate, preview and architecture.
+
+The current task uses direct hand contact and position-based tracing. \textbf{Change from the proposal.} The proposal specified spot inspection with a steady contact force and a perpendicular tool orientation. The task here replaces it with direct hand-contact trajectory tracking under a fixed hover-position reference, with no force setpoint and no orientation target. The study then centers on hover stabilization against arm-induced coupling and contact, and on the model error that nominal prediction leaves uncorrected. Force regulation and tool alignment are therefore not demonstrated, and the model-correction comparison is posed on the revised task.
+
+\textbf{Status against the proposal.} The nominal controller and the mismatch analysis are complete. The observer-corrected (D) and learned-corrected (L) controllers have not yet been evaluated, so the central comparison of the proposal is still to be done. The mismatch experiments show where N fails and so motivate that comparison; they do not show that learned correction is necessary or better than a classical observer.
+
+\begin{table}[t]
+\caption{Progress Summary}
+\label{tab:status}
+\centering\footnotesize
+\begin{tabular}{p{.40\columnwidth}p{.50\columnwidth}}\hline
+Completed & Remaining\\\hline
+Coupled dynamic model, verified against the simulator & Observer-corrected NMPC (D)\\
+Nominal NMPC (N); 29/30 nominal gate & Learned-corrected NMPC (L)\\
+Wall-trajectory and arm-motion evaluation & Matched N/D/L comparison\\
+N under model mismatch (35/60) & Correction-authority study\\\hline
+\end{tabular}
+\end{table}
+
+\section{Literature Review}
+\subsection{Coupled aerial-manipulator dynamics}
+Welde and Kumar derive coordinate-free dynamics for a quadrotor carrying a two-joint arm, including the base--arm mass-matrix coupling, and establish differential flatness under a particular center-of-mass condition \cite{welde2020}. Their kinetic-energy formulation motivates the articulated mass matrix used here, extended to three active joints. Welde, Paulos and Kumar address dynamically feasible task-space planning for underactuated aerial manipulators \cite{welde2021}. Their work emphasizes that an end-effector trajectory must be compatible with vehicle dynamics; arbitrary Cartesian motion is not automatically feasible. This report uses that modeling perspective without assuming their flatness conditions hold for the supplied assembly.
+
+\subsection{Control and physical interaction}
+Caccavale \textit{et al.} combine inverse kinematics with adaptive model-based control of an aerial manipulator \cite{caccavale2014}. B retains a simpler separation between arm reference calculation and joint control, without their adaptive law. Its drone attitude feedback uses the geometric rotation-error construction of Lee, Leok and McClamroch \cite{lee2011}. These sources support the auxiliary baseline ingredients, not a stability guarantee for the assembled controller.
+
+For contact, Alharbat \textit{et al.} predict admittance dynamics within NMPC \cite{alharbat2025}. Malczyk \textit{et al.} study multidirectional force interaction under external disturbances \cite{malczyk2023}, while Hui \textit{et al.} use selective compliance for passive alignment during pushing \cite{hui2024}. These studies motivate explicit treatment of interaction forces, but their fully actuated platforms and interaction objectives differ from this underactuated quadrotor. Here, contact is maintained through an end-effector indentation reference, with no precision force-tracking or orientation target. The present implementation uses coupled articulated dynamics to establish the nominal predictor and controller on which the later model-correction study will build. The cited work informs the model and control design; published stability guarantees are not assumed to transfer to this assembly.
+
+\section{Coupled Dynamic Model}
+\subsection{Assembly and assumptions}
+The MuJoCo plant \cite{mujoco} comprises a free quadrotor base and yaw, shoulder-pitch and elbow-pitch joints. The wrist is fixed at $20^\circ$ with its mass retained. Contact occurs at a 12 mm-radius pad on the hand; there is no extended probe (Fig.~\ref{fig:assembly}). The system mass is 1.52 kg (1.05 kg airframe and 0.47 kg arm/hand), with 0.16 m and 0.14 m arm links.
+
+Rotor thrust spans 0.1--10 N per rotor, with 40/60 ms rise/fall lag. Joint commands are capped at 1 N$\cdot$m; operational ranges are $[-35,35]^\circ$, $[-80,-5]^\circ$ and $[-125,-30]^\circ$. Contact uses nominal stiffness 600 N/m, damping 8 N$\cdot$s/m and friction coefficient 0.15. Masses and inertias are supplied simulation properties; actuator and contact parameters include assumptions rather than hardware identification.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.8\columnwidth]{assembly.png}
+\caption{The simulated aerial manipulator. (a) Full assembly. (b) Side view with the pad touching the wall. Both are static renders of the MuJoCo model, with the floor hidden and the wall simplified for clarity.}
+\label{fig:assembly}
+\end{figure}
+
+\subsection{Kinematics}
+Let $\mathbf p,\mathbf v$ be base position and velocity in world coordinates, $Q$ its unit quaternion, $R(Q)$ the body-to-world rotation, $\boldsymbol\omega$ body angular velocity, $\mathbf q\in\R^3$ joint angles and $\boldsymbol\Omega\in\R^4$ rotor speeds. Then
+\begin{align}
+\mathbf x&=(\mathbf p,Q,\mathbf v,\boldsymbol\omega,\mathbf q,\dot{\mathbf q},\boldsymbol\Omega)\in\R^{23},\\
+\boldsymbol\nu&=(\mathbf v,\boldsymbol\omega,\dot{\mathbf q})\in\R^9,\qquad
+\mathbf u=(\boldsymbol\Omega_{\rm cmd},\boldsymbol\tau)\in\R^7.
+\end{align}
+The quaternion accounts for the redundant stored coordinate. With pad position $\mathbf r_T(\mathbf q)$ relative to the base, serial-chain kinematics and the floating-base velocity decomposition give \cite{lynch2017,welde2020}
+\begin{align}
+\mathbf p_T&=\mathbf p+R\mathbf r_T,\\
+\dot{\mathbf p}_T&=\mathbf v-R\crossmat{\mathbf r_T}\boldsymbol\omega
+ +RJ_q\dot{\mathbf q}=J_T\boldsymbol\nu,\label{eq:tipvel}
+\end{align}
+where $J_q=\partial\mathbf r_T/\partial\mathbf q$ and $\crossmat{\mathbf a}\mathbf b=\mathbf a\times\mathbf b$. End-effector motion thus depends on base translation, base rotation and joint motion.
+
+\subsection{Articulated mass matrix and reaction forces}
+With body mass $m_i$, world inertia $I_i^W$ and center-of-mass velocity Jacobians $J_{v,i},J_{\omega,i}$, kinetic energy gives the articulated mass matrix \cite{welde2020}:
+
+\begin{equation}
+M=\sum_i\left(m_iJ_{v,i}^TJ_{v,i}+J_{\omega,i}^TI_i^WJ_{\omega,i}\right).
+\label{eq:mass}
+\end{equation}
+The coupled equations, including the contact Jacobian-transpose mapping \cite{welde2020,lynch2017}, are implemented independently using CasADi \cite{casadi}:
+
+\begin{equation}
+M\dot{\boldsymbol\nu}+\mathbf b+\mathbf g
+=\mathbf w_r+S^T(\boldsymbol\tau-D\dot{\mathbf q})+J_C^T\mathbf f_C,
+\label{eq:dynamics}
+\end{equation}
+where $S=[0_{3\times6}\ I_3]$, $\mathbf b$ contains velocity-dependent inertial terms, $\mathbf g$ is generalized gravity, and $\mathbf w_r$ is the rotor generalized force. The predictor is independent of MuJoCo's runtime mass matrix and bias.
+
+Partitioning into base and arm coordinates exposes the coupling:
+
+\begin{equation}
+\begin{bmatrix}M_{bb}&M_{ba}\\M_{ab}&M_{aa}\end{bmatrix}
+\begin{bmatrix}\dot{\boldsymbol\nu}_b\\\ddot{\mathbf q}\end{bmatrix}
++\begin{bmatrix}\mathbf h_b\\\mathbf h_a\end{bmatrix}
+=\begin{bmatrix}\mathbf w_b\\\boldsymbol\tau\end{bmatrix}
++J_C^T\mathbf f_C,
+\label{eq:blocks}
+\end{equation}
+with damping absorbed into $\mathbf h$ here. In particular, $-M_{ba}\ddot{\mathbf q}$ contributes to base acceleration. Fig.~\ref{fig:reaction} shows this effect in a free-floating test with gravity and rotors switched off: a $20^\circ$ shoulder motion pitches the base by about $13^\circ$ and moves it 4.4 mm, while the system center of mass stays within 0.001 mm. Changing arm posture also changes mass distribution and gravity/rotor moment balance. These effects remain in the plant for B; separation applies to its control interfaces, not to the simulated mechanics.
+
+Internal joint forces cancel in whole-system momentum balance, but can move the base relative to the system center of mass. Contact is external. Consequently, base position alone does not describe the assembly's momentum, and wall contact need not produce visible wobble when compensated.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{arm_reaction.png}
+\caption{Arm reaction on the base in a free-floating test (no gravity, rotors off, no contact). Joint servos move the shoulder $20^\circ$ along a smooth path and hold the other joints.}
+\label{fig:reaction}
+\end{figure}
+
+\subsection{Actuation and contact}
+Rotor thrust and moments follow quadratic thrust and moment-arm allocation \cite{lee2011}:
+\begin{align}
+f_i&=k_f\Omega_i^2,\quad
+(T,M_x,M_y,M_z)^T=A\mathbf f,\label{eq:allocation}\\
+A_{:,i}&=(1,y_i,-x_i,s_i\kappa)^T,\quad
+\dot\Omega_i=(\Omega_{{\rm cmd},i}-\Omega_i)/\tau_i.
+\end{align}
+Here $(x_i,y_i)$ are rotor locations, $s_i$ is rotation sign, $\kappa=0.016$ m, and $\tau_i$ is the rise/fall lag. These coefficients are simulation assumptions.
+
+The wall uses compliant normal contact and Coulomb friction with the stiffness, damping and friction parameters stated above. Contact forces enter the coupled dynamics through $J_C^T\mathbf f_C$ in \eqref{eq:dynamics}; the contact-point velocity includes base translation, body rotation and joint motion. The NMPC predictor uses a smooth approximation to the plant's native contact law. This approximation matters at impacts, where accurate peak-force prediction remains unestablished. Both controllers act on the same physical contact model.
+
+Joint actuation includes an assumed torque--speed envelope, with 3 N$\cdot$m stall torque and 8.06 rad/s no-load speed, capped at 1 N$\cdot$m continuous torque. N currently predicts only the constant cap. These are simulation assumptions, not validated hardware ratings. In steady wall contact, horizontal thrust balances the contact force and differential rotor thrust balances its moment (Fig.~\ref{fig:wallcontact}). For the 0.6 N contact force of a 1 mm indentation, a static force balance gives a tilt of about $2.3^\circ$, ignoring the arm's mass offset.
+\begin{figure}[t]
+\centering
+\includegraphics[width=.9\columnwidth]{wall_contact.png}
+\caption{Schematic of steady wall contact, with the tilt exaggerated. The horizontal part of thrust $T$ balances the contact force $F_C$, and higher thrust on the wall-side rotors balances its moment.}
+\label{fig:wallcontact}
+\end{figure}
+
+\section{Nominal NMPC}
+\subsection{Prediction and optimization}
+N predicts the coupled model over ten 20 ms stages (0.2 s), using RK4 and a latency-propagated initial state. Its multiple-shooting problem is \cite{acados}
+
+\begin{align}
+\min_{X,U,S}\quad &\sum_{j=0}^{H-1}\|\mathbf r_j\|_2^2+\|\mathbf r_H\|_2^2
++\rho\sum_{j=0}^{H}(\|\mathbf s_j\|_2^2+\mathbf1^T\mathbf s_j),\label{eq:ocp}\\
+\text{subject to}\quad &\mathbf x_0=\hat{\mathbf x}_{\rm apply},\quad
+\mathbf x_{j+1}=\Phi_h(\mathbf x_j,\mathbf u_j),\nonumber\\
+&\mathbf u_{\min}\leq\mathbf u_j\leq\mathbf u_{\max},\quad
+\mathbf h(\mathbf x_j)\leq\mathbf s_j,\quad\mathbf s_j\geq0.\nonumber
+\end{align}
+Here $H=10$, $\rho=10^3$, and $\mathbf r$ collects weighted pad/base position and velocity errors, attitude, body/joint rates and input increments. There is no force-tracking term. Hard bounds limit rotor commands and joint torques. Soft bounds cover $15^\circ$ tilt, joint ranges, 3 rad/s joint rates, force, closing speed and two point-clearance approximations; these do not guarantee collision avoidance.
+
+acados SQP-RTI uses a Gauss--Newton approximation \cite{acados}. N runs at 50 Hz and B at 200 Hz, each with one command period of scheduled latency.
+
+The prediction map uses four 5 ms RK4 substeps and quaternion normalization. Weighted residuals have the form $\mathbf r_g=\sqrt{w_g}\mathbf e_g/\boldsymbol\sigma_g$, so task errors with different units are normalized before optimization. Position tracking receives greater emphasis than level-attitude regularization, allowing the tilt needed to balance contact loads. Soft constraints can be violated; independent trajectory evaluation remains necessary.
+
+At each cycle, the controller receives the measured base, joint and rotor state, accounts for the pending command's latency, predicts the coupled response and solves \eqref{eq:ocp}. It applies the first rotor/joint command and repeats with new feedback. Failed solves may trigger retries or a held command; absence of fallback alone does not demonstrate success.
+
+\subsection{Auxiliary separate-control check}
+B uses position PID and geometric attitude feedback for the drone \cite{lee2011}, and reference-model inverse dynamics with joint PD feedback for the arm \cite{caccavale2014,lynch2017}. The drone receives base/rotor measurements and a fixed hover reference, with nominal mass, inertia and initial trim. The arm receives joint measurements and its own reference, assuming a fixed base pose. Its intended contact-load compensation remains arm-side. Neither controller receives the other's runtime state or commands; separation checks verify this boundary (Fig.~\ref{fig:architecture}).
+
+B retains joint feedback and arm-model feedforward, and both controllers act on the same physically coupled plant. It is a stable stationary-hover baseline, not an uncontrolled vehicle. Its role is to contextualize N's hover and tracking performance under arm motion and contact; it does not test whether learned correction outperforms an observer.
+
+\begin{figure*}[h]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[box,text width=3.0cm,draw=baseblue] (bd) {B: drone controller\\base sensors + fixed hover goal};
+\node[box,text width=3.0cm,draw=baseblue,below=of bd] (ba) {B: arm controller\\joint sensors + arm reference};
+\node[box,text width=3.4cm,right=14mm of bd,yshift=-7mm] (plant) {Same physical plant\\floating quadrotor + 3 joints\\rotor lag, joint limits, contact};
+\node[box,text width=3.0cm,draw=mpcorange,right=14mm of plant] (nn) {N: coupled NMPC\\all measured states\\base and pad references};
+\draw[arr,baseblue] (bd.east)--node[above,font=\scriptsize] {4 commands}(plant.north west);
+\draw[arr,baseblue] (ba.east)--node[below,font=\scriptsize] {3 torques}(plant.south west);
+\draw[arr,mpcorange] (nn.west)--node[above,font=\scriptsize] {7 commands}(plant.east);
+\node[font=\scriptsize,align=center,below=4mm of ba] {No runtime exchange between\\B's two controllers};
+\node[box,text width=11.8cm,below=19mm of plant] (sense) {Plant feedback: base and rotor measurements to B-drone; joint measurements to B-arm;\\full measured state to N. Contact sensing informs task progression.};
+\draw[arr] (plant.south)--(sense.north);
+\draw[arr,dashed] (sense.west)-|([xshift=-5mm]bd.west)--(bd.west);
+\draw[arr,dashed] (sense.west)-|([xshift=-5mm]ba.west)--(ba.west);
+\draw[arr,dashed] (sense.east)-|([xshift=5mm]nn.east)--(nn.east);
+\end{tikzpicture}
+\caption{Nominal NMPC and auxiliary baseline architecture. B and N are evaluated in separate runs on the same plant model. The diagram does not imply that their commands are applied simultaneously. B's drone and arm exchange no runtime information, whereas N optimizes their actuation jointly.}
+\label{fig:architecture}
+\end{figure*}
+
+\section{Experimental Setup and Evaluation}
+\subsection{Task configurations}
+The NMPC is evaluated on fixed-base-reference hover with a moving hand. Baseline runs receive the same intended task. Wall tasks approach, establish contact, trace, release and retreat. A 1 mm indentation corresponds approximately to 0.6 N under static nominal stiffness; it is a position reference, not a force setpoint. The configurations are summarized in Table~\ref{tab:tasks}.
+\begin{table}[t]
+\caption{Task Configurations}
+\label{tab:tasks}
+\centering\footnotesize
+\begin{tabular}{p{.20\columnwidth}p{.46\columnwidth}p{.23\columnwidth}}\hline
+Task & Geometry & Duration/rate\\\hline
+Wall line & 80 mm horizontal length & 4 s; 2.5/1 s fast\\
+Wall circle & 25 mm radius & 10 s; 4 s fast\\
+Wall polyline & Open three-vertex path, 80 mm wide, 50 mm high; 10 mm fillet & 10 s; 5 s fast\\
+Free arm & Waypoint motion & 1.5 s/segment\\
+Free circle & Radius 20, 40 or 60 mm; vertical plane & 1, 1.5, 2 or 3 Hz\\\hline
+\end{tabular}
+\end{table}
+Wall-line mean traversal speeds are 20, 32 and 80 mm/s; circle means are 15.7 and 39.3 mm/s, excluding startup and recovery. Free-circle tests start after 3 s hover with a 1 s amplitude ramp. The nominal gate has 27 wall and three free-arm scenarios; the circle stress grid is a separate experiment.
+
+\subsection{Verification}
+Independent kinematics, mass-matrix, bias and acceleration checks agree with MuJoCo to approximately $10^{-10}$. A known 0.3 N load reproduces center-of-mass acceleration within 0.05\%. Joint-pulse checks confirm base reactions. B holds stationary hover at four tested postures and recovers from kicks; moving-arm tests therefore start from a stable baseline.
+
+\subsection{Metrics and functional acceptance}
+The evaluation metrics below are defined for this experiment; their thresholds are task criteria rather than literature-derived guarantees. For samples $k$ over a declared evaluation window $\mathcal W$, the main errors are
+\begin{align}
+e_{B,\max}&=\max_{k\in\mathcal W}\|\mathbf p_k-\mathbf p_r\|,\\
+e_{T,\rm rms}&=\sqrt{\frac{1}{|\mathcal W|}\sum_{k\in\mathcal W}\|\mathbf p_{T,k}-\mathbf p_{T,r,k}\|^2},\\
+\theta_k&=\cos^{-1}\!\left(\operatorname{clip}(\mathbf e_z^TR_k\mathbf e_z,-1,1)\right),\\
+r_{\rm down}&=\min_{i,t}f_i(t)-f_{\min},\quad
+r_{\rm up}=f_{\max}-\max_{i,t}f_i(t).
+\end{align}
+Base error measures hover disturbance; pad RMS measures trajectory accuracy. Path coverage measures the fraction of the requested path reached within tolerance; contact validity measures sustained pressing, and loss count distinguishes repeated detachments. Rotor reserves measure remaining thrust authority. Force peaks and rotor reserves require physics-resolution samples. Contact validity is scored over contact-intended time, including recovery, rather than only successful trace segments. Whole-run and motion-only RMS values must be distinguished; they are not interchangeable.
+
+\begin{table}[t]
+\caption{Functional Criteria Used in the Nominal Gate}
+\label{tab:criteria}
+\centering\footnotesize
+\begin{tabular}{lc}\hline
+Metric & Threshold\\\hline
+Maximum base-position error & 20 mm\\
+Maximum tilt & $15^\circ$\\
+Pad tracking RMS & 3 mm\\
+Path coverage within 5 mm & $\geq0.95$\\
+Endpoint error & $\leq5$ mm\\
+Contact-valid fraction & $\geq0.95$\\
+Contact losses & $\leq2$\\
+Peak normal force & $\leq4$ N\\
+Upward and downward rotor reserve & $\geq0.3$ N each\\
+Measured gap after retreat & $\geq50$ mm\\\hline
+\end{tabular}
+\end{table}
+Successful completion, absence of unintended contacts and the applicable task criteria are required in addition to individual error values. Free-arm cases require pad tracking even without a contact phase. The gate requires 29 successes from 30 scenarios. Timing is reported separately and is not included in that functional count.
+
+Both controllers use the same plant, intended task and noise indexed by physical time. Their different rates, preview and tuning prevent attribution to a single coupling term. Achieved contact forces are not matched: contact maintenance is itself an evaluated outcome.
+
+\section{Results So Far}
+\subsection{Nominal acceptance gate and wall trajectories}
+The 30-case evaluation contains 27 wall tasks and three free-arm tasks. N completes all 30 and satisfies the functional criteria on 29. Its unsuccessful free-arm case has an initial posture at the $q_2$ operational limit and a reference identified as unreachable within those limits. This is a task-infeasibility case rather than a controller failure; it is kept in the count as a failure for transparency, and all 29 feasible scenarios pass.
+
+B, an auxiliary reference that differs from N in rate, preview and tuning, satisfies the combined functional criteria in 0 of 30 scenarios; the contrast does not by itself isolate the benefit of coupling. Its median maximum base error is 29.8 mm and median wall-trace RMS error is 18.3 mm, compared with 0.58 mm and 0.42 mm for N. Table~\ref{tab:gate} summarizes the comparison.
+
+\begin{table}[t]
+\caption{B versus N: Nominal Evaluation}
+\label{tab:gate}
+\centering\footnotesize
+\begin{tabular}{lcc}\hline
+Quantity & B & N\\\hline
+Functional successes / 30 & 0 & 29\\
+Median maximum base error (mm) & 29.8 & 0.58\\
+Median wall-trace RMS (mm) & 18.3 & 0.42\\\hline
+\end{tabular}
+\vspace{2pt}
+\parbox{.96\columnwidth}{\scriptsize N's worst base error is 113.8 mm on the failed free-arm case. Medians do not describe every scenario.}
+\end{table}
+
+
+Table~\ref{tab:wall} gives representative wall results: N maintains contact throughout these recordings and achieves submillimeter RMS tracking error. B's lower force reflects poorer indentation maintenance, not better disturbance rejection. Figure~\ref{fig:media} shows the robot; Fig.~\ref{fig:mediatimeseries} links base drift, tracking error and contact loss.
+\begin{table}[t]
+\caption{Representative Wall Recordings: B / N}
+\label{tab:wall}
+\centering\footnotesize
+\begin{tabular}{lccc}\hline
+Path & Pad RMS (mm) & Contact valid & Losses\\\hline
+Line & 17.7 / 0.35 & 0.78 / 1.00 & 11 / 0\\
+Circle & 14.9 / 0.43 & 0.87 / 1.00 & 9 / 0\\
+Polyline & 13.0 / 0.41 & 0.87 / 1.00 & 9 / 0\\\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{bn_line_timeseries.png}
+\caption{Line-run time series: B orange, N blue. Panels show hover, attitude, pad errors, contact, thrust and joint demand. The base-error axis is logarithmic. Background phases belong to N; B's recovery extends its run. Instantaneous pressing differs from persistence-based contact-loss detection.}
+\label{fig:mediatimeseries}
+\end{figure}
+
+\begin{figure*}[h]
+\centering
+\begin{minipage}{.49\textwidth}\centering
+\includegraphics[width=\linewidth]{bn_line_frame.png}\\[-2pt]
+\scriptsize (a) Wall line, 9 s
+\end{minipage}\hfill
+\begin{minipage}{.49\textwidth}\centering
+\includegraphics[width=\linewidth]{bn_circle_frame.png}\\[-2pt]
+\scriptsize (b) Wall circle, 12 s
+\end{minipage}\\[3pt]
+\begin{minipage}{.49\textwidth}\centering
+\includegraphics[width=\linewidth]{bn_polyline_frame.png}\\[-2pt]
+\scriptsize (c) Wall polyline, 12 s
+\end{minipage}\hfill
+\begin{minipage}{.49\textwidth}\centering
+\includegraphics[width=\linewidth]{bn_armcircle_frame.png}\\[-2pt]
+\scriptsize (d) Free-arm circle, 4.60 s
+\end{minipage}
+\caption{Recorded simulation comparisons, B left and N right within each panel. Paths are graphical overlays. Panels (a)--(c) show direct hand contact; B's recovery delays task progress. In (d), no wall contact occurs: base errors are 88.8 mm (B) and 4.3 mm (N). Frames show the assembly; quantitative comparisons use the plots and tables.}
+\label{fig:media}
+\end{figure*}
+
+
+\subsection{Arm-motion operating limits}
+
+
+\begin{table*}[t]
+\caption{Circle Test Grid, Free Flight, Nominal Plant, Seed 0}
+\label{tab:circlegrid}
+\centering\footnotesize
+\begin{tabular}{cc|cccc|cccc}\hline
+ & & \multicolumn{4}{c|}{B} & \multicolumn{4}{c}{N}\\
+$A$ (cm) & $f$ (Hz) & Base max & Tilt max & Pad RMS & Abort (s) & Base max & Tilt max & Pad RMS & Abort (s)\\
+ & & (mm) & (deg) & (mm) & & (mm) & (deg) & (mm) & \\\hline
+2 & 1 & 29.3 & 7.7 & 28.3 & -- & 0.4 & 0.6 & 0.2 & --\\
+2 & 1.5 & 13.7 & 3.9 & 11.3 & -- & 0.9 & 1.6 & 0.3 & --\\
+2 & 2 & 32.0 & 3.7 & 23.0 & -- & 1.9 & 2.8 & 0.4 & --\\
+2 & 3 & 29.7 & 2.6 & 22.6 & -- & 2.2 & 1.9 & 0.6 & --\\
+4 & 1 & 68.9 & 16.1 & 61.2 & -- & 0.7 & 1.3 & 0.3 & --\\
+4 & 1.5 & 27.0 & 8.4 & 20.4 & -- & 1.8 & 3.2 & 0.5 & --\\
+4 & 2 & 39.7 & 4.4 & 29.4 & -- & 3.8 & 5.6 & 0.7 & --\\
+4 & 3 & 248.4 & 38.3 & 130.6 & 4.99 & 56.3 & 22.4 & 8.2 & --\\
+6 & 1 & 126.7 & 25.4 & 107.7 & -- & 1.0 & 2.2 & 0.5 & --\\
+6 & 1.5 & 39.7 & 13.4 & 28.4 & -- & 2.8 & 5.1 & 0.7 & --\\
+6 & 2 & 116.2 & 39.9 & 42.9 & 4.85 & 5.9 & 9.9 & 1.2 & --\\
+6 & 3 & 225.5 & 39.3 & 65.2 & 4.04 & 102.6 & 38.3 & 25.4 & 6.24\\
+\hline
+\end{tabular}
+\vspace{2pt}
+
+\parbox{.9\textwidth}{\scriptsize Pad RMS is over the 4 s onward window of the motion; B values for aborted runs cover only the time before the abort. Abort is the loss-of-control failsafe (tilt above 40$^\circ$ or base error above 0.25 m), applied identically to both controllers. The grid was fixed before the runs. Wall contact was audited from the logs only for the $A=6$ cm, 2 Hz case below.}
+\end{table*}
+
+The free-circle grid tests response to arm motion without intended contact. For the 60 mm, 2 Hz case, steady circular reference speed and acceleration are 0.75 m/s and 9.5 m/s$^2$, excluding startup-ramp effects. Before motion, B holds the base within 0.81 mm and N within 0.16 mm.
+
+
+Table~\ref{tab:circlegrid} includes all twelve radius/frequency cases. Response is nonmonotonic. The common failsafe aborts above $40^\circ$ tilt or 0.25 m base error. Motion-window RMS values start at 4 s and stop at abort for aborted runs, so the compared windows differ. At 60 mm and 2 Hz, B aborts at 4.845 s; seeds 1--3 reproduce the abort at 4.84--4.85 s. The seed-0 logs confirm zero wall force and no unintended contacts. N completes with 5.9 mm base error, $9.9^\circ$ tilt and 1.2 mm pad RMS. Figure~\ref{fig:circle} shows the response.
+
+Completion is not a full pass: N's downward/upward rotor reserves are 0.021/0.284 N, below the 0.3 N criterion. B's minimum thrust is 0.109 N against the 0.1 N limit. N reaches about 80\% rotor-speed change from hover and 3.003 rad/s joint rate against the 3 rad/s soft bound. The instability mechanism has not been isolated; changing arm inertia, reaction forces and the fixed-base arm assumption may contribute. At 60 mm and 3 Hz both controllers abort.
+
+
+
+
+\begin{figure*}[h]
+\centering
+\begin{minipage}{.49\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.4cm,xmin=2.8,xmax=5,ymin=0,ymax=125,xlabel={Simulation time (s)},ylabel={Base-position error (mm)},legend style={at={(.02,.98)},anchor=north west}]
+\addplot[baseblue,thick] coordinates {(2.8050,0.8057) (2.8150,0.8067) (2.8250,0.8077) (2.8350,0.8086) (2.8450,0.8096) (2.8550,0.8104) (2.8650,0.8112) (2.8750,0.8117) (2.8850,0.8119) (2.8950,0.8117) (2.9050,0.8112) (2.9150,0.8103) (2.9250,0.8092) (2.9350,0.8079) (2.9450,0.8066) (2.9550,0.8052) (2.9650,0.8037) (2.9750,0.8020) (2.9850,0.8002) (2.9950,0.7981) (3.0050,0.7960) (3.0150,0.7938) (3.0250,0.7914) (3.0350,0.7888) (3.0450,0.7859) (3.0550,0.7827) (3.0650,0.7789) (3.0750,0.7745) (3.0850,0.7694) (3.0950,0.7636) (3.1050,0.7574) (3.1150,0.7503) (3.1250,0.7418) (3.1350,0.7312) (3.1450,0.7177) (3.1550,0.7013) (3.1650,0.6826) (3.1750,0.6628) (3.1850,0.6432) (3.1950,0.6253) (3.2050,0.6106) (3.2150,0.6007) (3.2250,0.5971) (3.2350,0.6012) (3.2450,0.6141) (3.2550,0.6373) (3.2650,0.6723) (3.2750,0.7207) (3.2850,0.7840) (3.2950,0.8638) (3.3050,0.9618) (3.3150,1.0798) (3.3250,1.2199) (3.3350,1.3841) (3.3450,1.5740) (3.3550,1.7911) (3.3650,2.0363) (3.3750,2.3099) (3.3850,2.6114) (3.3950,2.9397) (3.4050,3.2925) (3.4150,3.6670) (3.4250,4.0595) (3.4350,4.4654) (3.4450,4.8793) (3.4550,5.2954) (3.4650,5.7079) (3.4750,6.1112) (3.4850,6.5003) (3.4950,6.8711) (3.5050,7.2197) (3.5150,7.5430) (3.5250,7.8384) (3.5350,8.1036) (3.5450,8.3368) (3.5550,8.5358) (3.5650,8.6986) (3.5750,8.8230) (3.5850,8.9065) (3.5950,8.9459) (3.6050,8.9376) (3.6150,8.8776) (3.6250,8.7621) (3.6350,8.5902) (3.6450,8.3643) (3.6550,8.0920) (3.6650,7.7884) (3.6750,7.4789) (3.6850,7.2008) (3.6950,7.0032) (3.7050,6.9423) (3.7150,7.0740) (3.7250,7.4405) (3.7350,8.0591) (3.7450,8.9218) (3.7550,10.0036) (3.7650,11.2704) (3.7750,12.6851) (3.7850,14.2084) (3.7950,15.7982) (3.8050,17.4100) (3.8150,19.0112) (3.8250,20.5826) (3.8350,22.1091) (3.8450,23.5760) (3.8550,24.9665) (3.8650,26.2636) (3.8750,27.4534) (3.8850,28.5265) (3.8950,29.4760) (3.9050,30.2972) (3.9150,30.9873) (3.9250,31.5446) (3.9350,31.9691) (3.9450,32.2626) (3.9550,32.4293) (3.9650,32.4754) (3.9750,32.4097) (3.9850,32.2421) (3.9950,31.9841) (4.0050,31.6481) (4.0150,31.2471) (4.0250,30.7947) (4.0350,30.3050) (4.0450,29.7926) (4.0550,29.2725) (4.0650,28.7591) (4.0750,28.2644) (4.0850,27.7982) (4.0950,27.3719) (4.1050,26.9967) (4.1150,26.6809) (4.1250,26.4299) (4.1350,26.2484) (4.1450,26.1378) (4.1550,26.0906) (4.1650,26.0907) (4.1750,26.1175) (4.1850,26.1504) (4.1950,26.1732) (4.2050,26.1765) (4.2150,26.1594) (4.2250,26.1313) (4.2350,26.1111) (4.2450,26.1256) (4.2550,26.2051) (4.2650,26.3773) (4.2750,26.6574) (4.2850,27.0393) (4.2950,27.5242) (4.3050,28.1346) (4.3150,28.9041) (4.3250,29.8697) (4.3350,31.0664) (4.3450,32.5194) (4.3550,34.2408) (4.3650,36.2297) (4.3750,38.4724) (4.3850,40.9423) (4.3950,43.6016) (4.4050,46.4032) (4.4150,49.2979) (4.4250,52.2400) (4.4350,55.1815) (4.4450,58.0694) (4.4550,60.8507) (4.4650,63.4807) (4.4750,65.9300) (4.4850,68.1844) (4.4950,70.2487) (4.5050,72.1457) (4.5150,73.9127) (4.5250,75.5965) (4.5350,77.2543) (4.5450,78.9415) (4.5550,80.6856) (4.5650,82.4764) (4.5750,84.2753) (4.5850,86.0642) (4.5950,87.8424) (4.6050,89.6001) (4.6150,91.3106) (4.6250,92.9512) (4.6350,94.5133) (4.6450,95.9983) (4.6550,97.4090) (4.6650,98.7453) (4.6750,100.0178) (4.6850,101.2621) (4.6950,102.5276) (4.7050,103.8577) (4.7150,105.2771) (4.7250,106.7833) (4.7350,108.3450) (4.7450,109.9086) (4.7550,111.4137) (4.7650,112.8003) (4.7750,114.0083) (4.7850,114.9910) (4.7950,115.7098) (4.8050,116.1233) (4.8150,116.1849) (4.8250,115.8451) (4.8350,115.0532)};
+\addplot[mpcorange,thick] coordinates {(2.8200,0.1046) (2.8400,0.1107) (2.8600,0.0960) (2.8800,0.0878) (2.9000,0.1031) (2.9200,0.1164) (2.9400,0.1297) (2.9600,0.1404) (2.9800,0.1593) (3.0000,0.1559) (3.0200,0.1408) (3.0400,0.1098) (3.0600,0.0764) (3.0800,0.0615) (3.1000,0.1031) (3.1200,0.1249) (3.1400,0.1382) (3.1600,0.1577) (3.1800,0.2064) (3.2000,0.2683) (3.2200,0.2929) (3.2400,0.2624) (3.2600,0.2082) (3.2800,0.1881) (3.3000,0.2612) (3.3200,0.4149) (3.3400,0.6263) (3.3600,0.8199) (3.3800,0.9679) (3.4000,1.0625) (3.4200,1.0780) (3.4400,1.0114) (3.4600,0.8680) (3.4800,0.6826) (3.5000,0.5477) (3.5200,0.6613) (3.5400,1.0176) (3.5600,1.4452) (3.5800,1.8598) (3.6000,2.2153) (3.6200,2.4578) (3.6400,2.5402) (3.6600,2.3963) (3.6800,2.0259) (3.7000,1.4982) (3.7200,1.0920) (3.7400,1.3665) (3.7600,2.1333) (3.7800,2.9504) (3.8000,3.6325) (3.8200,4.0653) (3.8400,4.1754) (3.8600,3.9748) (3.8800,3.5420) (3.9000,2.9736) (3.9200,2.3585) (3.9400,1.8478) (3.9600,1.7756) (3.9800,2.2035) (4.0000,2.8350) (4.0200,3.4518) (4.0400,3.9205) (4.0600,4.1824) (4.0800,4.2184) (4.1000,4.0319) (4.1200,3.6448) (4.1400,3.0504) (4.1600,2.2883) (4.1800,1.6105) (4.2000,1.5768) (4.2200,2.1921) (4.2400,3.0240) (4.2600,3.7570) (4.2800,4.1954) (4.3000,4.3702) (4.3200,4.2588) (4.3400,3.8183) (4.3600,3.0984) (4.3800,2.2144) (4.4000,1.4451) (4.4200,1.4833) (4.4400,2.2795) (4.4600,3.2207) (4.4800,4.0669) (4.5000,4.7254) (4.5200,5.1690) (4.5400,5.3446) (4.5600,5.2518) (4.5800,4.9063) (4.6000,4.3339) (4.6200,3.5996) (4.6400,2.7463) (4.6600,1.8713) (4.6800,1.4164) (4.7000,1.8974) (4.7200,2.7212) (4.7400,3.5915) (4.7600,4.3393) (4.7800,4.7014) (4.8000,4.6981) (4.8200,4.3612) (4.8400,3.7119) (4.8600,2.8050) (4.8800,1.8083) (4.9000,1.1708) (4.9200,1.6489) (4.9400,2.6765) (4.9600,3.7019) (4.9800,4.5783)};
+\addplot[black,dashed,forget plot] coordinates {(3,0)(3,125)};
+\legend{B,N}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.49\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.4cm,xmin=2.8,xmax=5,ymin=0,ymax=42,xlabel={Simulation time (s)},ylabel={Base tilt (deg)}]
+\addplot[baseblue,thick] coordinates {(2.8050,0.0128) (2.8150,0.0121) (2.8250,0.0115) (2.8350,0.0109) (2.8450,0.0105) (2.8550,0.0100) (2.8650,0.0097) (2.8750,0.0096) (2.8850,0.0094) (2.8950,0.0088) (2.9050,0.0081) (2.9150,0.0075) (2.9250,0.0070) (2.9350,0.0067) (2.9450,0.0063) (2.9550,0.0059) (2.9650,0.0055) (2.9750,0.0053) (2.9850,0.0045) (2.9950,0.0030) (3.0050,0.0018) (3.0150,0.0025) (3.0250,0.0044) (3.0350,0.0068) (3.0450,0.0096) (3.0550,0.0132) (3.0650,0.0200) (3.0750,0.0320) (3.0850,0.0496) (3.0950,0.0719) (3.1050,0.0981) (3.1150,0.1275) (3.1250,0.1597) (3.1350,0.1945) (3.1450,0.2315) (3.1550,0.2691) (3.1650,0.3054) (3.1750,0.3376) (3.1850,0.3632) (3.1950,0.3812) (3.2050,0.3908) (3.2150,0.3923) (3.2250,0.3845) (3.2350,0.3672) (3.2450,0.3413) (3.2550,0.3102) (3.2650,0.2819) (3.2750,0.2715) (3.2850,0.2946) (3.2950,0.3541) (3.3050,0.4398) (3.3150,0.5391) (3.3250,0.6427) (3.3350,0.7448) (3.3450,0.8410) (3.3550,0.9277) (3.3650,1.0007) (3.3750,1.0549) (3.3850,1.0856) (3.3950,1.0888) (3.4050,1.0623) (3.4150,1.0047) (3.4250,0.9161) (3.4350,0.7972) (3.4450,0.6484) (3.4550,0.4705) (3.4650,0.2646) (3.4750,0.0581) (3.4850,0.2528) (3.4950,0.5426) (3.5050,0.8536) (3.5150,1.1763) (3.5250,1.5036) (3.5350,1.8303) (3.5450,2.1532) (3.5550,2.4696) (3.5650,2.7765) (3.5750,3.0687) (3.5850,3.3389) (3.5950,3.5786) (3.6050,3.7788) (3.6150,3.9303) (3.6250,4.0303) (3.6350,4.0907) (3.6450,4.1269) (3.6550,4.1458) (3.6650,4.1415) (3.6750,4.0965) (3.6850,3.9900) (3.6950,3.8073) (3.7050,3.5495) (3.7150,3.2437) (3.7250,2.9424) (3.7350,2.7066) (3.7450,2.5787) (3.7550,2.5633) (3.7650,2.6351) (3.7750,2.7646) (3.7850,2.9322) (3.7950,3.1299) (3.8050,3.3630) (3.8150,3.6454) (3.8250,3.9736) (3.8350,4.3264) (3.8450,4.6769) (3.8550,5.0049) (3.8650,5.3099) (3.8750,5.6094) (3.8850,5.9220) (3.8950,6.2567) (3.9050,6.6100) (3.9150,6.9706) (3.9250,7.3267) (3.9350,7.6702) (3.9450,7.9978) (3.9550,8.3072) (3.9650,8.5912) (3.9750,8.8335) (3.9850,9.0085) (3.9950,9.0888) (4.0050,9.0511) (4.0150,8.8790) (4.0250,8.5639) (4.0350,8.1035) (4.0450,7.4996) (4.0550,6.7574) (4.0650,5.8877) (4.0750,4.9103) (4.0850,3.8655) (4.0950,2.8541) (4.1050,2.1618) (4.1150,2.3088) (4.1250,3.2739) (4.1350,4.5957) (4.1450,6.0325) (4.1550,7.4788) (4.1650,8.8747) (4.1750,10.1793) (4.1850,11.3628) (4.1950,12.4006) (4.2050,13.2675) (4.2150,13.9387) (4.2250,14.3927) (4.2350,14.6123) (4.2450,14.5870) (4.2550,14.3155) (4.2650,13.8074) (4.2750,13.0811) (4.2850,12.1670) (4.2950,11.1105) (4.3050,9.9655) (4.3150,8.7879) (4.3250,7.6260) (4.3350,6.5166) (4.3450,5.4851) (4.3550,4.5581) (4.3650,3.7968) (4.3750,3.3549) (4.3850,3.4723) (4.3950,4.2465) (4.4050,5.5392) (4.4150,7.1720) (4.4250,8.9884) (4.4350,10.8472) (4.4450,12.6309) (4.4550,14.2607) (4.4650,15.7088) (4.4750,17.0038) (4.4850,18.2195) (4.4950,19.4468) (4.5050,20.7618) (4.5150,22.1957) (4.5250,23.7045) (4.5350,25.1632) (4.5450,26.4039) (4.5550,27.2818) (4.5650,27.7428) (4.5750,27.8271) (4.5850,27.5751) (4.5950,26.9867) (4.6050,26.0356) (4.6150,24.6858) (4.6250,22.9013) (4.6350,20.6613) (4.6450,17.9743) (4.6550,14.8900) (4.6650,11.4993) (4.6750,7.9233) (4.6850,4.3074) (4.6950,1.1421) (4.7050,3.2498) (4.7150,6.7352) (4.7250,10.2451) (4.7350,13.7233) (4.7450,17.1393) (4.7550,20.4458) (4.7650,23.5618) (4.7750,26.4274) (4.7850,29.0332) (4.7950,31.3932) (4.8050,33.5377) (4.8150,35.5037) (4.8250,37.3296) (4.8350,39.0569)};
+\addplot[mpcorange,thick] coordinates {(2.8200,0.0799) (2.8400,0.0975) (2.8600,0.1031) (2.8800,0.1189) (2.9000,0.1148) (2.9200,0.1000) (2.9400,0.0658) (2.9600,0.0698) (2.9800,0.0795) (3.0000,0.0910) (3.0200,0.0940) (3.0400,0.0830) (3.0600,0.0873) (3.0800,0.1055) (3.1000,0.1279) (3.1200,0.1075) (3.1400,0.1025) (3.1600,0.1618) (3.1800,0.2329) (3.2000,0.2768) (3.2200,0.3342) (3.2400,0.4038) (3.2600,0.4377) (3.2800,0.4745) (3.3000,0.5426) (3.3200,0.5504) (3.3400,0.4975) (3.3600,0.5046) (3.3800,0.5520) (3.4000,0.6501) (3.4200,0.8732) (3.4400,1.1802) (3.4600,1.5068) (3.4800,1.8067) (3.5000,1.9895) (3.5200,2.0468) (3.5400,1.9715) (3.5600,1.7486) (3.5800,1.4733) (3.6000,1.2909) (3.6200,1.4284) (3.6400,2.0193) (3.6600,2.7681) (3.6800,3.4848) (3.7000,4.0849) (3.7200,4.5126) (3.7400,4.7703) (3.7600,4.8136) (3.7800,4.4979) (3.8000,3.8337) (3.8200,3.0639) (3.8400,2.6711) (3.8600,2.9739) (3.8800,3.7970) (3.9000,4.7966) (3.9200,5.6528) (3.9400,6.1265) (3.9600,6.2154) (3.9800,5.9689) (4.0000,5.4135) (4.0200,4.5635) (4.0400,3.5398) (4.0600,2.5486) (4.0800,2.1940) (4.1000,2.9306) (4.1200,4.2143) (4.1400,5.4809) (4.1600,6.4384) (4.1800,7.0892) (4.2000,7.6022) (4.2200,8.0874) (4.2400,8.3379) (4.2600,7.9465) (4.2800,6.6293) (4.3000,4.7058) (4.3200,3.0072) (4.3400,3.0404) (4.3600,4.7027) (4.3800,6.4530) (4.4000,7.7451) (4.4200,8.4991) (4.4400,8.7034) (4.4600,8.3762) (4.4800,7.5999) (4.5000,6.4179) (4.5200,4.8917) (4.5400,3.2570) (4.5600,2.0945) (4.5800,2.5365) (4.6000,3.9806) (4.6200,5.5455) (4.6400,6.9114) (4.6600,7.8992) (4.6800,8.4772) (4.7000,8.8119) (4.7200,9.1083) (4.7400,9.1588) (4.7600,8.5028) (4.7800,6.8939) (4.8000,4.7058) (4.8200,3.0045) (4.8400,3.4989) (4.8600,5.3741) (4.8800,7.1901) (4.9000,8.5018) (4.9200,9.1875) (4.9400,9.2936) (4.9600,8.8418) (4.9800,7.8781)};
+\addplot[black,dashed,forget plot] coordinates {(3,0)(3,42)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Free-circle stress test, 60 mm radius and 2 Hz. Motion starts at 3 s. B data end before its 4.845 s abort; N continues. Curves use recorded control samples.}
+\label{fig:circle}
+\end{figure*}
+
+
+\subsection{Timing}
+For the 60 mm, 2 Hz recording, N's cycle median/p99/maximum is 15.49/17.32/20.78 ms; 0.36\% exceed 20 ms. Simulation includes scheduled latency, not enforced wall-clock misses, so real-time operation is unproven. Images are simulation renders; B's last frame is held after abort while N continues.
+
+\section{Where Nominal NMPC Fails}
+N predicts with the nominal model. To find where this is insufficient, the plant is perturbed by one of five model-error families that the controller does not observe: payload at the hand (0.03--0.10 kg), contact stiffness, damping and friction (up to a factor of two), propulsion thrust and motor lag, and slow and sudden base disturbances. Each scenario applies one family with a sampled magnitude on a wall path, and N is scored with the criteria of Table~\ref{tab:criteria}.
+\begin{table}[t]
+\caption{N Under Model Mismatch (12 Scenarios per Family)}
+\label{tab:pool}
+\centering\footnotesize
+\begin{tabular}{lc}\hline
+Family & Scenarios passed\\\hline
+Payload & 0/12\\
+Contact & 5/12\\
+Propulsion & 6/12\\
+Slow base disturbance & 12/12\\
+Sudden base disturbance & 12/12\\\hline
+Total & 35/60\\\hline
+\end{tabular}
+\end{table}
+
+N handles every base-disturbance scenario, consistent with feedback on the measured base state at each 20 ms update. It passes none of the payload scenarios and fewer than half of the contact and propulsion scenarios. These three families change the model N uses for prediction, not a force that feedback sees directly: the payload shifts mass and gravity moment at the hand, the contact parameters change the wall reaction, and the propulsion parameters change thrust and its lag. N's failures are thus concentrated in prediction-model error.
+
+\section{Role of the Learned Model}
+The correction is inserted inside N's predictor as an additional generalized force,
+\begin{equation}
+\boldsymbol\tau_d=\begin{bmatrix}J_C^T\mathbf n & E_{\rm pitch}\end{bmatrix}\mathbf d,\qquad \mathbf d=(\widehat F_n,\widehat\tau_{\rm pitch}),
+\end{equation}
+with $\mathbf n$ the wall normal, so a zero correction reproduces N. The NMPC still computes all rotor and joint commands. Two methods will produce $\mathbf d$ under identical measurements, bounds and insertion point (Fig.~\ref{fig:corr}): a classical error-state EKF (D) and a reinforcement-learning policy (L).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[box,text width=2.2cm] (n) {Coupled NMPC\\(N predictor)};
+\node[box,text width=1.9cm,right=10mm of n] (pl) {Plant};
+\coordinate (mid) at ($(n)!0.5!(pl)$);
+\node[box,text width=2.2cm,above=6mm of mid,draw=baseblue] (c) {Correction $\mathbf d$\\D: EKF\quad L: policy};
+\draw[arr] (n)--node[above,font=\scriptsize]{7 cmd}(pl);
+\draw[arr] (pl.south)--++(0,-6mm)-|node[below,pos=.25,font=\scriptsize]{measured state, force}(n.south);
+\draw[arr,baseblue] (c.west)-|node[above,pos=.2,font=\scriptsize]{$\boldsymbol\tau_d$}(n.north);
+\draw[arr,baseblue,dashed] (pl.north)|-(c.east);
+\end{tikzpicture}
+\caption{Correction architecture. D and L differ only in how $\mathbf d$ is produced.}
+\label{fig:corr}
+\end{figure}
+
+\textbf{Limitation of the correction space.} The two channels, wall-normal force and pitch torque, are a restricted subspace. Payload offsets, tangential friction and thrust or motor-lag errors do not all lie in it, so some of N's failures may not be correctable by D or L at all. We will quantify how much of each family's prediction error these channels can represent before judging either method. If they fall short, the channels will be widened identically for D and L, so that any improvement is not credited to learning alone.
+
+The learned policy targets the errors in which N fails. Payload and contact errors depend on arm posture and contact state, so a policy that observes posture, contact signal and path progress can in principle correct them before the tracking error appears, whereas an estimator reacts after the error has appeared. Which errors need learning and which the classical estimator already handles is the question the final comparison will answer.
+
+\section{Next Steps}
+\begin{enumerate}
+\item Complete the classical observer D and validate it on the mismatch families.
+\item Train the learned correction L with SAC and PPO, comparing sparse and shaped rewards and curriculum against full-range training, over multiple random seeds.
+\item Compare N, D and L on held-out scenarios with matched conditions, reporting completion, tracking error, contact quality, force, actuator margin and computation time for each mismatch family.
+\item Study how the corrections behave at contact onset, and widen the correction authority or add correction channels equally for D and L if the results require it.
+\item Close the open items for N: contact validation at the production step, torque--speed prediction, collision and reachability checks, and enforced real-time deadlines.
+\item Record simulations of N, D and L for the final report.
+\end{enumerate}
+
+\section{Conclusion}
+The coupled model and nominal NMPC are implemented and verified against the simulator. N meets the nominal functional criteria in 29 of 30 scenarios, tracks wall paths with submillimeter RMS error, and completes arm motions during which the auxiliary baseline B loses control (a reference, not a controlled test of coupling). Under model mismatch, N handles base disturbances but fails on most payload, contact and propulsion errors. Learned correction is aimed at these errors, but the observer and learned-correction milestones are still ahead, and these results do not show that learning is necessary or better than a classical observer. The comparison to come will determine that.
+
+\begin{thebibliography}{00}
+\bibitem{welde2020} J. Welde and V. Kumar, ``Coordinate-free dynamics and differential flatness of a class of 6DOF aerial manipulators,'' in \textit{Proc. IEEE Int. Conf. Robotics and Automation (ICRA)}, 2020, pp. 4307--4313, doi: 10.1109/ICRA40945.2020.9196705.
+\bibitem{welde2021} J. Welde, J. Paulos, and V. Kumar, ``Dynamically feasible task space planning for underactuated aerial manipulators,'' \textit{IEEE Robotics and Automation Letters}, vol. 6, no. 2, pp. 3232--3239, 2021, doi: 10.1109/LRA.2021.3051572.
+\bibitem{caccavale2014} F. Caccavale, G. Giglio, G. Muscio, and F. Pierri, ``Adaptive control for UAVs equipped with a robotic arm,'' \textit{IFAC Proceedings Volumes (19th IFAC World Congress, Cape Town)}, vol. 47, no. 3, pp. 11049--11054, 2014.
+\bibitem{lee2011} T. Lee, M. Leok, and N. H. McClamroch, ``Control of complex maneuvers for a quadrotor UAV using geometric methods on SE(3),'' arXiv:1003.2005, version 4, 2011.
+\bibitem{alharbat2025} A. Alharbat, C. Gabellieri, A. Y. Mersha, and A. Franchi, ``Predictive admittance control for aerial physical interaction,'' \textit{IEEE Robotics and Automation Letters}, accepted-manuscript version, 2025.
+\bibitem{malczyk2023} G. Malczyk, M. Brunner, E. Cuniato, M. Tognon, and R. Siegwart, ``Multi-directional interaction force control with an aerial manipulator under external disturbances,'' \textit{Autonomous Robots}, vol. 47, pp. 1325--1343, 2023, doi: 10.1007/s10514-023-10128-2.
+\bibitem{hui2024} T. Hui, E. Cuniato, M. Pantic, M. Tognon, M. Fumagalli, and R. Siegwart, ``Passive aligning physical interaction of fully-actuated aerial vehicles for pushing tasks,'' in \textit{Proc. IEEE Int. Conf. Robotics and Automation (ICRA)}, 2024, doi: 10.1109/ICRA57147.2024.10610711.
+\bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa, ``MuJoCo: A physics engine for model-based control,'' in \textit{Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS)}, 2012, pp. 5026--5033, doi: 10.1109/IROS.2012.6386109.
+\bibitem{lynch2017} K. M. Lynch and F. C. Park, \textit{Modern Robotics: Mechanics, Planning, and Control}. Cambridge, U.K.: Cambridge University Press, 2017, chs.~3--5, 8--9, 11--12. doi: 10.1017/9781316661239.
+\bibitem{casadi} J. A. E. Andersson, J. Gillis, G. Horn, J. B. Rawlings, and M. Diehl, ``CasADi: A software framework for nonlinear optimization and optimal control,'' \textit{Mathematical Programming Computation}, vol. 11, no. 1, pp. 1--36, 2019, doi: 10.1007/s12532-018-0139-4.
+\bibitem{acados} R. Verschueren, G. Frison, D. Kouzoupis, J. Frey, N. van Duijkeren, A. Zanelli, B. Novoselnik, T. Albin, R. Quirynen, and M. Diehl, ``acados: A modular open-source framework for fast embedded optimal control,'' \textit{Mathematical Programming Computation}, vol. 14, no. 1, pp. 147--183, 2022, doi: 10.1007/s12532-021-00208-8.
+\end{thebibliography}
+\end{document}

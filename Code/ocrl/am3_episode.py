@@ -44,7 +44,9 @@ class Episode:
             if tilt_m > 40 or np.linalg.norm(xm[0:3] - BASE) > 0.25: self.abort = (pl.d.time, f"loss of control (failsafe): tilt {tilt_m:.0f} deg, base error {np.linalg.norm(xm[0:3] - BASE) * 1e3:.0f} mm"); break          # same monitor for every controller
             t0 = time.perf_counter(); missed = bool(self.miss(k)); info = {}
             if not missed: u_new, info = self.ctrl.compute(pl.d.time, xm, Fm, task); u_new = np.asarray(u_new, float)
-            else: u_new = u_pend.copy()
+            else:
+                u_new = u_pend.copy()
+                if hasattr(self.ctrl, "skipped"): self.ctrl.skipped()
             cyc = time.perf_counter() - t0
             if self.enforce and not missed and cyc > dt_c:                                  # result not ready at the next boundary: the previous command stays
                 u_new = u_pend.copy(); missed = True; info = dict(info, deadline_miss=True)

@@ -1,0 +1,5766 @@
+{
+ "name": "mm_test",
+ "seed": 66,
+ "scenarios": [
+  {
+   "id": "mm_test_000",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 942081,
+   "gap0": 0.0708,
+   "dyz": [
+    -0.0085,
+    0.0025
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0631,
+     "pos_hand_m": [
+      0.0,
+      0.0349,
+      -0.0559
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_001",
+   "family": "contact",
+   "path": "circle",
+   "seed": 824205,
+   "gap0": 0.0638,
+   "dyz": [
+    0.0082,
+    0.0058
+   ],
+   "mismatch": {
+    "k_scale": 1.1297,
+    "c_scale": 0.7071,
+    "mu_scale": 1.5975
+   }
+  },
+  {
+   "id": "mm_test_002",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 561408,
+   "gap0": 0.06,
+   "dyz": [
+    -0.0071,
+    -0.0049
+   ],
+   "mismatch": {
+    "kf_scale": 0.9939,
+    "motor_tau_scale": 0.8842
+   }
+  },
+  {
+   "id": "mm_test_003",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 454226,
+   "gap0": 0.0692,
+   "dyz": [
+    0.0012,
+    -0.0081
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.2874,
+      "t0": 4.6687,
+      "freq": 0.4249
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_004",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 833787,
+   "gap0": 0.0637,
+   "dyz": [
+    0.0051,
+    0.0093
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.4504,
+      "t0": 8.287,
+      "dur": 0.9921
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_005",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 221806,
+   "gap0": 0.0763,
+   "dyz": [
+    0.0073,
+    -0.0001
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0438,
+     "pos_hand_m": [
+      0.0,
+      -0.0488,
+      -0.026
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_006",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 920476,
+   "gap0": 0.0601,
+   "dyz": [
+    -0.0076,
+    0.0033
+   ],
+   "mismatch": {
+    "k_scale": 0.7147,
+    "c_scale": 0.7905,
+    "mu_scale": 0.586
+   }
+  },
+  {
+   "id": "mm_test_007",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 404407,
+   "gap0": 0.0729,
+   "dyz": [
+    -0.0013,
+    -0.0023
+   ],
+   "mismatch": {
+    "kf_scale": 1.0775,
+    "motor_tau_scale": 1.0908
+   }
+  },
+  {
+   "id": "mm_test_008",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 166622,
+   "gap0": 0.0792,
+   "dyz": [
+    0.0043,
+    -0.006
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.1357,
+      "t0": 4.3258,
+      "freq": 0.3779
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_009",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 653515,
+   "gap0": 0.0578,
+   "dyz": [
+    0.0046,
+    0.0082
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.4125,
+      "t0": 8.8447,
+      "dur": 0.9848
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_010",
+   "family": "payload",
+   "path": "line",
+   "seed": 975392,
+   "gap0": 0.0646,
+   "dyz": [
+    -0.0039,
+    0.0072
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0987,
+     "pos_hand_m": [
+      0.0,
+      0.0348,
+      -0.0277
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_011",
+   "family": "contact",
+   "path": "circle",
+   "seed": 724444,
+   "gap0": 0.0707,
+   "dyz": [
+    -0.0044,
+    -0.0052
+   ],
+   "mismatch": {
+    "k_scale": 1.4294,
+    "c_scale": 1.3241,
+    "mu_scale": 1.627
+   }
+  },
+  {
+   "id": "mm_test_012",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 641872,
+   "gap0": 0.0557,
+   "dyz": [
+    0.005,
+    -0.0008
+   ],
+   "mismatch": {
+    "kf_scale": 0.9216,
+    "motor_tau_scale": 1.1591
+   }
+  },
+  {
+   "id": "mm_test_013",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 885387,
+   "gap0": 0.074,
+   "dyz": [
+    -0.0022,
+    0.0037
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": 0.2537,
+      "t0": 4.0371,
+      "freq": 0.26
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_014",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 191117,
+   "gap0": 0.0797,
+   "dyz": [
+    -0.0067,
+    -0.0076
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.2809,
+      "t0": 7.3494,
+      "dur": 1.1861
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_015",
+   "family": "payload",
+   "path": "line",
+   "seed": 506258,
+   "gap0": 0.0582,
+   "dyz": [
+    -0.0063,
+    0.0019
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0628,
+     "pos_hand_m": [
+      0.0,
+      -0.0017,
+      -0.0292
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_016",
+   "family": "contact",
+   "path": "circle",
+   "seed": 211795,
+   "gap0": 0.0638,
+   "dyz": [
+    0.009,
+    0.0081
+   ],
+   "mismatch": {
+    "k_scale": 0.8955,
+    "c_scale": 1.1974,
+    "mu_scale": 1.4124
+   }
+  },
+  {
+   "id": "mm_test_017",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 821286,
+   "gap0": 0.0566,
+   "dyz": [
+    -0.0098,
+    -0.0004
+   ],
+   "mismatch": {
+    "kf_scale": 0.9931,
+    "motor_tau_scale": 0.8224
+   }
+  },
+  {
+   "id": "mm_test_018",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 174718,
+   "gap0": 0.0754,
+   "dyz": [
+    -0.0018,
+    0.0039
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.168,
+      "t0": 4.9984,
+      "freq": 0.2242
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_019",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 940222,
+   "gap0": 0.0564,
+   "dyz": [
+    0.0062,
+    -0.0046
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.4598,
+      "t0": 8.517,
+      "dur": 1.3893
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_020",
+   "family": "payload",
+   "path": "line",
+   "seed": 799339,
+   "gap0": 0.0691,
+   "dyz": [
+    -0.0072,
+    0.0097
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0539,
+     "pos_hand_m": [
+      0.0,
+      0.0025,
+      -0.0257
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_021",
+   "family": "contact",
+   "path": "line",
+   "seed": 45155,
+   "gap0": 0.0556,
+   "dyz": [
+    0.0019,
+    0.0085
+   ],
+   "mismatch": {
+    "k_scale": 0.9305,
+    "c_scale": 0.6361,
+    "mu_scale": 1.1518
+   }
+  },
+  {
+   "id": "mm_test_022",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 516775,
+   "gap0": 0.0631,
+   "dyz": [
+    -0.0074,
+    -0.0022
+   ],
+   "mismatch": {
+    "kf_scale": 1.0042,
+    "motor_tau_scale": 1.2772
+   }
+  },
+  {
+   "id": "mm_test_023",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 487686,
+   "gap0": 0.0562,
+   "dyz": [
+    0.0061,
+    -0.0039
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2335,
+      "t0": 2.2949,
+      "freq": 0.2462
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_024",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 241456,
+   "gap0": 0.0644,
+   "dyz": [
+    0.0096,
+    -0.0035
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.2213,
+      "t0": 7.4492,
+      "dur": 1.2827
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_025",
+   "family": "payload",
+   "path": "circle",
+   "seed": 704814,
+   "gap0": 0.0681,
+   "dyz": [
+    0.002,
+    -0.01
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0711,
+     "pos_hand_m": [
+      0.0,
+      -0.001,
+      -0.0294
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_026",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 415100,
+   "gap0": 0.0589,
+   "dyz": [
+    -0.0086,
+    0.0004
+   ],
+   "mismatch": {
+    "k_scale": 1.2268,
+    "c_scale": 1.9745,
+    "mu_scale": 1.593
+   }
+  },
+  {
+   "id": "mm_test_027",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 81461,
+   "gap0": 0.0581,
+   "dyz": [
+    0.0096,
+    -0.0028
+   ],
+   "mismatch": {
+    "kf_scale": 1.0805,
+    "motor_tau_scale": 0.7766
+   }
+  },
+  {
+   "id": "mm_test_028",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 127086,
+   "gap0": 0.0718,
+   "dyz": [
+    0.0045,
+    -0.0018
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2939,
+      "t0": 5.8677,
+      "freq": 0.3191
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_029",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 549656,
+   "gap0": 0.0561,
+   "dyz": [
+    -0.0,
+    -0.009
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.4466,
+      "t0": 8.3207,
+      "dur": 0.5716
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_030",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 823082,
+   "gap0": 0.0695,
+   "dyz": [
+    0.0076,
+    -0.0062
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0401,
+     "pos_hand_m": [
+      0.0,
+      0.0121,
+      -0.0246
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_031",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 371374,
+   "gap0": 0.0568,
+   "dyz": [
+    0.0039,
+    0.0067
+   ],
+   "mismatch": {
+    "k_scale": 1.5432,
+    "c_scale": 0.8708,
+    "mu_scale": 1.3152
+   }
+  },
+  {
+   "id": "mm_test_032",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 929981,
+   "gap0": 0.0626,
+   "dyz": [
+    -0.0067,
+    0.0015
+   ],
+   "mismatch": {
+    "kf_scale": 0.9174,
+    "motor_tau_scale": 0.7155
+   }
+  },
+  {
+   "id": "mm_test_033",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 621905,
+   "gap0": 0.0639,
+   "dyz": [
+    -0.0047,
+    0.005
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2487,
+      "t0": 2.1534,
+      "freq": 0.3156
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_034",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 159885,
+   "gap0": 0.0584,
+   "dyz": [
+    0.0002,
+    -0.0051
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.4114,
+      "t0": 7.6026,
+      "dur": 0.6652
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_035",
+   "family": "payload",
+   "path": "line",
+   "seed": 459890,
+   "gap0": 0.0776,
+   "dyz": [
+    0.006,
+    0.005
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0846,
+     "pos_hand_m": [
+      0.0,
+      0.0337,
+      -0.0406
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_036",
+   "family": "contact",
+   "path": "circle",
+   "seed": 867033,
+   "gap0": 0.0545,
+   "dyz": [
+    0.0045,
+    -0.0088
+   ],
+   "mismatch": {
+    "k_scale": 0.9235,
+    "c_scale": 1.1508,
+    "mu_scale": 1.9298
+   }
+  },
+  {
+   "id": "mm_test_037",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 238386,
+   "gap0": 0.0777,
+   "dyz": [
+    0.0018,
+    -0.0088
+   ],
+   "mismatch": {
+    "kf_scale": 0.9063,
+    "motor_tau_scale": 0.7052
+   }
+  },
+  {
+   "id": "mm_test_038",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 342147,
+   "gap0": 0.051,
+   "dyz": [
+    0.0015,
+    0.0032
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2099,
+      "t0": 4.9088,
+      "freq": 0.4496
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_039",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 186316,
+   "gap0": 0.0731,
+   "dyz": [
+    0.0031,
+    -0.0002
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.4316,
+      "t0": 8.2331,
+      "dur": 0.7187
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_040",
+   "family": "payload",
+   "path": "circle",
+   "seed": 712312,
+   "gap0": 0.0614,
+   "dyz": [
+    -0.0066,
+    -0.0001
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0709,
+     "pos_hand_m": [
+      0.0,
+      0.0178,
+      -0.0436
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_041",
+   "family": "contact",
+   "path": "line",
+   "seed": 313886,
+   "gap0": 0.0536,
+   "dyz": [
+    -0.002,
+    -0.01
+   ],
+   "mismatch": {
+    "k_scale": 1.4316,
+    "c_scale": 0.8473,
+    "mu_scale": 0.5912
+   }
+  },
+  {
+   "id": "mm_test_042",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 528354,
+   "gap0": 0.0643,
+   "dyz": [
+    -0.0058,
+    -0.0043
+   ],
+   "mismatch": {
+    "kf_scale": 1.0179,
+    "motor_tau_scale": 1.2537
+   }
+  },
+  {
+   "id": "mm_test_043",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 540488,
+   "gap0": 0.0798,
+   "dyz": [
+    -0.0064,
+    -0.0071
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2928,
+      "t0": 4.0636,
+      "freq": 0.3339
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_044",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 42665,
+   "gap0": 0.0654,
+   "dyz": [
+    0.007,
+    0.0078
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.2763,
+      "t0": 8.01,
+      "dur": 0.873
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_045",
+   "family": "payload",
+   "path": "line",
+   "seed": 656917,
+   "gap0": 0.0541,
+   "dyz": [
+    0.0054,
+    -0.0051
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.063,
+     "pos_hand_m": [
+      0.0,
+      -0.0062,
+      -0.0294
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_046",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 589450,
+   "gap0": 0.0602,
+   "dyz": [
+    0.0049,
+    0.0001
+   ],
+   "mismatch": {
+    "k_scale": 0.8896,
+    "c_scale": 0.7145,
+    "mu_scale": 1.2926
+   }
+  },
+  {
+   "id": "mm_test_047",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 266295,
+   "gap0": 0.0735,
+   "dyz": [
+    -0.0072,
+    -0.0088
+   ],
+   "mismatch": {
+    "kf_scale": 1.0538,
+    "motor_tau_scale": 1.2124
+   }
+  },
+  {
+   "id": "mm_test_048",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 14426,
+   "gap0": 0.0512,
+   "dyz": [
+    -0.0061,
+    -0.0047
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.1558,
+      "t0": 2.3277,
+      "freq": 0.3722
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_049",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 714590,
+   "gap0": 0.0551,
+   "dyz": [
+    -0.003,
+    0.0057
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.2657,
+      "t0": 8.8078,
+      "dur": 1.1713
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_050",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 654375,
+   "gap0": 0.0707,
+   "dyz": [
+    0.0003,
+    0.0017
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0636,
+     "pos_hand_m": [
+      0.0,
+      0.0146,
+      -0.0511
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_051",
+   "family": "contact",
+   "path": "line",
+   "seed": 96322,
+   "gap0": 0.0747,
+   "dyz": [
+    0.0064,
+    0.0077
+   ],
+   "mismatch": {
+    "k_scale": 1.3646,
+    "c_scale": 1.3054,
+    "mu_scale": 1.0002
+   }
+  },
+  {
+   "id": "mm_test_052",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 810371,
+   "gap0": 0.0709,
+   "dyz": [
+    0.0002,
+    -0.0075
+   ],
+   "mismatch": {
+    "kf_scale": 0.9689,
+    "motor_tau_scale": 0.8142
+   }
+  },
+  {
+   "id": "mm_test_053",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 266475,
+   "gap0": 0.0721,
+   "dyz": [
+    0.0038,
+    0.0099
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.1032,
+      "t0": 3.3663,
+      "freq": 0.2968
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_054",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 84178,
+   "gap0": 0.0714,
+   "dyz": [
+    0.007,
+    -0.0029
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.2248,
+      "t0": 8.1361,
+      "dur": 1.0389
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_055",
+   "family": "payload",
+   "path": "circle",
+   "seed": 908277,
+   "gap0": 0.0799,
+   "dyz": [
+    -0.0022,
+    0.0034
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0897,
+     "pos_hand_m": [
+      0.0,
+      0.0098,
+      -0.0435
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_056",
+   "family": "contact",
+   "path": "line",
+   "seed": 426116,
+   "gap0": 0.0614,
+   "dyz": [
+    -0.0002,
+    0.0025
+   ],
+   "mismatch": {
+    "k_scale": 1.427,
+    "c_scale": 1.136,
+    "mu_scale": 0.5553
+   }
+  },
+  {
+   "id": "mm_test_057",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 888939,
+   "gap0": 0.0534,
+   "dyz": [
+    0.0021,
+    -0.0085
+   ],
+   "mismatch": {
+    "kf_scale": 1.0286,
+    "motor_tau_scale": 1.146
+   }
+  },
+  {
+   "id": "mm_test_058",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 11576,
+   "gap0": 0.0596,
+   "dyz": [
+    0.0071,
+    -0.006
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.2345,
+      "t0": 4.0483,
+      "freq": 0.2932
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_059",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 741552,
+   "gap0": 0.0581,
+   "dyz": [
+    0.0057,
+    0.0004
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.281,
+      "t0": 8.0297,
+      "dur": 1.4164
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_060",
+   "family": "payload",
+   "path": "line",
+   "seed": 946610,
+   "gap0": 0.0678,
+   "dyz": [
+    -0.0048,
+    0.0019
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0363,
+     "pos_hand_m": [
+      0.0,
+      -0.0309,
+      -0.0307
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_061",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 642846,
+   "gap0": 0.0521,
+   "dyz": [
+    -0.0056,
+    0.0086
+   ],
+   "mismatch": {
+    "k_scale": 1.169,
+    "c_scale": 1.0315,
+    "mu_scale": 1.5184
+   }
+  },
+  {
+   "id": "mm_test_062",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 842496,
+   "gap0": 0.0583,
+   "dyz": [
+    0.001,
+    -0.0091
+   ],
+   "mismatch": {
+    "kf_scale": 0.9901,
+    "motor_tau_scale": 0.9706
+   }
+  },
+  {
+   "id": "mm_test_063",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 610333,
+   "gap0": 0.0536,
+   "dyz": [
+    0.005,
+    0.0083
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2029,
+      "t0": 5.9487,
+      "freq": 0.2297
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_064",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 350530,
+   "gap0": 0.0673,
+   "dyz": [
+    0.0044,
+    0.0094
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.313,
+      "t0": 7.0957,
+      "dur": 1.1964
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_065",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 170051,
+   "gap0": 0.0616,
+   "dyz": [
+    -0.0049,
+    0.0063
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0662,
+     "pos_hand_m": [
+      0.0,
+      -0.0498,
+      -0.0542
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_066",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 39614,
+   "gap0": 0.0793,
+   "dyz": [
+    -0.0042,
+    -0.0012
+   ],
+   "mismatch": {
+    "k_scale": 1.4345,
+    "c_scale": 1.2884,
+    "mu_scale": 1.2105
+   }
+  },
+  {
+   "id": "mm_test_067",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 269935,
+   "gap0": 0.0718,
+   "dyz": [
+    -0.0044,
+    -0.0062
+   ],
+   "mismatch": {
+    "kf_scale": 0.9208,
+    "motor_tau_scale": 0.7432
+   }
+  },
+  {
+   "id": "mm_test_068",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 649409,
+   "gap0": 0.0786,
+   "dyz": [
+    -0.0074,
+    0.0092
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": 0.1864,
+      "t0": 2.0151,
+      "freq": 0.3996
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_069",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 407535,
+   "gap0": 0.0602,
+   "dyz": [
+    -0.003,
+    0.0069
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": 0.2036,
+      "t0": 8.904,
+      "dur": 0.828
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_070",
+   "family": "payload",
+   "path": "line",
+   "seed": 18428,
+   "gap0": 0.0617,
+   "dyz": [
+    0.0098,
+    -0.0071
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0934,
+     "pos_hand_m": [
+      0.0,
+      0.0207,
+      -0.051
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_071",
+   "family": "contact",
+   "path": "circle",
+   "seed": 419976,
+   "gap0": 0.0524,
+   "dyz": [
+    0.0062,
+    -0.0072
+   ],
+   "mismatch": {
+    "k_scale": 0.8486,
+    "c_scale": 1.5296,
+    "mu_scale": 1.815
+   }
+  },
+  {
+   "id": "mm_test_072",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 570119,
+   "gap0": 0.0745,
+   "dyz": [
+    0.0062,
+    0.0099
+   ],
+   "mismatch": {
+    "kf_scale": 0.9935,
+    "motor_tau_scale": 1.0304
+   }
+  },
+  {
+   "id": "mm_test_073",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 296249,
+   "gap0": 0.0665,
+   "dyz": [
+    0.0008,
+    -0.0097
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.1199,
+      "t0": 4.6185,
+      "freq": 0.3229
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_074",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 852801,
+   "gap0": 0.0783,
+   "dyz": [
+    -0.007,
+    0.0077
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.4368,
+      "t0": 8.9247,
+      "dur": 0.62
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_075",
+   "family": "payload",
+   "path": "line",
+   "seed": 208991,
+   "gap0": 0.068,
+   "dyz": [
+    0.0086,
+    0.0072
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0335,
+     "pos_hand_m": [
+      0.0,
+      0.0427,
+      -0.0221
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_076",
+   "family": "contact",
+   "path": "circle",
+   "seed": 516239,
+   "gap0": 0.0552,
+   "dyz": [
+    -0.0088,
+    -0.0081
+   ],
+   "mismatch": {
+    "k_scale": 1.0382,
+    "c_scale": 0.7519,
+    "mu_scale": 1.3422
+   }
+  },
+  {
+   "id": "mm_test_077",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 350055,
+   "gap0": 0.0789,
+   "dyz": [
+    0.0058,
+    -0.0017
+   ],
+   "mismatch": {
+    "kf_scale": 0.9796,
+    "motor_tau_scale": 1.0326
+   }
+  },
+  {
+   "id": "mm_test_078",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 876451,
+   "gap0": 0.0591,
+   "dyz": [
+    -0.0084,
+    -0.0054
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2939,
+      "t0": 3.4351,
+      "freq": 0.252
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_079",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 276504,
+   "gap0": 0.0508,
+   "dyz": [
+    -0.0003,
+    0.0081
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.2008,
+      "t0": 8.0749,
+      "dur": 1.3986
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_080",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 482743,
+   "gap0": 0.0528,
+   "dyz": [
+    -0.0035,
+    -0.002
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0312,
+     "pos_hand_m": [
+      0.0,
+      0.0362,
+      -0.032
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_081",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 901513,
+   "gap0": 0.0564,
+   "dyz": [
+    0.0005,
+    -0.0076
+   ],
+   "mismatch": {
+    "k_scale": 1.4828,
+    "c_scale": 1.7994,
+    "mu_scale": 0.6302
+   }
+  },
+  {
+   "id": "mm_test_082",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 651840,
+   "gap0": 0.0582,
+   "dyz": [
+    -0.004,
+    0.0087
+   ],
+   "mismatch": {
+    "kf_scale": 0.9206,
+    "motor_tau_scale": 0.8317
+   }
+  },
+  {
+   "id": "mm_test_083",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 353379,
+   "gap0": 0.0517,
+   "dyz": [
+    0.0075,
+    0.005
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.1792,
+      "t0": 5.4722,
+      "freq": 0.2893
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_084",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 202014,
+   "gap0": 0.0507,
+   "dyz": [
+    0.0032,
+    -0.0047
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.3793,
+      "t0": 7.0198,
+      "dur": 1.1003
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_085",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 77526,
+   "gap0": 0.0716,
+   "dyz": [
+    0.008,
+    0.0056
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0698,
+     "pos_hand_m": [
+      0.0,
+      0.04,
+      -0.0313
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_086",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 526631,
+   "gap0": 0.0501,
+   "dyz": [
+    -0.0073,
+    0.0084
+   ],
+   "mismatch": {
+    "k_scale": 0.9211,
+    "c_scale": 1.4677,
+    "mu_scale": 1.2592
+   }
+  },
+  {
+   "id": "mm_test_087",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 289712,
+   "gap0": 0.0704,
+   "dyz": [
+    -0.0003,
+    -0.0044
+   ],
+   "mismatch": {
+    "kf_scale": 1.0433,
+    "motor_tau_scale": 0.8918
+   }
+  },
+  {
+   "id": "mm_test_088",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 823280,
+   "gap0": 0.0512,
+   "dyz": [
+    -0.0039,
+    0.0005
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2805,
+      "t0": 2.9097,
+      "freq": 0.2696
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_089",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 246096,
+   "gap0": 0.0709,
+   "dyz": [
+    -0.009,
+    0.0098
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.2695,
+      "t0": 7.981,
+      "dur": 0.7034
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_090",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 217386,
+   "gap0": 0.0738,
+   "dyz": [
+    0.0037,
+    -0.0037
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0851,
+     "pos_hand_m": [
+      0.0,
+      0.0271,
+      -0.0255
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_091",
+   "family": "contact",
+   "path": "circle",
+   "seed": 646691,
+   "gap0": 0.0593,
+   "dyz": [
+    -0.0008,
+    0.0088
+   ],
+   "mismatch": {
+    "k_scale": 0.6276,
+    "c_scale": 1.6173,
+    "mu_scale": 1.484
+   }
+  },
+  {
+   "id": "mm_test_092",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 680599,
+   "gap0": 0.0501,
+   "dyz": [
+    0.0069,
+    0.0015
+   ],
+   "mismatch": {
+    "kf_scale": 0.962,
+    "motor_tau_scale": 1.2253
+   }
+  },
+  {
+   "id": "mm_test_093",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 101491,
+   "gap0": 0.0762,
+   "dyz": [
+    0.0079,
+    0.0088
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.1144,
+      "t0": 5.3472,
+      "freq": 0.2976
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_094",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 858582,
+   "gap0": 0.0791,
+   "dyz": [
+    -0.0099,
+    0.0013
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.4985,
+      "t0": 8.0569,
+      "dur": 1.4254
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_095",
+   "family": "payload",
+   "path": "circle",
+   "seed": 843328,
+   "gap0": 0.0535,
+   "dyz": [
+    0.008,
+    0.0061
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0693,
+     "pos_hand_m": [
+      0.0,
+      -0.0401,
+      -0.0209
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_096",
+   "family": "contact",
+   "path": "circle",
+   "seed": 867605,
+   "gap0": 0.0562,
+   "dyz": [
+    0.0038,
+    0.0074
+   ],
+   "mismatch": {
+    "k_scale": 1.3179,
+    "c_scale": 0.8998,
+    "mu_scale": 0.6252
+   }
+  },
+  {
+   "id": "mm_test_097",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 279351,
+   "gap0": 0.0579,
+   "dyz": [
+    -0.0027,
+    0.0049
+   ],
+   "mismatch": {
+    "kf_scale": 0.9452,
+    "motor_tau_scale": 1.0488
+   }
+  },
+  {
+   "id": "mm_test_098",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 841858,
+   "gap0": 0.074,
+   "dyz": [
+    -0.0035,
+    0.0054
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.1403,
+      "t0": 5.4928,
+      "freq": 0.4072
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_099",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 776690,
+   "gap0": 0.0659,
+   "dyz": [
+    0.0089,
+    0.0015
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.4251,
+      "t0": 8.0425,
+      "dur": 0.6227
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_100",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 38295,
+   "gap0": 0.0791,
+   "dyz": [
+    0.0028,
+    0.0077
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0509,
+     "pos_hand_m": [
+      0.0,
+      0.0492,
+      -0.0325
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_101",
+   "family": "contact",
+   "path": "line",
+   "seed": 579777,
+   "gap0": 0.066,
+   "dyz": [
+    -0.0021,
+    -0.0065
+   ],
+   "mismatch": {
+    "k_scale": 1.5185,
+    "c_scale": 0.6726,
+    "mu_scale": 0.9453
+   }
+  },
+  {
+   "id": "mm_test_102",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 404487,
+   "gap0": 0.0698,
+   "dyz": [
+    -0.0044,
+    -0.0048
+   ],
+   "mismatch": {
+    "kf_scale": 0.9166,
+    "motor_tau_scale": 1.0981
+   }
+  },
+  {
+   "id": "mm_test_103",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 297197,
+   "gap0": 0.0613,
+   "dyz": [
+    0.0026,
+    0.0037
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2806,
+      "t0": 5.6712,
+      "freq": 0.3022
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_104",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 936751,
+   "gap0": 0.0572,
+   "dyz": [
+    0.0032,
+    -0.0056
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.2634,
+      "t0": 7.6626,
+      "dur": 1.3688
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_105",
+   "family": "payload",
+   "path": "line",
+   "seed": 502759,
+   "gap0": 0.0679,
+   "dyz": [
+    0.0047,
+    0.0075
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0949,
+     "pos_hand_m": [
+      0.0,
+      -0.0292,
+      -0.0322
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_106",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 241241,
+   "gap0": 0.059,
+   "dyz": [
+    0.006,
+    0.0088
+   ],
+   "mismatch": {
+    "k_scale": 1.2595,
+    "c_scale": 0.7278,
+    "mu_scale": 0.9045
+   }
+  },
+  {
+   "id": "mm_test_107",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 996524,
+   "gap0": 0.0655,
+   "dyz": [
+    0.0063,
+    -0.0016
+   ],
+   "mismatch": {
+    "kf_scale": 0.9695,
+    "motor_tau_scale": 1.3561
+   }
+  },
+  {
+   "id": "mm_test_108",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 865925,
+   "gap0": 0.0766,
+   "dyz": [
+    0.0041,
+    -0.0094
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2818,
+      "t0": 2.4378,
+      "freq": 0.2043
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_109",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 394023,
+   "gap0": 0.0577,
+   "dyz": [
+    -0.0005,
+    -0.0078
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.3226,
+      "t0": 8.1128,
+      "dur": 0.8717
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_110",
+   "family": "payload",
+   "path": "line",
+   "seed": 906992,
+   "gap0": 0.0561,
+   "dyz": [
+    -0.0018,
+    0.0029
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0494,
+     "pos_hand_m": [
+      0.0,
+      -0.0209,
+      -0.0418
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_111",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 164001,
+   "gap0": 0.0585,
+   "dyz": [
+    -0.0092,
+    -0.0071
+   ],
+   "mismatch": {
+    "k_scale": 0.6396,
+    "c_scale": 1.6264,
+    "mu_scale": 0.9288
+   }
+  },
+  {
+   "id": "mm_test_112",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 250690,
+   "gap0": 0.057,
+   "dyz": [
+    -0.0099,
+    0.0032
+   ],
+   "mismatch": {
+    "kf_scale": 1.0067,
+    "motor_tau_scale": 1.1695
+   }
+  },
+  {
+   "id": "mm_test_113",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 919516,
+   "gap0": 0.0505,
+   "dyz": [
+    0.0035,
+    -0.007
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.2492,
+      "t0": 3.6743,
+      "freq": 0.3835
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_114",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 559925,
+   "gap0": 0.063,
+   "dyz": [
+    0.0078,
+    -0.009
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.3653,
+      "t0": 8.2281,
+      "dur": 0.5042
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_115",
+   "family": "payload",
+   "path": "circle",
+   "seed": 248093,
+   "gap0": 0.0713,
+   "dyz": [
+    0.0008,
+    -0.0059
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0904,
+     "pos_hand_m": [
+      0.0,
+      0.0401,
+      -0.0562
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_116",
+   "family": "contact",
+   "path": "circle",
+   "seed": 118490,
+   "gap0": 0.0584,
+   "dyz": [
+    0.0091,
+    -0.0024
+   ],
+   "mismatch": {
+    "k_scale": 0.6831,
+    "c_scale": 1.894,
+    "mu_scale": 1.8317
+   }
+  },
+  {
+   "id": "mm_test_117",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 433315,
+   "gap0": 0.0769,
+   "dyz": [
+    -0.0009,
+    0.0004
+   ],
+   "mismatch": {
+    "kf_scale": 0.9405,
+    "motor_tau_scale": 1.1388
+   }
+  },
+  {
+   "id": "mm_test_118",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 525703,
+   "gap0": 0.0798,
+   "dyz": [
+    0.0001,
+    0.0043
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2135,
+      "t0": 4.6422,
+      "freq": 0.3495
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_119",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 616154,
+   "gap0": 0.0672,
+   "dyz": [
+    -0.0069,
+    0.0071
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.2874,
+      "t0": 7.7711,
+      "dur": 1.4361
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_120",
+   "family": "payload",
+   "path": "circle",
+   "seed": 22384,
+   "gap0": 0.0683,
+   "dyz": [
+    -0.0039,
+    -0.0061
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0603,
+     "pos_hand_m": [
+      0.0,
+      -0.0399,
+      -0.0423
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_121",
+   "family": "contact",
+   "path": "line",
+   "seed": 23999,
+   "gap0": 0.0746,
+   "dyz": [
+    -0.0019,
+    -0.0099
+   ],
+   "mismatch": {
+    "k_scale": 0.6728,
+    "c_scale": 1.5012,
+    "mu_scale": 1.7312
+   }
+  },
+  {
+   "id": "mm_test_122",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 961701,
+   "gap0": 0.067,
+   "dyz": [
+    -0.0006,
+    -0.0067
+   ],
+   "mismatch": {
+    "kf_scale": 1.0278,
+    "motor_tau_scale": 1.2102
+   }
+  },
+  {
+   "id": "mm_test_123",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 88626,
+   "gap0": 0.0655,
+   "dyz": [
+    0.0018,
+    0.0012
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": 0.2879,
+      "t0": 2.8551,
+      "freq": 0.4176
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_124",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 152489,
+   "gap0": 0.0796,
+   "dyz": [
+    -0.007,
+    0.0085
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.433,
+      "t0": 7.7216,
+      "dur": 1.2792
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_125",
+   "family": "payload",
+   "path": "line",
+   "seed": 459850,
+   "gap0": 0.0524,
+   "dyz": [
+    0.0046,
+    0.0008
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0991,
+     "pos_hand_m": [
+      0.0,
+      -0.0304,
+      -0.0317
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_126",
+   "family": "contact",
+   "path": "circle",
+   "seed": 889916,
+   "gap0": 0.0521,
+   "dyz": [
+    0.0061,
+    -0.009
+   ],
+   "mismatch": {
+    "k_scale": 1.5022,
+    "c_scale": 1.4795,
+    "mu_scale": 1.3467
+   }
+  },
+  {
+   "id": "mm_test_127",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 778861,
+   "gap0": 0.0761,
+   "dyz": [
+    0.0003,
+    -0.0048
+   ],
+   "mismatch": {
+    "kf_scale": 0.901,
+    "motor_tau_scale": 1.0099
+   }
+  },
+  {
+   "id": "mm_test_128",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 938391,
+   "gap0": 0.0722,
+   "dyz": [
+    -0.0086,
+    -0.0033
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.1438,
+      "t0": 2.5336,
+      "freq": 0.3175
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_129",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 321768,
+   "gap0": 0.0509,
+   "dyz": [
+    -0.0076,
+    -0.0037
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.3069,
+      "t0": 8.5322,
+      "dur": 0.6467
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_130",
+   "family": "payload",
+   "path": "circle",
+   "seed": 477465,
+   "gap0": 0.0601,
+   "dyz": [
+    -0.0087,
+    0.0062
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0698,
+     "pos_hand_m": [
+      0.0,
+      -0.0133,
+      -0.031
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_131",
+   "family": "contact",
+   "path": "circle",
+   "seed": 361572,
+   "gap0": 0.0717,
+   "dyz": [
+    -0.0006,
+    -0.0034
+   ],
+   "mismatch": {
+    "k_scale": 1.1077,
+    "c_scale": 0.7711,
+    "mu_scale": 1.1069
+   }
+  },
+  {
+   "id": "mm_test_132",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 396835,
+   "gap0": 0.0792,
+   "dyz": [
+    -0.0065,
+    -0.0048
+   ],
+   "mismatch": {
+    "kf_scale": 0.9566,
+    "motor_tau_scale": 1.2499
+   }
+  },
+  {
+   "id": "mm_test_133",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 950774,
+   "gap0": 0.05,
+   "dyz": [
+    0.0059,
+    0.0069
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.103,
+      "t0": 3.6494,
+      "freq": 0.2998
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_134",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 689842,
+   "gap0": 0.0679,
+   "dyz": [
+    0.0061,
+    -0.0014
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.3944,
+      "t0": 7.6065,
+      "dur": 1.2915
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_135",
+   "family": "payload",
+   "path": "circle",
+   "seed": 339869,
+   "gap0": 0.0683,
+   "dyz": [
+    -0.0067,
+    -0.0099
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0305,
+     "pos_hand_m": [
+      0.0,
+      -0.0116,
+      -0.0274
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_136",
+   "family": "contact",
+   "path": "circle",
+   "seed": 499650,
+   "gap0": 0.0678,
+   "dyz": [
+    -0.008,
+    0.004
+   ],
+   "mismatch": {
+    "k_scale": 1.5277,
+    "c_scale": 0.5666,
+    "mu_scale": 0.5883
+   }
+  },
+  {
+   "id": "mm_test_137",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 812510,
+   "gap0": 0.0585,
+   "dyz": [
+    -0.0039,
+    -0.0062
+   ],
+   "mismatch": {
+    "kf_scale": 0.9938,
+    "motor_tau_scale": 1.2781
+   }
+  },
+  {
+   "id": "mm_test_138",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 499092,
+   "gap0": 0.0706,
+   "dyz": [
+    -0.0067,
+    -0.0095
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.124,
+      "t0": 4.956,
+      "freq": 0.2064
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_139",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 958665,
+   "gap0": 0.0703,
+   "dyz": [
+    -0.0069,
+    -0.0065
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.3558,
+      "t0": 7.3819,
+      "dur": 0.7545
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_140",
+   "family": "payload",
+   "path": "line",
+   "seed": 984410,
+   "gap0": 0.0529,
+   "dyz": [
+    0.0087,
+    -0.005
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.038,
+     "pos_hand_m": [
+      0.0,
+      -0.0313,
+      -0.0307
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_141",
+   "family": "contact",
+   "path": "circle",
+   "seed": 460885,
+   "gap0": 0.0752,
+   "dyz": [
+    -0.0003,
+    0.0064
+   ],
+   "mismatch": {
+    "k_scale": 1.4282,
+    "c_scale": 0.7624,
+    "mu_scale": 1.0019
+   }
+  },
+  {
+   "id": "mm_test_142",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 586623,
+   "gap0": 0.0626,
+   "dyz": [
+    0.0049,
+    0.0081
+   ],
+   "mismatch": {
+    "kf_scale": 1.0617,
+    "motor_tau_scale": 0.8294
+   }
+  },
+  {
+   "id": "mm_test_143",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 78775,
+   "gap0": 0.0787,
+   "dyz": [
+    0.0096,
+    0.0089
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.1021,
+      "t0": 3.6901,
+      "freq": 0.2556
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_144",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 38936,
+   "gap0": 0.0694,
+   "dyz": [
+    -0.0046,
+    0.0058
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.3921,
+      "t0": 8.4707,
+      "dur": 0.7286
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_145",
+   "family": "payload",
+   "path": "circle",
+   "seed": 546489,
+   "gap0": 0.0531,
+   "dyz": [
+    0.0052,
+    -0.0068
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0622,
+     "pos_hand_m": [
+      0.0,
+      0.0426,
+      -0.0235
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_146",
+   "family": "contact",
+   "path": "circle",
+   "seed": 483094,
+   "gap0": 0.0591,
+   "dyz": [
+    0.0057,
+    0.0001
+   ],
+   "mismatch": {
+    "k_scale": 1.178,
+    "c_scale": 1.5796,
+    "mu_scale": 1.6223
+   }
+  },
+  {
+   "id": "mm_test_147",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 671151,
+   "gap0": 0.0635,
+   "dyz": [
+    0.0064,
+    -0.0043
+   ],
+   "mismatch": {
+    "kf_scale": 1.0085,
+    "motor_tau_scale": 1.2659
+   }
+  },
+  {
+   "id": "mm_test_148",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 498759,
+   "gap0": 0.0639,
+   "dyz": [
+    -0.0044,
+    0.0068
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": 0.2808,
+      "t0": 4.4065,
+      "freq": 0.4076
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_149",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 344657,
+   "gap0": 0.0785,
+   "dyz": [
+    -0.0098,
+    0.0019
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.277,
+      "t0": 8.4519,
+      "dur": 1.0235
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_150",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 439821,
+   "gap0": 0.0662,
+   "dyz": [
+    0.0027,
+    0.0002
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0679,
+     "pos_hand_m": [
+      0.0,
+      0.0349,
+      -0.0299
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_151",
+   "family": "contact",
+   "path": "circle",
+   "seed": 663575,
+   "gap0": 0.0527,
+   "dyz": [
+    0.0082,
+    0.0049
+   ],
+   "mismatch": {
+    "k_scale": 1.509,
+    "c_scale": 0.8944,
+    "mu_scale": 0.9857
+   }
+  },
+  {
+   "id": "mm_test_152",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 87445,
+   "gap0": 0.0595,
+   "dyz": [
+    -0.006,
+    -0.0056
+   ],
+   "mismatch": {
+    "kf_scale": 1.0191,
+    "motor_tau_scale": 1.1496
+   }
+  },
+  {
+   "id": "mm_test_153",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 588968,
+   "gap0": 0.0596,
+   "dyz": [
+    -0.004,
+    -0.0063
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.1821,
+      "t0": 2.3406,
+      "freq": 0.3701
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_154",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 197150,
+   "gap0": 0.0774,
+   "dyz": [
+    -0.007,
+    -0.0024
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.4591,
+      "t0": 8.5258,
+      "dur": 0.6808
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_155",
+   "family": "payload",
+   "path": "circle",
+   "seed": 716680,
+   "gap0": 0.0538,
+   "dyz": [
+    0.0065,
+    -0.0071
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0799,
+     "pos_hand_m": [
+      0.0,
+      -0.0332,
+      -0.0207
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_156",
+   "family": "contact",
+   "path": "line",
+   "seed": 407596,
+   "gap0": 0.0621,
+   "dyz": [
+    0.0029,
+    -0.0074
+   ],
+   "mismatch": {
+    "k_scale": 0.85,
+    "c_scale": 1.1609,
+    "mu_scale": 1.4984
+   }
+  },
+  {
+   "id": "mm_test_157",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 174475,
+   "gap0": 0.0573,
+   "dyz": [
+    -0.0013,
+    -0.0039
+   ],
+   "mismatch": {
+    "kf_scale": 1.0601,
+    "motor_tau_scale": 1.178
+   }
+  },
+  {
+   "id": "mm_test_158",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 89559,
+   "gap0": 0.0663,
+   "dyz": [
+    -0.0061,
+    0.007
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.2864,
+      "t0": 3.8167,
+      "freq": 0.3878
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_159",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 478328,
+   "gap0": 0.0614,
+   "dyz": [
+    -0.0075,
+    -0.0036
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.3252,
+      "t0": 7.5597,
+      "dur": 0.8994
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_160",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 954110,
+   "gap0": 0.061,
+   "dyz": [
+    0.0057,
+    0.0044
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.058,
+     "pos_hand_m": [
+      0.0,
+      -0.0218,
+      -0.039
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_161",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 874025,
+   "gap0": 0.0507,
+   "dyz": [
+    0.0032,
+    0.0032
+   ],
+   "mismatch": {
+    "k_scale": 1.1349,
+    "c_scale": 0.9475,
+    "mu_scale": 0.8005
+   }
+  },
+  {
+   "id": "mm_test_162",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 561015,
+   "gap0": 0.0777,
+   "dyz": [
+    0.0052,
+    0.0048
+   ],
+   "mismatch": {
+    "kf_scale": 1.0618,
+    "motor_tau_scale": 0.8149
+   }
+  },
+  {
+   "id": "mm_test_163",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 511201,
+   "gap0": 0.0738,
+   "dyz": [
+    0.0034,
+    -0.0073
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.1733,
+      "t0": 2.616,
+      "freq": 0.3963
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_164",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 931517,
+   "gap0": 0.0792,
+   "dyz": [
+    0.0079,
+    0.009
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.4678,
+      "t0": 8.2389,
+      "dur": 1.4356
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_165",
+   "family": "payload",
+   "path": "line",
+   "seed": 765145,
+   "gap0": 0.0744,
+   "dyz": [
+    -0.0095,
+    0.0056
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0465,
+     "pos_hand_m": [
+      0.0,
+      -0.0474,
+      -0.0297
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_166",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 659466,
+   "gap0": 0.0674,
+   "dyz": [
+    -0.01,
+    0.004
+   ],
+   "mismatch": {
+    "k_scale": 0.7024,
+    "c_scale": 1.6711,
+    "mu_scale": 1.6154
+   }
+  },
+  {
+   "id": "mm_test_167",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 628085,
+   "gap0": 0.0565,
+   "dyz": [
+    0.0062,
+    -0.0091
+   ],
+   "mismatch": {
+    "kf_scale": 0.9918,
+    "motor_tau_scale": 0.823
+   }
+  },
+  {
+   "id": "mm_test_168",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 654447,
+   "gap0": 0.0761,
+   "dyz": [
+    -0.0056,
+    -0.0088
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.2505,
+      "t0": 4.6205,
+      "freq": 0.3458
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_169",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 508849,
+   "gap0": 0.0746,
+   "dyz": [
+    0.0096,
+    0.0045
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.4986,
+      "t0": 7.1996,
+      "dur": 0.6402
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_170",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 362244,
+   "gap0": 0.0718,
+   "dyz": [
+    0.0015,
+    -0.0013
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0883,
+     "pos_hand_m": [
+      0.0,
+      -0.0096,
+      -0.0524
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_171",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 737806,
+   "gap0": 0.0732,
+   "dyz": [
+    -0.01,
+    -0.0088
+   ],
+   "mismatch": {
+    "k_scale": 1.5678,
+    "c_scale": 1.6634,
+    "mu_scale": 0.5329
+   }
+  },
+  {
+   "id": "mm_test_172",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 195781,
+   "gap0": 0.0518,
+   "dyz": [
+    -0.0049,
+    0.0088
+   ],
+   "mismatch": {
+    "kf_scale": 1.0522,
+    "motor_tau_scale": 1.0504
+   }
+  },
+  {
+   "id": "mm_test_173",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 152879,
+   "gap0": 0.0774,
+   "dyz": [
+    0.0069,
+    -0.0092
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.1248,
+      "t0": 3.5586,
+      "freq": 0.2869
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_174",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 989871,
+   "gap0": 0.063,
+   "dyz": [
+    -0.0013,
+    -0.001
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.4172,
+      "t0": 8.6976,
+      "dur": 1.0245
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_175",
+   "family": "payload",
+   "path": "circle",
+   "seed": 666838,
+   "gap0": 0.0741,
+   "dyz": [
+    0.0059,
+    0.0064
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.042,
+     "pos_hand_m": [
+      0.0,
+      0.0197,
+      -0.0503
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_176",
+   "family": "contact",
+   "path": "circle",
+   "seed": 851633,
+   "gap0": 0.0577,
+   "dyz": [
+    -0.0085,
+    -0.0008
+   ],
+   "mismatch": {
+    "k_scale": 0.821,
+    "c_scale": 1.8902,
+    "mu_scale": 1.0991
+   }
+  },
+  {
+   "id": "mm_test_177",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 571235,
+   "gap0": 0.078,
+   "dyz": [
+    -0.0079,
+    0.0074
+   ],
+   "mismatch": {
+    "kf_scale": 0.9109,
+    "motor_tau_scale": 0.7656
+   }
+  },
+  {
+   "id": "mm_test_178",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 937748,
+   "gap0": 0.0776,
+   "dyz": [
+    0.0019,
+    -0.0055
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": 0.2278,
+      "t0": 4.6662,
+      "freq": 0.4237
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_179",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 507877,
+   "gap0": 0.071,
+   "dyz": [
+    -0.0002,
+    0.0072
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.2786,
+      "t0": 8.8729,
+      "dur": 1.4398
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_180",
+   "family": "payload",
+   "path": "circle",
+   "seed": 492084,
+   "gap0": 0.0551,
+   "dyz": [
+    0.0023,
+    -0.002
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0956,
+     "pos_hand_m": [
+      0.0,
+      0.0083,
+      -0.0419
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_181",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 961625,
+   "gap0": 0.0595,
+   "dyz": [
+    0.0005,
+    -0.0038
+   ],
+   "mismatch": {
+    "k_scale": 1.0459,
+    "c_scale": 1.4005,
+    "mu_scale": 1.6297
+   }
+  },
+  {
+   "id": "mm_test_182",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 350123,
+   "gap0": 0.0554,
+   "dyz": [
+    0.001,
+    0.0074
+   ],
+   "mismatch": {
+    "kf_scale": 1.0678,
+    "motor_tau_scale": 0.8994
+   }
+  },
+  {
+   "id": "mm_test_183",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 218563,
+   "gap0": 0.0622,
+   "dyz": [
+    -0.0044,
+    -0.0052
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.1441,
+      "t0": 3.1582,
+      "freq": 0.2073
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_184",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 824004,
+   "gap0": 0.0718,
+   "dyz": [
+    -0.0067,
+    -0.0045
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.4065,
+      "t0": 7.378,
+      "dur": 1.412
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_185",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 481238,
+   "gap0": 0.0548,
+   "dyz": [
+    0.0096,
+    -0.0086
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0544,
+     "pos_hand_m": [
+      0.0,
+      0.0256,
+      -0.0555
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_186",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 328396,
+   "gap0": 0.0714,
+   "dyz": [
+    -0.004,
+    -0.0016
+   ],
+   "mismatch": {
+    "k_scale": 0.8624,
+    "c_scale": 0.8159,
+    "mu_scale": 1.7123
+   }
+  },
+  {
+   "id": "mm_test_187",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 28868,
+   "gap0": 0.0629,
+   "dyz": [
+    -0.007,
+    -0.0045
+   ],
+   "mismatch": {
+    "kf_scale": 0.9614,
+    "motor_tau_scale": 1.3474
+   }
+  },
+  {
+   "id": "mm_test_188",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 980591,
+   "gap0": 0.0653,
+   "dyz": [
+    -0.0004,
+    -0.007
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2133,
+      "t0": 5.6356,
+      "freq": 0.2717
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_189",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 686975,
+   "gap0": 0.0628,
+   "dyz": [
+    0.0054,
+    -0.004
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.306,
+      "t0": 7.918,
+      "dur": 0.767
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_190",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 919964,
+   "gap0": 0.0765,
+   "dyz": [
+    0.0085,
+    0.0061
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0307,
+     "pos_hand_m": [
+      0.0,
+      -0.0328,
+      -0.0505
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_191",
+   "family": "contact",
+   "path": "line",
+   "seed": 821647,
+   "gap0": 0.0734,
+   "dyz": [
+    -0.0014,
+    0.0083
+   ],
+   "mismatch": {
+    "k_scale": 1.2045,
+    "c_scale": 1.4027,
+    "mu_scale": 1.5732
+   }
+  },
+  {
+   "id": "mm_test_192",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 3896,
+   "gap0": 0.0537,
+   "dyz": [
+    0.0051,
+    0.0087
+   ],
+   "mismatch": {
+    "kf_scale": 1.0389,
+    "motor_tau_scale": 1.0117
+   }
+  },
+  {
+   "id": "mm_test_193",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 361675,
+   "gap0": 0.0783,
+   "dyz": [
+    -0.0067,
+    0.0099
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": 0.2892,
+      "t0": 4.9019,
+      "freq": 0.403
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_194",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 915545,
+   "gap0": 0.0619,
+   "dyz": [
+    -0.0093,
+    0.0038
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.3609,
+      "t0": 8.0363,
+      "dur": 0.5757
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_195",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 653467,
+   "gap0": 0.0515,
+   "dyz": [
+    0.0095,
+    -0.0067
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0771,
+     "pos_hand_m": [
+      0.0,
+      -0.0328,
+      -0.0348
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_196",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 629017,
+   "gap0": 0.0505,
+   "dyz": [
+    0.0045,
+    0.0047
+   ],
+   "mismatch": {
+    "k_scale": 1.2263,
+    "c_scale": 1.9906,
+    "mu_scale": 1.3304
+   }
+  },
+  {
+   "id": "mm_test_197",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 677373,
+   "gap0": 0.0723,
+   "dyz": [
+    0.0062,
+    0.0091
+   ],
+   "mismatch": {
+    "kf_scale": 0.9062,
+    "motor_tau_scale": 0.7815
+   }
+  },
+  {
+   "id": "mm_test_198",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 970914,
+   "gap0": 0.0609,
+   "dyz": [
+    0.006,
+    0.0066
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.2025,
+      "t0": 3.4611,
+      "freq": 0.4262
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_199",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 392272,
+   "gap0": 0.0607,
+   "dyz": [
+    -0.0057,
+    -0.001
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.2305,
+      "t0": 7.1044,
+      "dur": 1.2217
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_200",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 245873,
+   "gap0": 0.067,
+   "dyz": [
+    -0.0096,
+    -0.0056
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0432,
+     "pos_hand_m": [
+      0.0,
+      0.0342,
+      -0.0243
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_201",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 401923,
+   "gap0": 0.0552,
+   "dyz": [
+    0.0031,
+    -0.004
+   ],
+   "mismatch": {
+    "k_scale": 0.807,
+    "c_scale": 0.5376,
+    "mu_scale": 0.6356
+   }
+  },
+  {
+   "id": "mm_test_202",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 332935,
+   "gap0": 0.0776,
+   "dyz": [
+    0.0027,
+    -0.0051
+   ],
+   "mismatch": {
+    "kf_scale": 1.0365,
+    "motor_tau_scale": 0.8429
+   }
+  },
+  {
+   "id": "mm_test_203",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 875975,
+   "gap0": 0.0779,
+   "dyz": [
+    0.0004,
+    0.0071
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2132,
+      "t0": 4.1547,
+      "freq": 0.4617
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_204",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 683490,
+   "gap0": 0.0558,
+   "dyz": [
+    0.0061,
+    0.0094
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": 0.3147,
+      "t0": 8.563,
+      "dur": 0.9172
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_205",
+   "family": "payload",
+   "path": "line",
+   "seed": 810198,
+   "gap0": 0.0509,
+   "dyz": [
+    -0.0076,
+    0.0021
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0467,
+     "pos_hand_m": [
+      0.0,
+      -0.0208,
+      -0.0246
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_206",
+   "family": "contact",
+   "path": "circle",
+   "seed": 903117,
+   "gap0": 0.065,
+   "dyz": [
+    0.0016,
+    -0.003
+   ],
+   "mismatch": {
+    "k_scale": 1.3985,
+    "c_scale": 1.7673,
+    "mu_scale": 1.8165
+   }
+  },
+  {
+   "id": "mm_test_207",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 200836,
+   "gap0": 0.0661,
+   "dyz": [
+    -0.002,
+    0.009
+   ],
+   "mismatch": {
+    "kf_scale": 1.0053,
+    "motor_tau_scale": 0.8352
+   }
+  },
+  {
+   "id": "mm_test_208",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 98004,
+   "gap0": 0.0545,
+   "dyz": [
+    -0.0076,
+    0.0007
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.2849,
+      "t0": 3.3063,
+      "freq": 0.4548
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_209",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 897475,
+   "gap0": 0.0656,
+   "dyz": [
+    0.0096,
+    0.0037
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.2905,
+      "t0": 8.4107,
+      "dur": 1.0609
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_210",
+   "family": "payload",
+   "path": "circle",
+   "seed": 246366,
+   "gap0": 0.0521,
+   "dyz": [
+    -0.0044,
+    -0.0044
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0925,
+     "pos_hand_m": [
+      0.0,
+      0.0197,
+      -0.0483
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_211",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 126950,
+   "gap0": 0.0785,
+   "dyz": [
+    0.0093,
+    -0.0049
+   ],
+   "mismatch": {
+    "k_scale": 0.608,
+    "c_scale": 0.6224,
+    "mu_scale": 1.375
+   }
+  },
+  {
+   "id": "mm_test_212",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 246753,
+   "gap0": 0.0734,
+   "dyz": [
+    -0.0014,
+    -0.0022
+   ],
+   "mismatch": {
+    "kf_scale": 1.0222,
+    "motor_tau_scale": 1.113
+   }
+  },
+  {
+   "id": "mm_test_213",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 133388,
+   "gap0": 0.059,
+   "dyz": [
+    0.0007,
+    0.0006
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.218,
+      "t0": 5.9091,
+      "freq": 0.4288
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_214",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 394569,
+   "gap0": 0.0528,
+   "dyz": [
+    -0.0084,
+    -0.007
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.3671,
+      "t0": 8.3481,
+      "dur": 0.8717
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_215",
+   "family": "payload",
+   "path": "line",
+   "seed": 562392,
+   "gap0": 0.0708,
+   "dyz": [
+    0.0004,
+    -0.0048
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0536,
+     "pos_hand_m": [
+      0.0,
+      0.0291,
+      -0.0276
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_216",
+   "family": "contact",
+   "path": "circle",
+   "seed": 821230,
+   "gap0": 0.0559,
+   "dyz": [
+    0.0028,
+    0.004
+   ],
+   "mismatch": {
+    "k_scale": 1.2582,
+    "c_scale": 0.5579,
+    "mu_scale": 1.056
+   }
+  },
+  {
+   "id": "mm_test_217",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 533073,
+   "gap0": 0.0632,
+   "dyz": [
+    -0.0051,
+    0.009
+   ],
+   "mismatch": {
+    "kf_scale": 1.0247,
+    "motor_tau_scale": 1.1088
+   }
+  },
+  {
+   "id": "mm_test_218",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 782051,
+   "gap0": 0.0536,
+   "dyz": [
+    0.0004,
+    -0.0073
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.1475,
+      "t0": 2.0621,
+      "freq": 0.202
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_219",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 260535,
+   "gap0": 0.0625,
+   "dyz": [
+    0.0079,
+    -0.0004
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.482,
+      "t0": 8.9765,
+      "dur": 1.0046
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_220",
+   "family": "payload",
+   "path": "line",
+   "seed": 20368,
+   "gap0": 0.0792,
+   "dyz": [
+    0.0064,
+    -0.0033
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0383,
+     "pos_hand_m": [
+      0.0,
+      0.0345,
+      -0.0266
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_221",
+   "family": "contact",
+   "path": "line",
+   "seed": 591765,
+   "gap0": 0.0518,
+   "dyz": [
+    -0.0096,
+    0.0084
+   ],
+   "mismatch": {
+    "k_scale": 1.1466,
+    "c_scale": 1.5531,
+    "mu_scale": 1.7268
+   }
+  },
+  {
+   "id": "mm_test_222",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 58742,
+   "gap0": 0.0573,
+   "dyz": [
+    -0.0057,
+    -0.0085
+   ],
+   "mismatch": {
+    "kf_scale": 1.0491,
+    "motor_tau_scale": 0.9006
+   }
+  },
+  {
+   "id": "mm_test_223",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 326071,
+   "gap0": 0.076,
+   "dyz": [
+    -0.0015,
+    0.0008
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.2439,
+      "t0": 4.7453,
+      "freq": 0.4068
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_224",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 1231,
+   "gap0": 0.0766,
+   "dyz": [
+    0.0094,
+    0.0017
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.2557,
+      "t0": 8.6547,
+      "dur": 1.1477
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_225",
+   "family": "payload",
+   "path": "line",
+   "seed": 257443,
+   "gap0": 0.0542,
+   "dyz": [
+    -0.0086,
+    -0.0064
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0708,
+     "pos_hand_m": [
+      0.0,
+      -0.0303,
+      -0.0343
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_226",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 140966,
+   "gap0": 0.0578,
+   "dyz": [
+    -0.0001,
+    0.0064
+   ],
+   "mismatch": {
+    "k_scale": 1.0069,
+    "c_scale": 0.5341,
+    "mu_scale": 0.5604
+   }
+  },
+  {
+   "id": "mm_test_227",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 191621,
+   "gap0": 0.0622,
+   "dyz": [
+    0.0008,
+    -0.0011
+   ],
+   "mismatch": {
+    "kf_scale": 0.9386,
+    "motor_tau_scale": 1.0774
+   }
+  },
+  {
+   "id": "mm_test_228",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 201794,
+   "gap0": 0.0669,
+   "dyz": [
+    -0.0066,
+    0.0034
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.2662,
+      "t0": 5.3343,
+      "freq": 0.4509
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_229",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 730165,
+   "gap0": 0.0649,
+   "dyz": [
+    0.0024,
+    -0.0057
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": 0.3891,
+      "t0": 8.5749,
+      "dur": 0.6293
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_230",
+   "family": "payload",
+   "path": "circle",
+   "seed": 982409,
+   "gap0": 0.0544,
+   "dyz": [
+    0.0092,
+    -0.0096
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0781,
+     "pos_hand_m": [
+      0.0,
+      -0.0385,
+      -0.0336
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_231",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 235488,
+   "gap0": 0.0682,
+   "dyz": [
+    -0.0092,
+    0.0032
+   ],
+   "mismatch": {
+    "k_scale": 0.8156,
+    "c_scale": 1.4602,
+    "mu_scale": 1.494
+   }
+  },
+  {
+   "id": "mm_test_232",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 51122,
+   "gap0": 0.0792,
+   "dyz": [
+    -0.0076,
+    0.0009
+   ],
+   "mismatch": {
+    "kf_scale": 0.9641,
+    "motor_tau_scale": 0.9306
+   }
+  },
+  {
+   "id": "mm_test_233",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 215891,
+   "gap0": 0.0562,
+   "dyz": [
+    -0.0094,
+    0.0071
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.2266,
+      "t0": 4.728,
+      "freq": 0.3389
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_234",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 238218,
+   "gap0": 0.0524,
+   "dyz": [
+    -0.0027,
+    -0.0045
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.4351,
+      "t0": 7.8396,
+      "dur": 0.912
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_235",
+   "family": "payload",
+   "path": "line",
+   "seed": 15727,
+   "gap0": 0.0781,
+   "dyz": [
+    0.0097,
+    0.0098
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0885,
+     "pos_hand_m": [
+      0.0,
+      0.0285,
+      -0.0417
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_236",
+   "family": "contact",
+   "path": "line",
+   "seed": 680531,
+   "gap0": 0.0576,
+   "dyz": [
+    -0.0098,
+    0.0018
+   ],
+   "mismatch": {
+    "k_scale": 1.472,
+    "c_scale": 1.7737,
+    "mu_scale": 0.8379
+   }
+  },
+  {
+   "id": "mm_test_237",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 502645,
+   "gap0": 0.0616,
+   "dyz": [
+    -0.0026,
+    0.0041
+   ],
+   "mismatch": {
+    "kf_scale": 0.9414,
+    "motor_tau_scale": 1.2329
+   }
+  },
+  {
+   "id": "mm_test_238",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 729490,
+   "gap0": 0.0525,
+   "dyz": [
+    -0.0014,
+    -0.0024
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.2674,
+      "t0": 5.2762,
+      "freq": 0.3567
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_239",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 831636,
+   "gap0": 0.0568,
+   "dyz": [
+    0.004,
+    0.0052
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.2882,
+      "t0": 7.0721,
+      "dur": 0.7915
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_240",
+   "family": "payload",
+   "path": "line",
+   "seed": 500168,
+   "gap0": 0.0603,
+   "dyz": [
+    -0.0016,
+    0.0006
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0785,
+     "pos_hand_m": [
+      0.0,
+      0.0265,
+      -0.0376
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_241",
+   "family": "contact",
+   "path": "line",
+   "seed": 578804,
+   "gap0": 0.0767,
+   "dyz": [
+    0.0081,
+    0.0055
+   ],
+   "mismatch": {
+    "k_scale": 1.1076,
+    "c_scale": 1.6388,
+    "mu_scale": 1.1722
+   }
+  },
+  {
+   "id": "mm_test_242",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 204777,
+   "gap0": 0.0557,
+   "dyz": [
+    0.0029,
+    -0.0068
+   ],
+   "mismatch": {
+    "kf_scale": 0.9847,
+    "motor_tau_scale": 0.7352
+   }
+  },
+  {
+   "id": "mm_test_243",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 248747,
+   "gap0": 0.0736,
+   "dyz": [
+    -0.0031,
+    0.0008
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.1746,
+      "t0": 4.2873,
+      "freq": 0.4191
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_244",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 202547,
+   "gap0": 0.067,
+   "dyz": [
+    0.0074,
+    0.0019
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.4375,
+      "t0": 8.0334,
+      "dur": 0.5198
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_245",
+   "family": "payload",
+   "path": "circle",
+   "seed": 534629,
+   "gap0": 0.0796,
+   "dyz": [
+    0.0098,
+    -0.0031
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0986,
+     "pos_hand_m": [
+      0.0,
+      -0.0007,
+      -0.0241
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_246",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 121744,
+   "gap0": 0.0576,
+   "dyz": [
+    0.0057,
+    -0.0042
+   ],
+   "mismatch": {
+    "k_scale": 1.0133,
+    "c_scale": 1.5595,
+    "mu_scale": 0.5669
+   }
+  },
+  {
+   "id": "mm_test_247",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 636647,
+   "gap0": 0.0607,
+   "dyz": [
+    0.0028,
+    0.0081
+   ],
+   "mismatch": {
+    "kf_scale": 0.9427,
+    "motor_tau_scale": 1.1288
+   }
+  },
+  {
+   "id": "mm_test_248",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 793191,
+   "gap0": 0.0774,
+   "dyz": [
+    -0.0004,
+    -0.0004
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.1692,
+      "t0": 4.8661,
+      "freq": 0.335
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_249",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 982384,
+   "gap0": 0.0731,
+   "dyz": [
+    0.0054,
+    -0.0095
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": 0.2824,
+      "t0": 7.5074,
+      "dur": 1.0506
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_250",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 769026,
+   "gap0": 0.0636,
+   "dyz": [
+    0.0017,
+    0.0055
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0596,
+     "pos_hand_m": [
+      0.0,
+      0.0267,
+      -0.0469
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_251",
+   "family": "contact",
+   "path": "circle",
+   "seed": 376180,
+   "gap0": 0.0727,
+   "dyz": [
+    0.0009,
+    0.0069
+   ],
+   "mismatch": {
+    "k_scale": 1.3019,
+    "c_scale": 1.6455,
+    "mu_scale": 1.4068
+   }
+  },
+  {
+   "id": "mm_test_252",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 79896,
+   "gap0": 0.0789,
+   "dyz": [
+    0.0087,
+    0.0022
+   ],
+   "mismatch": {
+    "kf_scale": 1.0615,
+    "motor_tau_scale": 1.1673
+   }
+  },
+  {
+   "id": "mm_test_253",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 484654,
+   "gap0": 0.0688,
+   "dyz": [
+    0.008,
+    0.0096
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2352,
+      "t0": 4.3602,
+      "freq": 0.3842
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_254",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 200425,
+   "gap0": 0.0556,
+   "dyz": [
+    0.0012,
+    -0.0036
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.4203,
+      "t0": 8.7449,
+      "dur": 0.61
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_255",
+   "family": "payload",
+   "path": "line",
+   "seed": 689938,
+   "gap0": 0.0567,
+   "dyz": [
+    -0.0077,
+    -0.0035
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0938,
+     "pos_hand_m": [
+      0.0,
+      -0.0497,
+      -0.0223
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_256",
+   "family": "contact",
+   "path": "line",
+   "seed": 534239,
+   "gap0": 0.0756,
+   "dyz": [
+    -0.0004,
+    0.0004
+   ],
+   "mismatch": {
+    "k_scale": 1.5528,
+    "c_scale": 1.2335,
+    "mu_scale": 1.088
+   }
+  },
+  {
+   "id": "mm_test_257",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 475380,
+   "gap0": 0.0621,
+   "dyz": [
+    0.0012,
+    0.0057
+   ],
+   "mismatch": {
+    "kf_scale": 1.0184,
+    "motor_tau_scale": 1.075
+   }
+  },
+  {
+   "id": "mm_test_258",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 354896,
+   "gap0": 0.0667,
+   "dyz": [
+    0.0003,
+    -0.0012
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": -0.1095,
+      "t0": 5.4169,
+      "freq": 0.251
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_259",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 905799,
+   "gap0": 0.0734,
+   "dyz": [
+    0.0067,
+    -0.009
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": 0.451,
+      "t0": 8.8633,
+      "dur": 1.1004
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_260",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 135150,
+   "gap0": 0.0619,
+   "dyz": [
+    0.0019,
+    0.002
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0431,
+     "pos_hand_m": [
+      0.0,
+      0.027,
+      -0.0217
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_261",
+   "family": "contact",
+   "path": "line",
+   "seed": 554513,
+   "gap0": 0.066,
+   "dyz": [
+    0.0082,
+    -0.0095
+   ],
+   "mismatch": {
+    "k_scale": 0.8604,
+    "c_scale": 1.9275,
+    "mu_scale": 0.5525
+   }
+  },
+  {
+   "id": "mm_test_262",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 248915,
+   "gap0": 0.0745,
+   "dyz": [
+    -0.0094,
+    -0.0086
+   ],
+   "mismatch": {
+    "kf_scale": 0.9005,
+    "motor_tau_scale": 1.1557
+   }
+  },
+  {
+   "id": "mm_test_263",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 188468,
+   "gap0": 0.0642,
+   "dyz": [
+    0.0057,
+    -0.008
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2999,
+      "t0": 5.7314,
+      "freq": 0.4423
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_264",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 153891,
+   "gap0": 0.0591,
+   "dyz": [
+    -0.0045,
+    0.008
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": -0.2127,
+      "t0": 7.0218,
+      "dur": 1.4353
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_265",
+   "family": "payload",
+   "path": "line",
+   "seed": 746374,
+   "gap0": 0.0654,
+   "dyz": [
+    0.0091,
+    -0.007
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0383,
+     "pos_hand_m": [
+      0.0,
+      -0.0091,
+      -0.0355
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_266",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 605241,
+   "gap0": 0.0705,
+   "dyz": [
+    0.0087,
+    -0.0023
+   ],
+   "mismatch": {
+    "k_scale": 1.4319,
+    "c_scale": 0.7781,
+    "mu_scale": 1.7354
+   }
+  },
+  {
+   "id": "mm_test_267",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 419703,
+   "gap0": 0.0589,
+   "dyz": [
+    0.0011,
+    0.0045
+   ],
+   "mismatch": {
+    "kf_scale": 0.9693,
+    "motor_tau_scale": 0.8634
+   }
+  },
+  {
+   "id": "mm_test_268",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 937608,
+   "gap0": 0.0596,
+   "dyz": [
+    -0.0055,
+    -0.003
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": 0.1941,
+      "t0": 4.2747,
+      "freq": 0.2732
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_269",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 205478,
+   "gap0": 0.0686,
+   "dyz": [
+    0.0021,
+    -0.0069
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.4247,
+      "t0": 8.9037,
+      "dur": 1.477
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_270",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 655167,
+   "gap0": 0.0788,
+   "dyz": [
+    -0.0093,
+    -0.0085
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0885,
+     "pos_hand_m": [
+      0.0,
+      0.0157,
+      -0.0595
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_271",
+   "family": "contact",
+   "path": "circle",
+   "seed": 764775,
+   "gap0": 0.0632,
+   "dyz": [
+    -0.0008,
+    -0.0067
+   ],
+   "mismatch": {
+    "k_scale": 0.9288,
+    "c_scale": 1.5001,
+    "mu_scale": 1.6204
+   }
+  },
+  {
+   "id": "mm_test_272",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 743647,
+   "gap0": 0.0795,
+   "dyz": [
+    0.0094,
+    -0.0067
+   ],
+   "mismatch": {
+    "kf_scale": 0.9259,
+    "motor_tau_scale": 1.3171
+   }
+  },
+  {
+   "id": "mm_test_273",
+   "family": "disturbance_slow",
+   "path": "line",
+   "seed": 440530,
+   "gap0": 0.0728,
+   "dyz": [
+    0.0061,
+    0.0047
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 0,
+      "amp": 0.137,
+      "t0": 3.6284,
+      "freq": 0.4896
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_274",
+   "family": "disturbance_sudden",
+   "path": "circle",
+   "seed": 997465,
+   "gap0": 0.0601,
+   "dyz": [
+    -0.001,
+    0.0071
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 2,
+      "amp": 0.311,
+      "t0": 8.2123,
+      "dur": 1.4829
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_275",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 948149,
+   "gap0": 0.061,
+   "dyz": [
+    0.0043,
+    -0.005
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0594,
+     "pos_hand_m": [
+      0.0,
+      0.0442,
+      -0.0403
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_276",
+   "family": "contact",
+   "path": "circle",
+   "seed": 538458,
+   "gap0": 0.0762,
+   "dyz": [
+    -0.0001,
+    0.0051
+   ],
+   "mismatch": {
+    "k_scale": 0.7414,
+    "c_scale": 1.792,
+    "mu_scale": 0.9163
+   }
+  },
+  {
+   "id": "mm_test_277",
+   "family": "propulsion",
+   "path": "line",
+   "seed": 333978,
+   "gap0": 0.06,
+   "dyz": [
+    0.001,
+    0.0026
+   ],
+   "mismatch": {
+    "kf_scale": 0.9184,
+    "motor_tau_scale": 1.0767
+   }
+  },
+  {
+   "id": "mm_test_278",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 45958,
+   "gap0": 0.0653,
+   "dyz": [
+    0.0038,
+    0.0074
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2648,
+      "t0": 5.3479,
+      "freq": 0.2561
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_279",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 852420,
+   "gap0": 0.0541,
+   "dyz": [
+    0.0004,
+    0.0012
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.2449,
+      "t0": 7.6599,
+      "dur": 0.9383
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_280",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 274146,
+   "gap0": 0.058,
+   "dyz": [
+    -0.0012,
+    -0.0098
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0774,
+     "pos_hand_m": [
+      0.0,
+      -0.0146,
+      -0.0286
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_281",
+   "family": "contact",
+   "path": "line",
+   "seed": 115578,
+   "gap0": 0.0539,
+   "dyz": [
+    0.0058,
+    0.0096
+   ],
+   "mismatch": {
+    "k_scale": 0.8261,
+    "c_scale": 1.6057,
+    "mu_scale": 0.7199
+   }
+  },
+  {
+   "id": "mm_test_282",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 411745,
+   "gap0": 0.0711,
+   "dyz": [
+    -0.0045,
+    0.0068
+   ],
+   "mismatch": {
+    "kf_scale": 0.9689,
+    "motor_tau_scale": 0.8036
+   }
+  },
+  {
+   "id": "mm_test_283",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 356239,
+   "gap0": 0.0611,
+   "dyz": [
+    -0.0044,
+    0.0048
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.1891,
+      "t0": 3.3798,
+      "freq": 0.3763
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_284",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 715878,
+   "gap0": 0.0698,
+   "dyz": [
+    -0.0076,
+    0.0074
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 0,
+      "amp": -0.4376,
+      "t0": 8.1118,
+      "dur": 0.8088
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_285",
+   "family": "payload",
+   "path": "circle",
+   "seed": 875696,
+   "gap0": 0.0728,
+   "dyz": [
+    -0.0086,
+    -0.0025
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0409,
+     "pos_hand_m": [
+      0.0,
+      0.0143,
+      -0.0364
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_286",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 855523,
+   "gap0": 0.0513,
+   "dyz": [
+    -0.0087,
+    0.0082
+   ],
+   "mismatch": {
+    "k_scale": 1.0722,
+    "c_scale": 0.7632,
+    "mu_scale": 1.8956
+   }
+  },
+  {
+   "id": "mm_test_287",
+   "family": "propulsion",
+   "path": "rounded_triangle",
+   "seed": 94408,
+   "gap0": 0.0757,
+   "dyz": [
+    0.0026,
+    0.0014
+   ],
+   "mismatch": {
+    "kf_scale": 1.0339,
+    "motor_tau_scale": 0.9962
+   }
+  },
+  {
+   "id": "mm_test_288",
+   "family": "disturbance_slow",
+   "path": "circle",
+   "seed": 535023,
+   "gap0": 0.0557,
+   "dyz": [
+    -0.006,
+    -0.0007
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": -0.135,
+      "t0": 5.3341,
+      "freq": 0.356
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_289",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 379018,
+   "gap0": 0.0501,
+   "dyz": [
+    0.0016,
+    -0.0091
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": 0.305,
+      "t0": 7.0426,
+      "dur": 0.9812
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_290",
+   "family": "payload",
+   "path": "line",
+   "seed": 706120,
+   "gap0": 0.0505,
+   "dyz": [
+    0.0092,
+    0.0035
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0665,
+     "pos_hand_m": [
+      0.0,
+      0.0337,
+      -0.0423
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_291",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 102852,
+   "gap0": 0.0595,
+   "dyz": [
+    0.0028,
+    0.006
+   ],
+   "mismatch": {
+    "k_scale": 1.4402,
+    "c_scale": 0.5437,
+    "mu_scale": 0.7309
+   }
+  },
+  {
+   "id": "mm_test_292",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 791119,
+   "gap0": 0.066,
+   "dyz": [
+    0.0007,
+    0.0024
+   ],
+   "mismatch": {
+    "kf_scale": 0.9271,
+    "motor_tau_scale": 0.9379
+   }
+  },
+  {
+   "id": "mm_test_293",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 987779,
+   "gap0": 0.053,
+   "dyz": [
+    -0.0052,
+    0.0057
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 1,
+      "amp": 0.1475,
+      "t0": 5.2958,
+      "freq": 0.2613
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_294",
+   "family": "disturbance_sudden",
+   "path": "rounded_triangle",
+   "seed": 773862,
+   "gap0": 0.0598,
+   "dyz": [
+    -0.0066,
+    -0.001
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": 0.3139,
+      "t0": 8.5447,
+      "dur": 1.2032
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_295",
+   "family": "payload",
+   "path": "rounded_triangle",
+   "seed": 558274,
+   "gap0": 0.0755,
+   "dyz": [
+    -0.0066,
+    0.0004
+   ],
+   "mismatch": {
+    "payload": {
+     "kg": 0.0677,
+     "pos_hand_m": [
+      0.0,
+      0.0275,
+      -0.0316
+     ]
+    }
+   }
+  },
+  {
+   "id": "mm_test_296",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 604160,
+   "gap0": 0.0609,
+   "dyz": [
+    -0.0048,
+    0.0042
+   ],
+   "mismatch": {
+    "k_scale": 0.651,
+    "c_scale": 1.3323,
+    "mu_scale": 1.3662
+   }
+  },
+  {
+   "id": "mm_test_297",
+   "family": "propulsion",
+   "path": "circle",
+   "seed": 311214,
+   "gap0": 0.0729,
+   "dyz": [
+    -0.006,
+    0.0024
+   ],
+   "mismatch": {
+    "kf_scale": 0.9016,
+    "motor_tau_scale": 1.3404
+   }
+  },
+  {
+   "id": "mm_test_298",
+   "family": "disturbance_slow",
+   "path": "rounded_triangle",
+   "seed": 239792,
+   "gap0": 0.0774,
+   "dyz": [
+    0.0064,
+    -0.0074
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "sine",
+      "axis": 2,
+      "amp": -0.2416,
+      "t0": 5.1726,
+      "freq": 0.3908
+     }
+    ]
+   }
+  },
+  {
+   "id": "mm_test_299",
+   "family": "disturbance_sudden",
+   "path": "line",
+   "seed": 552265,
+   "gap0": 0.0558,
+   "dyz": [
+    -0.0045,
+    -0.0001
+   ],
+   "mismatch": {
+    "disturbance": [
+     {
+      "kind": "step",
+      "axis": 1,
+      "amp": -0.2012,
+      "t0": 8.3904,
+      "dur": 0.7856
+     }
+    ]
+   }
+  }
+ ]
+}
