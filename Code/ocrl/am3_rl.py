@@ -3,6 +3,7 @@ policy-driven corrector used in evaluation.  Observations are measured or nomina
 Task success is the common evaluator (am3_eval.passes, acceptance v2), evaluated when the episode finishes exactly as Episode.run ends it (phase done + 1 s).  A task failure, an abort or the 40 s task deadline is a
 termination; only the infrastructure step cap truncates.  Rewards (no alignment term, no force-target term, no survival bonus):
   sparse : 0 each step, terminal +1 (evaluator success) / -1 (failure).
+  ordered: shaped, plus on every failure termination the cost of the time not yet flown, -FAIL_COST_RATE*(T_MAX - t)/T_NORM (undiscounted), so that failing early is never cheaper than flying on and failing late.
   shaped : terminal +-1 plus time-integrated normalised costs  -(DT/T_NORM) * sum_i w_i c_i  (base error, pad error, contact loss in required-contact phases, force excess, tilt limit, correction effort and slew)."""
 import json, os, numpy as np, gymnasium as gym
 from gymnasium import spaces
@@ -16,7 +17,7 @@ from ocrl.am3_pred import C
 PH = ("hover", "position", "approach", "recover", "settle", "settle_resume", "trace", "endhold", "release", "retreat", "done")
 U_SCALE = np.r_[[1000.0] * 4, [0.5] * 3]          # the NMPC solver's input scaling (rotor speeds, joint torques)
 NOBS = len(PH) + 2 + 3 + 2 + 3 * 7 + 3 + 14 + 2 + 3 + 4          # phases, contact/progress, forces, gap/closing speed, 7 three-vectors, joint positions, last-applied and next-to-act command, correction, solver, history
-F_BOUND = C["contact"]["F_max_N"]; T_NORM = 20.0; T_MAX = 40.0; MAX_STEPS = 2100
+F_BOUND = C["contact"]["F_max_N"]; T_NORM = 20.0; T_MAX = 40.0; MAX_STEPS = 2100; FAIL_COST_RATE = 7.0          # FAIL_COST_RATE: typical summed normalised cost of a failing episode per T_NORM (reward_grid.json, zero action on target scenarios: 6.0-7.5)
 W = dict(base=1.0, pad=1.0, loss=1.0, force=1.0, tilt=1.0, effort=0.1, slew=0.1); CONTACT_PHASES = ("settle", "settle_resume", "trace", "endhold")
 CRIT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "config", "am3_acceptance_v2.json")))["criteria"]
 
@@ -86,5 +87,6 @@ class CorrectionEnv(gym.Env):
         xm, Fm = ep.observe(); fail = ep.abort is not None; success = False
         if ep.finished: success = bool(passes(metrics(ep), CRIT)["all"])
         terminated = bool(fail or ep.finished); truncated = bool(self.n >= self.max_steps and not terminated)
-        r = (-sum(W[k] * c[k] for k in c) * DT_C / T_NORM if self.reward_mode == "shaped" else 0.0) + (1.0 if success else -1.0 if terminated else 0.0)
+        r = (-sum(W[k] * c[k] for k in c) * DT_C / T_NORM if self.reward_mode in ("shaped", "ordered") else 0.0) + (1.0 if success else -1.0 if terminated else 0.0)
+        if self.reward_mode == "ordered" and terminated and not success: r -= FAIL_COST_RATE * max(0.0, T_MAX - ep.pl.d.time) / T_NORM
         return self._obs(xm, Fm), float(r), terminated, truncated, {"success": float(success), "stage": float(self.sc.get("stage", -1)), **({"comp_" + k: v for k, v in self.comp.items()} if terminated or truncated else {})}

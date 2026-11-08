@@ -1,0 +1,278 @@
+{
+ "phases": [
+  "hover",
+  "position",
+  "approach",
+  "recover",
+  "settle",
+  "settle_resume",
+  "trace",
+  "endhold",
+  "release",
+  "retreat"
+ ],
+ "results": [
+  {
+   "id": "mm_train_216",
+   "family": "contact",
+   "path": "circle",
+   "kg": null,
+   "n_eval": 79,
+   "zero": {
+    "J": 112.47450159607443,
+    "ok": false,
+    "failed": [
+     "path_tracking_rms"
+    ],
+    "track_rms": 6.674011429993063,
+    "base_max": 0.8329291918004903,
+    "tilt_max": 2.4837804871404425,
+    "contact_fraction": 1.0,
+    "abort": null
+   },
+   "n_ok_screen": 1,
+   "candidates": [
+    {
+     "levels": [
+      [
+       1.0,
+       -0.02
+      ],
+      [
+       -0.11,
+       -0.7
+      ],
+      [
+       0.53,
+       -0.91
+      ],
+      [
+       1.0,
+       0.48
+      ],
+      [
+       0.16,
+       0.23
+      ],
+      [
+       -0.02,
+       -0.39
+      ],
+      [
+       -0.36,
+       -0.54
+      ],
+      [
+       1.0,
+       -0.8
+      ],
+      [
+       0.61,
+       0.02
+      ],
+      [
+       -0.61,
+       0.06
+      ]
+     ],
+     "seed0": {
+      "J": 28.359561163110467,
+      "ok": true,
+      "failed": [],
+      "track_rms": 2.9579811266990754,
+      "base_max": 8.335707995298261,
+      "tilt_max": 8.532936020556566,
+      "contact_fraction": 0.9975724537382084,
+      "abort": null
+     },
+     "seed1000": {
+      "J": 128.7896739577507,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms"
+      ],
+      "track_rms": 3.0426362008792407,
+      "base_max": 8.48310634948422,
+      "tilt_max": 8.631965703693618,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed2000": {
+      "J": 28.48925932463945,
+      "ok": true,
+      "failed": [],
+      "track_rms": 2.9069529363148394,
+      "base_max": 8.374280802561916,
+      "tilt_max": 8.604012792881347,
+      "contact_fraction": 0.9967845659163987,
+      "abort": null
+     },
+     "n_pass": 2
+    },
+    {
+     "levels": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "seed0": {
+      "J": 112.47450159607443,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms"
+      ],
+      "track_rms": 6.674011429993063,
+      "base_max": 0.8329291918004903,
+      "tilt_max": 2.4837804871404425,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed1000": {
+      "J": 112.73389791139347,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms"
+      ],
+      "track_rms": 6.7579277500248836,
+      "base_max": 0.7807662150269057,
+      "tilt_max": 2.5976019731708364,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed2000": {
+      "J": 112.95646308586761,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms"
+      ],
+      "track_rms": 6.667518416022796,
+      "base_max": 1.042443330827773,
+      "tilt_max": 2.623250669508514,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "n_pass": 0
+    },
+    {
+     "levels": [
+      [
+       0.08,
+       0.23
+      ],
+      [
+       -0.14,
+       0.23
+      ],
+      [
+       0.27,
+       -0.06
+      ],
+      [
+       -0.07,
+       -0.14
+      ],
+      [
+       0.05,
+       -0.04
+      ],
+      [
+       0.14,
+       0.41
+      ],
+      [
+       -0.03,
+       0.04
+      ],
+      [
+       -0.08,
+       0.27
+      ],
+      [
+       -0.14,
+       -0.2
+      ],
+      [
+       0.15,
+       0.17
+      ]
+     ],
+     "seed0": {
+      "J": 113.39013770888592,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms"
+      ],
+      "track_rms": 6.006655727760634,
+      "base_max": 2.319198425366304,
+      "tilt_max": 2.53214177787949,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed1000": {
+      "J": 113.32667099773035,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms"
+      ],
+      "track_rms": 6.0512306756147565,
+      "base_max": 2.369180817961268,
+      "tilt_max": 2.453129752077162,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed2000": {
+      "J": 113.29595396482993,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms"
+      ],
+      "track_rms": 5.9447005610447645,
+      "base_max": 2.3321469448759484,
+      "tilt_max": 2.5095532294546072,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "n_pass": 0
+    }
+   ],
+   "best_n_pass": 2
+  }
+ ]
+}

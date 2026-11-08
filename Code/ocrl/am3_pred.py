@@ -19,9 +19,13 @@ def Ry(a): return ca.vertcat(ca.horzcat(ca.cos(a), 0, ca.sin(a)), ca.horzcat(0, 
 def softplus(z): return ca.fmax(z, 0) + ca.log1p(ca.exp(-ca.fabs(z)))
 def sigmoid(z): return ca.if_else(z >= 0, 1 / (1 + ca.exp(-z)), ca.exp(z) / (1 + ca.exp(z)))
 
+def truth_kwargs(mm):
+    """AMPred3 keyword arguments that put a scenario's mismatch (payload, contact scales, thrust coefficient, motor lag) into the predictor: diagnostic true-model positive control only."""
+    ct = C["contact"]; return dict(k=ct["k_N_m"] * mm.get("k_scale", 1.0), c=ct["c_pred_Ns_m"] * mm.get("c_scale", 1.0), mu=ct["mu"] * mm.get("mu_scale", 1.0), kf_scale=mm.get("kf_scale", 1.0), tau_scale=mm.get("motor_tau_scale", 1.0), payload=mm.get("payload"))
+
 class AMPred3:
-    def __init__(self, k=C["contact"]["k_N_m"], c=C["contact"]["c_pred_Ns_m"], mu=C["contact"]["mu"], eps_g=1e-5, eps_F=1e-3, v_eps=2e-3, coupling="full", payload=None):
-        self.k, self.c, self.mu, self.eps_g, self.eps_F, self.v_eps, self.coupling = k, c, mu, eps_g, eps_F, v_eps, coupling; self.payload = payload          # payload: diagnostic true-model positive control only, {"kg", "pos_hand_m"} as in the plant mismatch
+    def __init__(self, k=C["contact"]["k_N_m"], c=C["contact"]["c_pred_Ns_m"], mu=C["contact"]["mu"], eps_g=1e-5, eps_F=1e-3, v_eps=2e-3, coupling="full", payload=None, kf_scale=1.0, tau_scale=1.0):
+        self.k, self.c, self.mu, self.eps_g, self.eps_F, self.v_eps, self.coupling = k, c, mu, eps_g, eps_F, v_eps, coupling; self.payload, self.kf_scale, self.tau_scale = payload, kf_scale, tau_scale          # kf_scale / tau_scale: diagnostic true-model positive control only (thrust coefficient, motor lag); payload: payload: diagnostic true-model positive control only, {"kg", "pos_hand_m"} as in the plant mismatch
         S, ch, P, Sv = C["supplied"], C["chain_m"], C["propulsion"], C["servo"]; self.nx, self.nu, self.nd = 23, 7, 2; self.P = P
         self.kf = P["f_max_N"] / P["omega_max_rad_s"] ** 2; self.om_max = P["omega_max_rad_s"]; self.om_min = np.sqrt(P["f_min_N"] / self.kf); self.tau_c = Sv["continuous_torque_Nm"]; self.D = C["joint_damping_Nms_per_rad"]
         self.r_pad = C["pad"]["radius_m"]; self.x_wall = C["wall_x_m"]; beta = np.radians(C["wrist_beta_deg"]); mx = C["mount_x_m"]; mA, cA, IA = airframe_inertial(C, mx)
@@ -44,7 +48,7 @@ class AMPred3:
         if coupling == "decoupled":      # ablation: base block and joint block only; each sees only its own velocities in the bias; gravity unchanged
             bf = ca.Function("b", [x], [bvel]); xq0 = ca.vertcat(x[0:7], ca.SX.zeros(6), x[13:16], ca.SX.zeros(3), x[19:23]); xb0 = ca.vertcat(x[0:7], x[7:13], x[13:16], ca.SX.zeros(3), x[19:23]); xj0 = ca.vertcat(x[0:7], ca.SX.zeros(6), x[13:16], x[16:19], x[19:23])
             M = ca.vertcat(ca.horzcat(M[0:6, 0:6], ca.SX.zeros(6, 3)), ca.horzcat(ca.SX.zeros(3, 6), M[6:9, 6:9])); bvel = ca.vertcat(bf(xb0)[0:6], bf(xj0)[6:9])
-        rot = np.array([[xy[0], xy[1], P["rotor_z_m"]] for xy in P["rotor_xy_m"]]); s = P["spin_reaction_sign"]; kap = P["km_over_kf_m"]; f = self.kf * Om ** 2; Tb = ca.SX.zeros(3)
+        rot = np.array([[xy[0], xy[1], P["rotor_z_m"]] for xy in P["rotor_xy_m"]]); s = P["spin_reaction_sign"]; kap = P["km_over_kf_m"]; f = self.kf * self.kf_scale * Om ** 2; Tb = ca.SX.zeros(3)
         for i in range(4): Tb += ca.cross(ca.DM(rot[i]), ca.DM([0, 0, 1])) * f[i] + ca.DM([0, 0, s[i] * kap]) * f[i]
         tau_rot = ca.vertcat(R @ ca.vertcat(0, 0, ca.sum1(f)), Tb, ca.DM.zeros(3))
         n = ca.DM([-1.0, 0, 0]); Jr_t, Jo_t = jac(r_pad, 3); pT = p + R @ r_pad; JT = ca.horzcat(ca.DM.eye(3), -R @ hat(r_pad), R @ Jr_t); JwT = ca.horzcat(ca.DM.zeros(3, 3), R, R @ Jo_t); JC = JT + self.r_pad * hat(n) @ JwT
@@ -54,7 +58,7 @@ class AMPred3:
         vt = vC - n * (n.T @ vC); ft = -self.mu * Fn * vt / ca.sqrt(vt.T @ vt + self.v_eps ** 2); fC = n * Fn + ft
         tau_c_gen = JC.T @ fC + JC.T @ n * d[0] + ca.vertcat(0, 0, 0, 0, d[1], 0, 0, 0, 0); tau_j = ca.vertcat(ca.DM.zeros(6), u[4:7] - self.D * qd)
         rhs = tau_rot + tau_j + tau_c_gen - bvel - Gv; nud = ca.solve(M, rhs)
-        tm = P["tau_down_s"] + (P["tau_up_s"] - P["tau_down_s"]) * sigmoid((u[0:4] - Om) / 10.0); Omd = (u[0:4] - Om) / tm
+        tm = self.tau_scale * (P["tau_down_s"] + (P["tau_up_s"] - P["tau_down_s"]) * sigmoid((u[0:4] - Om) / 10.0)); Omd = (u[0:4] - Om) / tm
         xdot = ca.vertcat(v, quat_rate(Q, w), nud[0:3], nud[3:6], qd, nud[6:9], Omd); fCs = ca.SX.sym("fC", 3)
         self.nud_force_f = ca.Function("nud_force", [x, u, fCs], [ca.solve(M, tau_rot + tau_j + JC.T @ fCs - bvel - Gv)])        # explicit contact force instead of the contact law (statics, checks)
         self.rhs_f = ca.Function("rhs", [x, u, d], [rhs]); self.Om_dot_f = ca.Function("Omd", [x, u], [Omd]); self.xdot_f = ca.Function("xdot", [x, u, d], [xdot]); self.M_f = ca.Function("M", [x], [M])
