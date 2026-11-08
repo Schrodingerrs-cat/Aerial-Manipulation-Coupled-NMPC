@@ -8,7 +8,7 @@ def make_env(seed, reward, stage, pool_file):
     from ocrl.am3_rl import CorrectionEnv
     pool = json.load(open(os.path.join(HERE, "..", "config", pool_file)))["scenarios"]; return CorrectionEnv(seed=seed, pool=pool, reward=reward, stage=stage)
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("tag"); ap.add_argument("--algo", required=True, choices=["sac", "ppo"]); ap.add_argument("--reward", required=True, choices=["sparse", "shaped"]); ap.add_argument("--curriculum", type=int, required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("tag"); ap.add_argument("--algo", required=True, choices=["sac", "ppo"]); ap.add_argument("--reward", required=True, choices=["sparse", "shaped", "ordered"]); ap.add_argument("--curriculum", type=int, required=True)
     ap.add_argument("--seed", type=int, default=0); ap.add_argument("--pool", default="am3_domain_mm_train.json"); ap.add_argument("--envs", type=int, default=5); ap.add_argument("--steps", type=int, default=1000000); ap.add_argument("--tdiscount", type=float, default=30.0); ap.add_argument("--ckpt-every", type=int, default=50000); ap.add_argument("--device", default="cpu"); a = ap.parse_args()
     import torch; torch.set_num_threads(1)
     from stable_baselines3 import SAC, PPO

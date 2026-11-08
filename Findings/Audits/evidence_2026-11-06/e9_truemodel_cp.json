@@ -1,0 +1,517 @@
+[
+ {
+  "id": "mm_train_056",
+  "family": "contact",
+  "path": "line",
+  "mismatch": {
+   "k_scale": 1.5399,
+   "c_scale": 0.5145,
+   "mu_scale": 1.9751
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms"
+  ],
+  "track_rms": 6.198032832319864,
+  "base_max": 1.1916635749968623,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_056",
+  "family": "contact",
+  "path": "line",
+  "mismatch": {
+   "k_scale": 1.5399,
+   "c_scale": 0.5145,
+   "mu_scale": 1.9751
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.36765471150503604,
+  "base_max": 0.7736427226378504,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_031",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 1.2895,
+   "c_scale": 1.0369,
+   "mu_scale": 1.5304
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms"
+  ],
+  "track_rms": 4.14887633235126,
+  "base_max": 0.9350907562417178,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_031",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 1.2895,
+   "c_scale": 1.0369,
+   "mu_scale": 1.5304
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.5502998271698439,
+  "base_max": 0.502018242788304,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_001",
+  "family": "contact",
+  "path": "circle",
+  "mismatch": {
+   "k_scale": 1.0114,
+   "c_scale": 1.9095,
+   "mu_scale": 1.8901
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms",
+   "endpoint"
+  ],
+  "track_rms": 7.563106754966859,
+  "base_max": 0.9232331110865788,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_001",
+  "family": "contact",
+  "path": "circle",
+  "mismatch": {
+   "k_scale": 1.0114,
+   "c_scale": 1.9095,
+   "mu_scale": 1.8901
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.8946275428077577,
+  "base_max": 0.4873433055125915,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_021",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 0.7024,
+   "c_scale": 1.4873,
+   "mu_scale": 1.6094
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms",
+   "coverage",
+   "rotor_reserve"
+  ],
+  "track_rms": 17.29548632919433,
+  "base_max": 8.13172254640137,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_021",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 0.7024,
+   "c_scale": 1.4873,
+   "mu_scale": 1.6094
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.6552879890046689,
+  "base_max": 0.3682264037412585,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_026",
+  "family": "contact",
+  "path": "circle",
+  "mismatch": {
+   "k_scale": 0.7726,
+   "c_scale": 0.7933,
+   "mu_scale": 1.4618
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms",
+   "coverage",
+   "rotor_reserve"
+  ],
+  "track_rms": 8.44420659731808,
+  "base_max": 3.153277244093031,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_026",
+  "family": "contact",
+  "path": "circle",
+  "mismatch": {
+   "k_scale": 0.7726,
+   "c_scale": 0.7933,
+   "mu_scale": 1.4618
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.5372662586815224,
+  "base_max": 0.5512450253502467,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_061",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 1.0647,
+   "c_scale": 0.7312,
+   "mu_scale": 1.5977
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms"
+  ],
+  "track_rms": 5.597499978550822,
+  "base_max": 0.7537476175570872,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_061",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 1.0647,
+   "c_scale": 0.7312,
+   "mu_scale": 1.5977
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.5013094999427489,
+  "base_max": 0.586126393999915,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_066",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 1.4109,
+   "c_scale": 1.013,
+   "mu_scale": 1.5725
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms"
+  ],
+  "track_rms": 4.198380533319181,
+  "base_max": 1.0853357737250389,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_066",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "mismatch": {
+   "k_scale": 1.4109,
+   "c_scale": 1.013,
+   "mu_scale": 1.5725
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.5504942586691347,
+  "base_max": 0.5216315119521641,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_071",
+  "family": "contact",
+  "path": "circle",
+  "mismatch": {
+   "k_scale": 1.2352,
+   "c_scale": 0.7862,
+   "mu_scale": 1.8597
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "path_tracking_rms"
+  ],
+  "track_rms": 6.623339331896164,
+  "base_max": 1.0165681709590628,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_071",
+  "family": "contact",
+  "path": "circle",
+  "mismatch": {
+   "k_scale": 1.2352,
+   "c_scale": 0.7862,
+   "mu_scale": 1.8597
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.5298668394397484,
+  "base_max": 0.6443374917264308,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_017",
+  "family": "propulsion",
+  "path": "line",
+  "mismatch": {
+   "kf_scale": 1.0814,
+   "motor_tau_scale": 1.2764
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "no_abort",
+   "trace_metrics_present",
+   "retreat_clear",
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms": null,
+  "base_max": 6.93816894034699,
+  "contact_fraction": 0.3310910973547575,
+  "abort": null
+ },
+ {
+  "id": "mm_train_017",
+  "family": "propulsion",
+  "path": "line",
+  "mismatch": {
+   "kf_scale": 1.0814,
+   "motor_tau_scale": 1.2764
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.3895214811871752,
+  "base_max": 0.8823486638746926,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_027",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0624,
+   "motor_tau_scale": 0.9619
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms": 0.9116562558043098,
+  "base_max": 5.675940500107107,
+  "contact_fraction": 0.7146494442029435,
+  "abort": null
+ },
+ {
+  "id": "mm_train_027",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0624,
+   "motor_tau_scale": 0.9619
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.40368734086843605,
+  "base_max": 0.6468509477595271,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_057",
+  "family": "propulsion",
+  "path": "line",
+  "mismatch": {
+   "kf_scale": 1.0825,
+   "motor_tau_scale": 1.2402
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "no_abort",
+   "trace_metrics_present",
+   "retreat_clear",
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms": null,
+  "base_max": 7.037997646557918,
+  "contact_fraction": 0.33039831348097826,
+  "abort": null
+ },
+ {
+  "id": "mm_train_057",
+  "family": "propulsion",
+  "path": "line",
+  "mismatch": {
+   "kf_scale": 1.0825,
+   "motor_tau_scale": 1.2402
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.3418787737261717,
+  "base_max": 0.8932494363891649,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_062",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0719,
+   "motor_tau_scale": 1.1277
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "no_abort",
+   "trace_metrics_present",
+   "retreat_clear",
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms": null,
+  "base_max": 6.029706658666642,
+  "contact_fraction": 0.35542665309972443,
+  "abort": null
+ },
+ {
+  "id": "mm_train_062",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0719,
+   "motor_tau_scale": 1.1277
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.40774563214500514,
+  "base_max": 0.7084761258840877,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_072",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0688,
+   "motor_tau_scale": 1.3846
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "no_abort",
+   "trace_metrics_present",
+   "retreat_clear",
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms": null,
+  "base_max": 5.826429861932661,
+  "contact_fraction": 0.3643838058243774,
+  "abort": null
+ },
+ {
+  "id": "mm_train_072",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0688,
+   "motor_tau_scale": 1.3846
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.36265684965601946,
+  "base_max": 0.7682209944533613,
+  "contact_fraction": 1.0,
+  "abort": null
+ },
+ {
+  "id": "mm_train_107",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0582,
+   "motor_tau_scale": 0.9351
+  },
+  "true_model": false,
+  "ok": false,
+  "failed": [
+   "contact_fraction",
+   "recovery"
+  ],
+  "track_rms": 0.858444236088119,
+  "base_max": 5.368521648090112,
+  "contact_fraction": 0.8865188971347128,
+  "abort": null
+ },
+ {
+  "id": "mm_train_107",
+  "family": "propulsion",
+  "path": "circle",
+  "mismatch": {
+   "kf_scale": 1.0582,
+   "motor_tau_scale": 0.9351
+  },
+  "true_model": true,
+  "ok": true,
+  "failed": [],
+  "track_rms": 0.39915099935977044,
+  "base_max": 0.5541121162442556,
+  "contact_fraction": 1.0,
+  "abort": null
+ }
+]

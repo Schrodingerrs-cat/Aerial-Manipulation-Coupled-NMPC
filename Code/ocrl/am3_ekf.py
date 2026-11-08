@@ -10,10 +10,10 @@ def tangent_basis(Q):
     w, x, y, z = Q; L = np.array([[w, -x, -y, -z], [x, w, -z, y], [y, z, w, -x], [z, -y, x, w]]); T = np.zeros((23, 22)); T[0:3, 0:3] = np.eye(3); T[3:7, 3:6] = 0.5 * L[:, 1:4]; T[7:23, 6:22] = np.eye(16); return T
 
 class ClassicalCorrector:
-    def __init__(self, pred, step_d, h=0.02, q_state=None, q_d=(0.01, 0.001), p0_d=(0.1, 0.02), channels=(1, 1)):
+    def __init__(self, pred, step_d, h=0.02, q_state=None, q_d=(0.01, 0.001), p0_d=(0.1, 0.02), channels=(1, 1), r_scale=1.0):
         self.pr, self.step_d, self.h = pred, step_d, h; x = ca.MX.sym("x", 23); u = ca.MX.sym("u", 7); d = ca.MX.sym("d", 2); f = pred.xdot_mx()
         self.jac = ca.Function("ekf_jac", [x, u, d], [ca.jacobian(f(x, u, d), x), ca.jacobian(f(x, u, d), d)]); g, vc, Fn, ft, vC = pred.contact_f(x, ca.DM.zeros(7), ca.DM.zeros(2)); self.Fn = ca.Function("ekf_Fn", [x], [Fn, ca.jacobian(Fn, x)])
-        S = Sensors.SIG; self.Rdiag = np.r_[[S["p"]] * 3, [S["att"]] * 3, [S["v"]] * 3, [S["w"]] * 3, [S["q"]] * 3, [S["qd"]] * 3, [S["Om"]] * 4, S["F"]] ** 2
+        S = Sensors.SIG; self.Rdiag = np.r_[[S["p"]] * 3, [S["att"]] * 3, [S["v"]] * 3, [S["w"]] * 3, [S["q"]] * 3, [S["qd"]] * 3, [S["Om"]] * 4, S["F"]] ** 2 * r_scale ** 2          # r_scale: tuning knob on the measurement noise std (default 1)
         qs = q_state if q_state is not None else np.r_[[1.5e-4] * 3, [1e-3] * 3, [5e-3] * 3, [8e-2] * 3, [3e-3] * 3, [0.26] * 3, [1.3] * 4]          # per-cycle process-noise std: replaced by the empirical one-step residual RMS (scripts/am3_ekf_tune.py)
         self.Qx = np.asarray(qs) ** 2; self.Qd = np.array(q_d) ** 2; self.P0d = np.array(p0_d) ** 2; self.mask = np.array(channels, float); self.reset()
     def reset(self): self.xh = None; self.dh = np.zeros(2); self.P = None; self.nis = []

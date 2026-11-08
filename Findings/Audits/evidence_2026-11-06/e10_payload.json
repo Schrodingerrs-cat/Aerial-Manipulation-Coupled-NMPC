@@ -1,0 +1,306 @@
+{
+ "phases": [
+  "hover",
+  "position",
+  "approach",
+  "recover",
+  "settle",
+  "settle_resume",
+  "trace",
+  "endhold",
+  "release",
+  "retreat"
+ ],
+ "results": [
+  {
+   "id": "mm_train_030",
+   "family": "payload",
+   "path": "line",
+   "kg": 0.0487,
+   "n_eval": 79,
+   "zero": {
+    "J": 937.565921394618,
+    "ok": false,
+    "failed": [
+     "base_max",
+     "tilt",
+     "path_tracking_rms",
+     "coverage",
+     "endpoint",
+     "no_unexpected_contact",
+     "rotor_reserve"
+    ],
+    "track_rms": 45.62151812394452,
+    "base_max": 119.25632626018886,
+    "tilt_max": 36.34403850524231,
+    "contact_fraction": 1.0,
+    "abort": null
+   },
+   "n_ok_screen": 0,
+   "candidates": [
+    {
+     "levels": [
+      [
+       -0.51,
+       0.3
+      ],
+      [
+       -0.31,
+       0.41
+      ],
+      [
+       0.04,
+       0.3
+      ],
+      [
+       0.25,
+       0.48
+      ],
+      [
+       -0.01,
+       0.82
+      ],
+      [
+       0.23,
+       0.46
+      ],
+      [
+       0.37,
+       0.46
+      ],
+      [
+       0.15,
+       0.54
+      ],
+      [
+       0.19,
+       0.58
+      ],
+      [
+       0.07,
+       0.68
+      ]
+     ],
+     "seed0": {
+      "J": 353.9414781592105,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 42.30078637600418,
+      "base_max": 3.814465635301059,
+      "tilt_max": 3.9131130739526028,
+      "contact_fraction": 0.9734487970262653,
+      "abort": null
+     },
+     "seed1000": {
+      "J": 353.98081484212344,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 42.07468195745034,
+      "base_max": 3.9200596213070362,
+      "tilt_max": 3.9930366316830335,
+      "contact_fraction": 0.9748784771863894,
+      "abort": null
+     },
+     "seed2000": {
+      "J": 354.5427371051524,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 42.235982699642726,
+      "base_max": 3.8608114855915536,
+      "tilt_max": 4.222971459959065,
+      "contact_fraction": 0.9720503258063194,
+      "abort": null
+     },
+     "n_pass": 0
+    },
+    {
+     "levels": [
+      [
+       -0.12,
+       1.0
+      ],
+      [
+       -0.58,
+       1.0
+      ],
+      [
+       -0.19,
+       0.59
+      ],
+      [
+       -0.06,
+       1.0
+      ],
+      [
+       0.23,
+       0.73
+      ],
+      [
+       -0.35,
+       1.0
+      ],
+      [
+       0.29,
+       1.0
+      ],
+      [
+       0.15,
+       0.41
+      ],
+      [
+       -0.28,
+       1.0
+      ],
+      [
+       -0.45,
+       1.0
+      ]
+     ],
+     "seed0": {
+      "J": 357.9568941018419,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 43.820453548283425,
+      "base_max": 8.7950990326536,
+      "tilt_max": 2.6706707604524507,
+      "contact_fraction": 0.9950177002753376,
+      "abort": null
+     },
+     "seed1000": {
+      "J": 357.77400545494277,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 43.63047137718229,
+      "base_max": 8.735425527024361,
+      "tilt_max": 2.7040542753680574,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed2000": {
+      "J": 357.8901012409144,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 43.57548063684289,
+      "base_max": 8.886849817593667,
+      "tilt_max": 2.7138853932389333,
+      "contact_fraction": 0.9991259123290066,
+      "abort": null
+     },
+     "n_pass": 0
+    },
+    {
+     "levels": [
+      [
+       -0.32,
+       0.9
+      ],
+      [
+       -0.09,
+       0.63
+      ],
+      [
+       1.0,
+       -1.0
+      ],
+      [
+       0.28,
+       -0.13
+      ],
+      [
+       0.91,
+       0.29
+      ],
+      [
+       -0.73,
+       0.46
+      ],
+      [
+       0.15,
+       0.06
+      ],
+      [
+       -0.43,
+       -0.3
+      ],
+      [
+       -0.64,
+       -0.69
+      ],
+      [
+       -0.26,
+       0.34
+      ]
+     ],
+     "seed0": {
+      "J": 370.27399622024654,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 44.68782309508889,
+      "base_max": 13.15222609264958,
+      "tilt_max": 6.216973516254026,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed1000": {
+      "J": 370.01567912735857,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 44.60783851649804,
+      "base_max": 13.230290041445846,
+      "tilt_max": 6.088775284707347,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "seed2000": {
+      "J": 370.2428402731124,
+      "ok": false,
+      "failed": [
+       "path_tracking_rms",
+       "coverage",
+       "endpoint"
+      ],
+      "track_rms": 44.43812275187792,
+      "base_max": 13.153342540775851,
+      "tilt_max": 6.325687490229323,
+      "contact_fraction": 1.0,
+      "abort": null
+     },
+     "n_pass": 0
+    }
+   ],
+   "best_n_pass": 0
+  }
+ ]
+}
