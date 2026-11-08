@@ -1,0 +1,1585 @@
+{
+ "grid": [
+  {
+   "cfg": [
+    0.3,
+    0.3,
+    1.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    0.3,
+    0.3,
+    3.0
+   ],
+   "fixed": 0,
+   "n_fail": 9,
+   "broke": 1,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    0.3,
+    1.0,
+    1.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    0.3,
+    1.0,
+    3.0
+   ],
+   "fixed": 0,
+   "n_fail": 9,
+   "broke": 1,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    0.3,
+    3.0,
+    1.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 1,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    0.3,
+    3.0,
+    3.0
+   ],
+   "fixed": 0,
+   "n_fail": 9,
+   "broke": 1,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    0.3,
+    10.0,
+    1.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 1,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    0.3,
+    10.0,
+    3.0
+   ],
+   "fixed": 0,
+   "n_fail": 9,
+   "broke": 3,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "fixed": 3,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    0.3,
+    3.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    1.0,
+    3.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    3.0,
+    1.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    3.0,
+    3.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 0,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    10.0,
+    1.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 1,
+   "n_pass": 11,
+   "clean_pass": 20
+  },
+  {
+   "cfg": [
+    1.0,
+    10.0,
+    3.0
+   ],
+   "fixed": 2,
+   "n_fail": 9,
+   "broke": 1,
+   "n_pass": 11,
+   "clean_pass": 20
+  }
+ ],
+ "selected": [
+  1.0,
+  0.3,
+  1.0
+ ],
+ "dev_N_fail": [
+  "mm_dev_000",
+  "mm_dev_002",
+  "mm_dev_005",
+  "mm_dev_006",
+  "mm_dev_007",
+  "mm_dev_010",
+  "mm_dev_015",
+  "mm_dev_016",
+  "mm_dev_017"
+ ],
+ "dev_N_pass": [
+  "mm_dev_001",
+  "mm_dev_003",
+  "mm_dev_004",
+  "mm_dev_008",
+  "mm_dev_009",
+  "mm_dev_011",
+  "mm_dev_012",
+  "mm_dev_013",
+  "mm_dev_014",
+  "mm_dev_018",
+  "mm_dev_019"
+ ],
+ "val_N_fail": [
+  "mm_val_000",
+  "mm_val_001",
+  "mm_val_002",
+  "mm_val_005",
+  "mm_val_006",
+  "mm_val_007",
+  "mm_val_010",
+  "mm_val_015"
+ ],
+ "val_N_pass": [
+  "mm_val_003",
+  "mm_val_004",
+  "mm_val_008",
+  "mm_val_009",
+  "mm_val_011",
+  "mm_val_012",
+  "mm_val_013",
+  "mm_val_014",
+  "mm_val_016",
+  "mm_val_017",
+  "mm_val_018",
+  "mm_val_019"
+ ],
+ "val_D": {
+  "mm_val_000|False": {
+   "id": "mm_val_000",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "trace_metrics_present",
+    "retreat_clear",
+    "contact_fraction"
+   ],
+   "nis": {
+    "hover": 37.22375269428212,
+    "position": 43.22074188563189,
+    "approach": 54.14224537995638
+   }
+  },
+  "mm_val_000|True": {
+   "id": "mm_val_000",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.0659087226667276,
+    "position": 3.101580324644717,
+    "approach": 3.450598729899789,
+    "settle": 2.183187222190321,
+    "trace": 2.800531938782143,
+    "endhold": 2.9748735308427747,
+    "release": 2.856095378720954,
+    "retreat": 3.1633284473490804,
+    "done": 3.2316721942636373
+   }
+  },
+  "mm_val_001|False": {
+   "id": "mm_val_001",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.9720406746379235,
+    "position": 3.159621069956902,
+    "approach": 3.082620103321205,
+    "settle": 6.440998056479848,
+    "trace": 3.166697463348137,
+    "endhold": 3.4268906329188917,
+    "release": 11.333203022793384,
+    "retreat": 3.3201815205065595,
+    "done": 3.250378080652595
+   }
+  },
+  "mm_val_001|True": {
+   "id": "mm_val_001",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.9720406746379235,
+    "position": 3.159621069956902,
+    "approach": 3.0716626206057804,
+    "settle": 2.9151678006270787,
+    "trace": 2.854640191738162,
+    "endhold": 3.232301433543217,
+    "release": 3.1199351795910677,
+    "retreat": 3.3199686463307647,
+    "done": 3.2504291037713857
+   }
+  },
+  "mm_val_002|False": {
+   "id": "mm_val_002",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "base_max",
+    "tilt",
+    "endpoint",
+    "no_unexpected_contact",
+    "rotor_reserve"
+   ],
+   "nis": {
+    "hover": 161.1397060393239,
+    "position": 1700.6063058159768,
+    "approach": 245.44293157583547,
+    "settle": 79.40596594235656,
+    "trace": 202.5287637096841,
+    "endhold": 86.54335521149186,
+    "release": 179.59838591705736,
+    "retreat": 264.7531241913632,
+    "done": 287.1536849402657
+   }
+  },
+  "mm_val_002|True": {
+   "id": "mm_val_002",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.3551339126839106,
+    "position": 3.10951047105453,
+    "approach": 3.2648937740939226,
+    "settle": 2.983418151130035,
+    "trace": 2.8775555070511865,
+    "endhold": 2.943966362501899,
+    "release": 2.665339739285297,
+    "retreat": 3.149477212493006,
+    "done": 3.064403084208639
+   }
+  },
+  "mm_val_003|False": {
+   "id": "mm_val_003",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.7774263805296644,
+    "position": 3.423726531262616,
+    "approach": 3.2667231838555653,
+    "settle": 4.995658681193885,
+    "trace": 3.577801102592527,
+    "endhold": 3.695800884623891,
+    "release": 2.8181166438206016,
+    "retreat": 4.197158046102071,
+    "done": 4.005292350326565
+   }
+  },
+  "mm_val_003|True": {
+   "id": "mm_val_003",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.7774263805296644,
+    "position": 3.423726531262616,
+    "approach": 3.1937053176512555,
+    "settle": 3.5766467806276006,
+    "trace": 2.816127768592908,
+    "endhold": 2.7444062916265266,
+    "release": 2.5921666530334404,
+    "retreat": 3.3057674634380425,
+    "done": 3.472499609166404
+   }
+  },
+  "mm_val_004|False": {
+   "id": "mm_val_004",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.250617743155869,
+    "position": 2.9881640875105817,
+    "approach": 3.181293356967229,
+    "settle": 2.413481743694005,
+    "trace": 3.957288006853112,
+    "endhold": 2.8732984623286257,
+    "release": 3.419634300084669,
+    "retreat": 3.4021452540593007,
+    "done": 3.17248045724137
+   }
+  },
+  "mm_val_004|True": {
+   "id": "mm_val_004",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.250617743155869,
+    "position": 2.9881640875105817,
+    "approach": 3.181293356967229,
+    "settle": 2.413481743694005,
+    "trace": 3.0184044737044586,
+    "endhold": 2.8728546775885415,
+    "release": 3.421124846898057,
+    "retreat": 3.4020657065868094,
+    "done": 3.172408915499647
+   }
+  },
+  "mm_val_005|False": {
+   "id": "mm_val_005",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "trace_metrics_present",
+    "retreat_clear",
+    "contact_fraction"
+   ],
+   "nis": {
+    "hover": 54.852702949869794,
+    "position": 64.16613501924743,
+    "approach": 80.02621658175991
+   }
+  },
+  "mm_val_005|True": {
+   "id": "mm_val_005",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.1723280293388583,
+    "position": 3.1067193338013173,
+    "approach": 3.4734606876747023,
+    "settle": 2.491135498012692,
+    "trace": 3.1115558128028735,
+    "endhold": 2.743389711609351,
+    "release": 3.3554504805704313,
+    "retreat": 3.0835823681115357,
+    "done": 3.2028763456694933
+   }
+  },
+  "mm_val_006|False": {
+   "id": "mm_val_006",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "path_tracking_rms",
+    "coverage"
+   ],
+   "nis": {
+    "hover": 3.374898021833816,
+    "position": 2.823216575125991,
+    "approach": 3.273879430844813,
+    "settle": 3.056369800324286,
+    "trace": 3.4079712680086742,
+    "endhold": 3.0922218869708398,
+    "release": 5.734872277198233,
+    "retreat": 3.2153123961217616,
+    "done": 3.0542951297526617
+   }
+  },
+  "mm_val_006|True": {
+   "id": "mm_val_006",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.374898021833816,
+    "position": 2.823216575125991,
+    "approach": 3.274391068938167,
+    "settle": 2.968739778471238,
+    "trace": 2.813724205881062,
+    "endhold": 2.7435597104636726,
+    "release": 2.5599949889392484,
+    "retreat": 3.2157724619886072,
+    "done": 3.0535748725993357
+   }
+  },
+  "mm_val_007|False": {
+   "id": "mm_val_007",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 34.344078133684064,
+    "position": 34.63932560549543,
+    "approach": 35.54728904870122,
+    "settle": 35.839822522352904,
+    "trace": 35.89278934927977,
+    "endhold": 36.26488920031083,
+    "release": 37.54817341652033,
+    "retreat": 36.275035052595015,
+    "done": 34.90552414626672
+   }
+  },
+  "mm_val_007|True": {
+   "id": "mm_val_007",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.0476748402914535,
+    "position": 3.2986231588330286,
+    "approach": 3.1852171444521122,
+    "settle": 2.743869740113336,
+    "trace": 2.7878368198304395,
+    "endhold": 2.9360964157211975,
+    "release": 3.2686275743128785,
+    "retreat": 3.453325466078835,
+    "done": 3.4623068631273712
+   }
+  },
+  "mm_val_008|False": {
+   "id": "mm_val_008",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.7755018468009407,
+    "position": 3.4738251629152135,
+    "approach": 3.6623884991913607,
+    "settle": 2.6542858670191594,
+    "trace": 3.213044116874863,
+    "endhold": 3.498464299671551,
+    "release": 2.9787338553267877,
+    "retreat": 3.669237408393223,
+    "done": 4.319905892526652
+   }
+  },
+  "mm_val_008|True": {
+   "id": "mm_val_008",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.7755018468009407,
+    "position": 3.467344165572283,
+    "approach": 3.172860182745764,
+    "settle": 2.5977491514441726,
+    "trace": 2.8654156099196504,
+    "endhold": 3.0289559936122843,
+    "release": 2.8993199553821514,
+    "retreat": 3.3320502053294456,
+    "done": 3.8789036261987837
+   }
+  },
+  "mm_val_009|False": {
+   "id": "mm_val_009",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.9714923685308343,
+    "position": 2.9603853907549014,
+    "approach": 3.1040539615640874,
+    "settle": 3.498537879588896,
+    "trace": 3.5053230044691612,
+    "endhold": 2.3614353034439666,
+    "release": 3.0538396329056483,
+    "retreat": 3.035092924113834,
+    "done": 3.498432057685926
+   }
+  },
+  "mm_val_009|True": {
+   "id": "mm_val_009",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.9714923685308343,
+    "position": 2.9603853907549014,
+    "approach": 3.1040539615640874,
+    "settle": 3.498537879588896,
+    "trace": 2.8160257078293434,
+    "endhold": 2.362140153810197,
+    "release": 3.054716362835093,
+    "retreat": 3.035093510329771,
+    "done": 3.4984350385907717
+   }
+  },
+  "mm_val_010|False": {
+   "id": "mm_val_010",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "base_max",
+    "tilt",
+    "trace_metrics_present",
+    "contact_fraction",
+    "no_unexpected_contact",
+    "rotor_reserve"
+   ],
+   "nis": {
+    "hover": 1340.3397467258462,
+    "position": 8840.746495107758
+   }
+  },
+  "mm_val_010|True": {
+   "id": "mm_val_010",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.9529323320147514,
+    "position": 3.4173379813137905,
+    "approach": 3.455949451968881,
+    "settle": 2.629090090033995,
+    "trace": 2.956667436353552,
+    "endhold": 2.861152041992304,
+    "release": 3.1245785713909013,
+    "retreat": 3.604164608044026,
+    "done": 2.707567780666557
+   }
+  },
+  "mm_val_011|False": {
+   "id": "mm_val_011",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.2693811079153257,
+    "position": 3.5562630402420665,
+    "approach": 3.2674321232239345,
+    "settle": 4.247512696742049,
+    "trace": 2.904474308421569,
+    "endhold": 2.9519824091021007,
+    "release": 13.56674360665787,
+    "retreat": 3.391913427696456,
+    "done": 2.7881022718494024
+   }
+  },
+  "mm_val_011|True": {
+   "id": "mm_val_011",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.2693811079153257,
+    "position": 3.5562630402420665,
+    "approach": 3.278469782516457,
+    "settle": 3.6908737099569766,
+    "trace": 2.8516503143632157,
+    "endhold": 2.8565170121024632,
+    "release": 3.0535618811787493,
+    "retreat": 3.391838334936745,
+    "done": 2.7881161466625586
+   }
+  },
+  "mm_val_012|False": {
+   "id": "mm_val_012",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 52.23130865211232,
+    "position": 53.696941147294304,
+    "approach": 55.609175318706846,
+    "settle": 55.78944850838427,
+    "trace": 56.875537162766136,
+    "endhold": 55.9574063938057,
+    "release": 58.2526261029754,
+    "retreat": 56.27467200007573,
+    "done": 54.05098397192191
+   }
+  },
+  "mm_val_012|True": {
+   "id": "mm_val_012",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.8040613597860315,
+    "position": 3.315717025585144,
+    "approach": 3.242943768034975,
+    "settle": 3.5960996050786145,
+    "trace": 2.924732120978024,
+    "endhold": 2.6243503714089065,
+    "release": 2.7451998889792173,
+    "retreat": 3.041142994473352,
+    "done": 3.5936413014240873
+   }
+  },
+  "mm_val_013|False": {
+   "id": "mm_val_013",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.0946810169781296,
+    "position": 3.083560030157051,
+    "approach": 3.7087199150653625,
+    "settle": 5.07573751827112,
+    "trace": 4.065533140710943,
+    "endhold": 3.7415138294618573,
+    "release": 4.145292982568774,
+    "retreat": 4.513770349866742,
+    "done": 4.205102571684848
+   }
+  },
+  "mm_val_013|True": {
+   "id": "mm_val_013",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.0946810169781296,
+    "position": 3.083560030157051,
+    "approach": 2.8069796301366856,
+    "settle": 3.1898306525441984,
+    "trace": 2.967648120858477,
+    "endhold": 2.6824904686784503,
+    "release": 3.1943571407442386,
+    "retreat": 3.447384517931404,
+    "done": 2.9967345231857667
+   }
+  },
+  "mm_val_014|False": {
+   "id": "mm_val_014",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.111103333466949,
+    "position": 2.875923015141193,
+    "approach": 3.437924394339257,
+    "settle": 2.381372497210365,
+    "trace": 5.191458942953659,
+    "endhold": 2.8945603306495338,
+    "release": 3.4019510255808942,
+    "retreat": 2.88025526755786,
+    "done": 3.4993579399332533
+   }
+  },
+  "mm_val_014|True": {
+   "id": "mm_val_014",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.111103333466949,
+    "position": 2.875923015141193,
+    "approach": 3.437924394339257,
+    "settle": 2.381372497210365,
+    "trace": 2.939866544561274,
+    "endhold": 2.8945426066485367,
+    "release": 3.402289808374621,
+    "retreat": 2.880257415582765,
+    "done": 3.4993551791005317
+   }
+  },
+  "mm_val_015|False": {
+   "id": "mm_val_015",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "trace_metrics_present",
+    "contact_fraction"
+   ],
+   "nis": {
+    "hover": 88.1101169986856,
+    "position": 105.2563728165858,
+    "approach": 111.47496419553461
+   }
+  },
+  "mm_val_015|True": {
+   "id": "mm_val_015",
+   "family": "payload",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.087731507457047,
+    "position": 3.2280624241486207,
+    "approach": 3.294841245337337,
+    "settle": 2.421965280880448,
+    "trace": 2.7764454032360115,
+    "endhold": 2.792448950520278,
+    "release": 3.103629444694318,
+    "retreat": 3.251602739956887,
+    "done": 3.179496237928634
+   }
+  },
+  "mm_val_016|False": {
+   "id": "mm_val_016",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.376123961583009,
+    "position": 3.2952759799880993,
+    "approach": 3.03100758638679,
+    "settle": 3.1082601426984087,
+    "trace": 2.9979231951238097,
+    "endhold": 2.7661013024540226,
+    "release": 11.286199287914616,
+    "retreat": 3.150100104529079,
+    "done": 3.2538351992585977
+   }
+  },
+  "mm_val_016|True": {
+   "id": "mm_val_016",
+   "family": "contact",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.376123961583009,
+    "position": 3.2952759799880993,
+    "approach": 3.027324435251714,
+    "settle": 2.633735811168746,
+    "trace": 2.8650788001328364,
+    "endhold": 2.6421246497298223,
+    "release": 3.2314588907420263,
+    "retreat": 3.1500360199729767,
+    "done": 3.2540453858416596
+   }
+  },
+  "mm_val_017|False": {
+   "id": "mm_val_017",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 12.404621400520574,
+    "position": 12.876643468502824,
+    "approach": 13.277665670604542,
+    "settle": 13.154666819723756,
+    "trace": 12.85508178442028,
+    "endhold": 13.173321294448204,
+    "release": 13.073065138108497,
+    "retreat": 13.526334224070892,
+    "done": 12.751841167699292
+   }
+  },
+  "mm_val_017|True": {
+   "id": "mm_val_017",
+   "family": "propulsion",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 2.940421579792233,
+    "position": 3.341297717333282,
+    "approach": 3.414311066628582,
+    "settle": 3.108205391901352,
+    "trace": 2.856501428665487,
+    "endhold": 2.9575881728770343,
+    "release": 2.9030995271345286,
+    "retreat": 3.4843372660318157,
+    "done": 3.2907292747928993
+   }
+  },
+  "mm_val_018|False": {
+   "id": "mm_val_018",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.230088576768772,
+    "position": 3.264239102129206,
+    "approach": 4.2691631537270665,
+    "settle": 4.9552331765052,
+    "trace": 4.093049089787519,
+    "endhold": 3.7470906225143277,
+    "release": 5.388465238342795,
+    "retreat": 4.4810400192013295,
+    "done": 5.0496843464522065
+   }
+  },
+  "mm_val_018|True": {
+   "id": "mm_val_018",
+   "family": "disturbance_slow",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.230088576768772,
+    "position": 3.217376857313658,
+    "approach": 3.021034158795198,
+    "settle": 2.7773294690460784,
+    "trace": 2.8417444825089206,
+    "endhold": 2.8933143293812633,
+    "release": 3.1934061302355037,
+    "retreat": 3.4220276084581496,
+    "done": 3.3692508370225562
+   }
+  },
+  "mm_val_019|False": {
+   "id": "mm_val_019",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.004316949728542,
+    "position": 3.19111490749092,
+    "approach": 2.9656989303442476,
+    "settle": 2.2642499868489865,
+    "trace": 3.237309960723738,
+    "endhold": 2.3699546121075836,
+    "release": 2.7876798602750283,
+    "retreat": 3.200803270994248,
+    "done": 3.2154161199794102
+   }
+  },
+  "mm_val_019|True": {
+   "id": "mm_val_019",
+   "family": "disturbance_sudden",
+   "cfg": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {
+    "hover": 3.004316949728542,
+    "position": 3.19111490749092,
+    "approach": 2.9656989303442476,
+    "settle": 2.2642499868489865,
+    "trace": 2.9627683486620207,
+    "endhold": 2.369524074116722,
+    "release": 2.7878192797332964,
+    "retreat": 3.2007994606127963,
+    "done": 3.215417875379542
+   }
+  }
+ },
+ "val_N": {
+  "mm_val_000|False": {
+   "id": "mm_val_000",
+   "family": "payload",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "trace_metrics_present",
+    "retreat_clear",
+    "contact_fraction"
+   ],
+   "nis": {}
+  },
+  "mm_val_000|True": {
+   "id": "mm_val_000",
+   "family": "payload",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_001|False": {
+   "id": "mm_val_001",
+   "family": "contact",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "tilt",
+    "path_tracking_rms",
+    "coverage",
+    "endpoint",
+    "force_peak",
+    "no_unexpected_contact",
+    "rotor_reserve"
+   ],
+   "nis": {}
+  },
+  "mm_val_001|True": {
+   "id": "mm_val_001",
+   "family": "contact",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_002|False": {
+   "id": "mm_val_002",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "base_max",
+    "tilt",
+    "trace_metrics_present",
+    "contact_fraction",
+    "no_unexpected_contact",
+    "rotor_reserve"
+   ],
+   "nis": {}
+  },
+  "mm_val_002|True": {
+   "id": "mm_val_002",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_003|False": {
+   "id": "mm_val_003",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_003|True": {
+   "id": "mm_val_003",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_004|False": {
+   "id": "mm_val_004",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_004|True": {
+   "id": "mm_val_004",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_005|False": {
+   "id": "mm_val_005",
+   "family": "payload",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "trace_metrics_present",
+    "retreat_clear",
+    "contact_fraction"
+   ],
+   "nis": {}
+  },
+  "mm_val_005|True": {
+   "id": "mm_val_005",
+   "family": "payload",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_006|False": {
+   "id": "mm_val_006",
+   "family": "contact",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "path_tracking_rms"
+   ],
+   "nis": {}
+  },
+  "mm_val_006|True": {
+   "id": "mm_val_006",
+   "family": "contact",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_007|False": {
+   "id": "mm_val_007",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "trace_metrics_present",
+    "retreat_clear",
+    "contact_fraction",
+    "recovery"
+   ],
+   "nis": {}
+  },
+  "mm_val_007|True": {
+   "id": "mm_val_007",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_008|False": {
+   "id": "mm_val_008",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_008|True": {
+   "id": "mm_val_008",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_009|False": {
+   "id": "mm_val_009",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_009|True": {
+   "id": "mm_val_009",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_010|False": {
+   "id": "mm_val_010",
+   "family": "payload",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "base_max",
+    "tilt",
+    "trace_metrics_present",
+    "contact_fraction",
+    "no_unexpected_contact",
+    "rotor_reserve"
+   ],
+   "nis": {}
+  },
+  "mm_val_010|True": {
+   "id": "mm_val_010",
+   "family": "payload",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_011|False": {
+   "id": "mm_val_011",
+   "family": "contact",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_011|True": {
+   "id": "mm_val_011",
+   "family": "contact",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_012|False": {
+   "id": "mm_val_012",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_012|True": {
+   "id": "mm_val_012",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_013|False": {
+   "id": "mm_val_013",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_013|True": {
+   "id": "mm_val_013",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_014|False": {
+   "id": "mm_val_014",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_014|True": {
+   "id": "mm_val_014",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_015|False": {
+   "id": "mm_val_015",
+   "family": "payload",
+   "cfg": null,
+   "clean": false,
+   "ok": false,
+   "failed": [
+    "no_abort",
+    "trace_metrics_present",
+    "contact_fraction"
+   ],
+   "nis": {}
+  },
+  "mm_val_015|True": {
+   "id": "mm_val_015",
+   "family": "payload",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_016|False": {
+   "id": "mm_val_016",
+   "family": "contact",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_016|True": {
+   "id": "mm_val_016",
+   "family": "contact",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_017|False": {
+   "id": "mm_val_017",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_017|True": {
+   "id": "mm_val_017",
+   "family": "propulsion",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_018|False": {
+   "id": "mm_val_018",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_018|True": {
+   "id": "mm_val_018",
+   "family": "disturbance_slow",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_019|False": {
+   "id": "mm_val_019",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": false,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  },
+  "mm_val_019|True": {
+   "id": "mm_val_019",
+   "family": "disturbance_sudden",
+   "cfg": null,
+   "clean": true,
+   "ok": true,
+   "failed": [],
+   "nis": {}
+  }
+ }
+}

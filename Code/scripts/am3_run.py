@@ -13,6 +13,8 @@ def make_ctrl(name):
         qs = None
         if os.path.exists(r): e = json.load(open(r)); qs = np.r_[[e["p"]["sigma_mad"]] * 3, [e["att"]["sigma_mad"]] * 3, [e["v"]["sigma_mad"]] * 3, [e["w"]["sigma_mad"]] * 3, [e["q"]["sigma_mad"]] * 3, [e["qd"]["sigma_mad"]] * 3, [e["Om"]["sigma_mad"]] * 4]
         n.corrector = ClassicalCorrector(n.form.pr, n.form.step_d, q_state=qs); return n
+    if name == "D_tuned":          # D with the configuration selected on the development list (scripts/am3_e11_dtune.py): q_scale 1.0, qd_scale 0.3, r_scale 1.0
+        from am3_e11_dtune import ctrl_for; return ctrl_for((1.0, 0.3, 1.0))
     if name.startswith("L:"):
         from stable_baselines3 import SAC, PPO; from ocrl.am3_ctrl_corr import CorrectedNMPC; from ocrl.am3_rl import PolicyCorrector
         path = os.path.join(HERE, "..", name[2:]); n = CorrectedNMPC(None, "L"); n.corrector = PolicyCorrector((PPO if "ppo_" in path else SAC).load(path, device="cpu"), n.form.pr); return n

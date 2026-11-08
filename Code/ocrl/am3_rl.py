@@ -66,15 +66,15 @@ class StepEpisode(Episode):
 class CorrectionEnv(gym.Env):
     """reward in {'sparse','shaped'}; scenarios from `pool` (fixed list) or, when set_stage(s) was called, from the curriculum stage s."""
     metadata = {}
-    def __init__(self, seed=0, pool=None, reward="shaped", stage=None, max_steps=MAX_STEPS):
-        super().__init__(); self.rng = np.random.default_rng(seed); self.pool = pool; self.reward_mode = reward; self.stage = stage; self.max_steps = max_steps
+    def __init__(self, seed=0, pool=None, reward="shaped", stage=None, max_steps=MAX_STEPS, noise_aug=False):
+        super().__init__(); self.rng = np.random.default_rng(seed); self.noise_aug = noise_aug; self.pool = pool; self.reward_mode = reward; self.stage = stage; self.max_steps = max_steps
         self.observation_space = spaces.Box(-10, 10, (NOBS,), np.float32); self.action_space = spaces.Box(-1, 1, (2,), np.float32); self.ep = None
     def set_stage(self, stage): self.stage = stage
     def reset(self, seed=None, options=None):
         if seed is not None: self.rng = np.random.default_rng(seed)
         sc = sample_stage(self.rng, self.stage, self.pool) if self.stage is not None else self.pool[int(self.rng.integers(0, len(self.pool)))]
         self.sc = sc; self.ext = ExternalCorrector(); ctrl = CorrectedNMPC(self.ext, "L_train")
-        self.ep = StepEpisode(ctrl, sc["path"], seed=sc["seed"], mismatch=sc["mismatch"], T_max=T_MAX, x0=initial_state(sc["gap0"], (sc["dyz"][0], 1.04 + sc["dyz"][1]))); ctrl.reset(self.ep.x0, self.ep.u0, self.ep.task)
+        self.ep = StepEpisode(ctrl, sc["path"], seed=sc["seed"] + (7 * int(self.rng.integers(0, 1000)) if self.noise_aug else 0), mismatch=sc["mismatch"], T_max=T_MAX, x0=initial_state(sc["gap0"], (sc["dyz"][0], 1.04 + sc["dyz"][1]))); ctrl.reset(self.ep.x0, self.ep.u0, self.ep.task)
         self.hist = []; self.n = 0; self.nloss = 0; self.a_prev = np.zeros(2); self.comp = dict.fromkeys(W, 0.0); xm, Fm = self.ep.start(); self.pr = self.ep.kin
         return self._obs(xm, Fm), {}
     def _obs(self, xm, Fm): ep = self.ep; return build_obs(xm, Fm, ep.task, self.pr, ep.ctrl.d, ep.ctrl.last_info, self.hist, ep.u_app, ep.u_pend)

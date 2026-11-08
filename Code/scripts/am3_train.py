@@ -4,12 +4,12 @@ Re-running the same command resumes from ckpt/ (model, SAC replay buffer, curric
 import sys, os, json, time, argparse, pickle, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, ".."))
 PROMO_WINDOW, PROMO_RATE, PROMO_CHECK_EVERY = 50, 0.8, 25
-def make_env(seed, reward, stage, pool_file):
+def make_env(seed, reward, stage, pool_file, noise_aug=False):
     from ocrl.am3_rl import CorrectionEnv
-    pool = json.load(open(os.path.join(HERE, "..", "config", pool_file)))["scenarios"]; return CorrectionEnv(seed=seed, pool=pool, reward=reward, stage=stage)
+    pool = json.load(open(os.path.join(HERE, "..", "config", pool_file)))["scenarios"]; return CorrectionEnv(seed=seed, pool=pool, reward=reward, stage=stage, noise_aug=noise_aug)
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("tag"); ap.add_argument("--algo", required=True, choices=["sac", "ppo"]); ap.add_argument("--reward", required=True, choices=["sparse", "shaped", "ordered"]); ap.add_argument("--curriculum", type=int, required=True)
-    ap.add_argument("--seed", type=int, default=0); ap.add_argument("--pool", default="am3_domain_mm_train.json"); ap.add_argument("--envs", type=int, default=5); ap.add_argument("--steps", type=int, default=1000000); ap.add_argument("--tdiscount", type=float, default=30.0); ap.add_argument("--ckpt-every", type=int, default=50000); ap.add_argument("--device", default="cpu"); a = ap.parse_args()
+    ap.add_argument("--seed", type=int, default=0); ap.add_argument("--pool", default="am3_domain_mm_train.json"); ap.add_argument("--noise-aug", action="store_true"); ap.add_argument("--envs", type=int, default=5); ap.add_argument("--steps", type=int, default=1000000); ap.add_argument("--tdiscount", type=float, default=30.0); ap.add_argument("--ckpt-every", type=int, default=50000); ap.add_argument("--device", default="cpu"); a = ap.parse_args()
     import torch; torch.set_num_threads(1)
     from stable_baselines3 import SAC, PPO
     from stable_baselines3.common.vec_env import SubprocVecEnv, VecMonitor
@@ -17,7 +17,7 @@ def main():
     from functools import partial
     out = os.path.join(HERE, "..", "results", "am3_rl", a.tag); ck = os.path.join(out, "ckpt"); os.makedirs(ck, exist_ok=True); gamma = float(np.exp(-0.02 / a.tdiscount)); state = dict(stage=0 if a.curriculum else None, steps=0, eps_in_stage=[], good_checks=0)
     if os.path.exists(os.path.join(ck, "state.json")): state = json.load(open(os.path.join(ck, "state.json")))
-    venv = VecMonitor(SubprocVecEnv([partial(make_env, a.seed * 1000 + i, a.reward, state["stage"], a.pool) for i in range(a.envs)], start_method="spawn"), info_keywords=("success", "stage"))
+    venv = VecMonitor(SubprocVecEnv([partial(make_env, a.seed * 1000 + i, a.reward, state["stage"], a.pool, a.noise_aug) for i in range(a.envs)], start_method="spawn"), info_keywords=("success", "stage"))
     kw = dict(seed=a.seed, verbose=0, device=a.device, gamma=gamma, policy_kwargs=dict(net_arch=[128, 128], **({} if a.algo == "sac" else dict(log_std_init=-2.0))))
     Algo = SAC if a.algo == "sac" else PPO; hp = dict(learning_rate=3e-4, buffer_size=500000, learning_starts=500, batch_size=256, tau=0.005, train_freq=1, gradient_steps=1, ent_coef="auto_0.01", target_entropy=-4.0) if a.algo == "sac" else dict(learning_rate=3e-4, n_steps=1024, batch_size=256, n_epochs=10, gae_lambda=0.95, ent_coef=0.0)
     if os.path.exists(os.path.join(ck, "model.zip")):
