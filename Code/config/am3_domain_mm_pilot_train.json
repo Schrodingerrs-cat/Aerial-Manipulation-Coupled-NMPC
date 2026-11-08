@@ -1,0 +1,407 @@
+{
+ "name": "mm_pilot_train",
+ "note": "contact-focused SAC pilot pool; see scripts/am3_build_pilot_pool.py",
+ "scenarios": [
+  {
+   "id": "mm_train_026",
+   "family": "contact",
+   "path": "circle",
+   "seed": 788075,
+   "gap0": 0.0752,
+   "dyz": [
+    0.0075,
+    -0.0006
+   ],
+   "mismatch": {
+    "k_scale": 0.7726,
+    "c_scale": 0.7933,
+    "mu_scale": 1.4618
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_061",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 969816,
+   "gap0": 0.0542,
+   "dyz": [
+    -0.0092,
+    -0.009
+   ],
+   "mismatch": {
+    "k_scale": 1.0647,
+    "c_scale": 0.7312,
+    "mu_scale": 1.5977
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_076",
+   "family": "contact",
+   "path": "line",
+   "seed": 310449,
+   "gap0": 0.0778,
+   "dyz": [
+    0.0003,
+    -0.0
+   ],
+   "mismatch": {
+    "k_scale": 1.3551,
+    "c_scale": 1.185,
+    "mu_scale": 1.5558
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_126",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 499917,
+   "gap0": 0.0648,
+   "dyz": [
+    0.0018,
+    -0.0059
+   ],
+   "mismatch": {
+    "k_scale": 1.1658,
+    "c_scale": 0.8862,
+    "mu_scale": 1.8833
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_156",
+   "family": "contact",
+   "path": "line",
+   "seed": 474656,
+   "gap0": 0.0698,
+   "dyz": [
+    0.0062,
+    -0.0032
+   ],
+   "mismatch": {
+    "k_scale": 1.5143,
+    "c_scale": 1.9725,
+    "mu_scale": 1.425
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_226",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 603247,
+   "gap0": 0.0741,
+   "dyz": [
+    0.0028,
+    0.0067
+   ],
+   "mismatch": {
+    "k_scale": 0.8306,
+    "c_scale": 1.605,
+    "mu_scale": 0.6079
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_251",
+   "family": "contact",
+   "path": "line",
+   "seed": 967468,
+   "gap0": 0.0589,
+   "dyz": [
+    0.0039,
+    0.0065
+   ],
+   "mismatch": {
+    "k_scale": 1.0117,
+    "c_scale": 1.7124,
+    "mu_scale": 1.6241
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_271",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 343817,
+   "gap0": 0.0513,
+   "dyz": [
+    -0.0028,
+    0.0062
+   ],
+   "mismatch": {
+    "k_scale": 1.1007,
+    "c_scale": 0.9652,
+    "mu_scale": 1.5955
+   },
+   "role": "target"
+  },
+  {
+   "id": "mm_train_006",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 53444,
+   "gap0": 0.0562,
+   "dyz": [
+    0.0096,
+    0.0079
+   ],
+   "mismatch": {
+    "k_scale": 1.1661,
+    "c_scale": 1.5865,
+    "mu_scale": 0.9161
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_016",
+   "family": "contact",
+   "path": "circle",
+   "seed": 885342,
+   "gap0": 0.0751,
+   "dyz": [
+    0.0065,
+    -0.0037
+   ],
+   "mismatch": {
+    "k_scale": 1.1657,
+    "c_scale": 1.2126,
+    "mu_scale": 0.6798
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_041",
+   "family": "contact",
+   "path": "circle",
+   "seed": 576977,
+   "gap0": 0.0741,
+   "dyz": [
+    -0.0037,
+    -0.0086
+   ],
+   "mismatch": {
+    "k_scale": 1.3197,
+    "c_scale": 0.9607,
+    "mu_scale": 1.1964
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_086",
+   "family": "contact",
+   "path": "line",
+   "seed": 12224,
+   "gap0": 0.0597,
+   "dyz": [
+    -0.0016,
+    -0.0032
+   ],
+   "mismatch": {
+    "k_scale": 1.4651,
+    "c_scale": 1.9853,
+    "mu_scale": 1.1103
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_111",
+   "family": "contact",
+   "path": "line",
+   "seed": 868251,
+   "gap0": 0.0543,
+   "dyz": [
+    0.0055,
+    0.0048
+   ],
+   "mismatch": {
+    "k_scale": 1.4558,
+    "c_scale": 0.8384,
+    "mu_scale": 1.3334
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_161",
+   "family": "contact",
+   "path": "circle",
+   "seed": 211378,
+   "gap0": 0.078,
+   "dyz": [
+    -0.0058,
+    0.0054
+   ],
+   "mismatch": {
+    "k_scale": 0.8547,
+    "c_scale": 1.5404,
+    "mu_scale": 1.1847
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_186",
+   "family": "contact",
+   "path": "circle",
+   "seed": 43440,
+   "gap0": 0.0794,
+   "dyz": [
+    -0.0052,
+    -0.0062
+   ],
+   "mismatch": {
+    "k_scale": 1.4899,
+    "c_scale": 1.8331,
+    "mu_scale": 1.0387
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_206",
+   "family": "contact",
+   "path": "circle",
+   "seed": 971088,
+   "gap0": 0.059,
+   "dyz": [
+    -0.0071,
+    0.0086
+   ],
+   "mismatch": {
+    "k_scale": 1.3702,
+    "c_scale": 1.771,
+    "mu_scale": 1.2664
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_241",
+   "family": "contact",
+   "path": "line",
+   "seed": 229775,
+   "gap0": 0.0512,
+   "dyz": [
+    0.0028,
+    -0.0078
+   ],
+   "mismatch": {
+    "k_scale": 0.9696,
+    "c_scale": 1.9311,
+    "mu_scale": 1.2664
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_276",
+   "family": "contact",
+   "path": "line",
+   "seed": 174948,
+   "gap0": 0.0796,
+   "dyz": [
+    0.0049,
+    -0.0051
+   ],
+   "mismatch": {
+    "k_scale": 1.0494,
+    "c_scale": 1.1003,
+    "mu_scale": 0.805
+   },
+   "role": "retention"
+  },
+  {
+   "id": "mm_train_291",
+   "family": "contact",
+   "path": "rounded_triangle",
+   "seed": 62759,
+   "gap0": 0.0582,
+   "dyz": [
+    0.0011,
+    -0.0038
+   ],
+   "mismatch": {
+    "k_scale": 1.1471,
+    "c_scale": 0.5841,
+    "mu_scale": 0.5113
+   },
+   "role": "retention"
+  },
+  {
+   "id": "nominal_line_0",
+   "family": "nominal",
+   "path": "line",
+   "seed": 9000,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {},
+   "role": "retention"
+  },
+  {
+   "id": "nominal_line_2",
+   "family": "nominal",
+   "path": "line",
+   "seed": 9002,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {},
+   "role": "retention"
+  },
+  {
+   "id": "nominal_circle_0",
+   "family": "nominal",
+   "path": "circle",
+   "seed": 9010,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {},
+   "role": "retention"
+  },
+  {
+   "id": "nominal_circle_2",
+   "family": "nominal",
+   "path": "circle",
+   "seed": 9012,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {},
+   "role": "retention"
+  },
+  {
+   "id": "nominal_rounded_triangle_0",
+   "family": "nominal",
+   "path": "rounded_triangle",
+   "seed": 9020,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {},
+   "role": "retention"
+  },
+  {
+   "id": "nominal_rounded_triangle_2",
+   "family": "nominal",
+   "path": "rounded_triangle",
+   "seed": 9022,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {},
+   "role": "retention"
+  }
+ ]
+}
