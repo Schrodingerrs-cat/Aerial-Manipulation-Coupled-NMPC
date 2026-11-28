@@ -124,3 +124,15 @@ class HybridEnv(gym.Env):
         obs = c.make_obs(xm, Fm, task) if xm is not None else np.zeros(self.observation_space.shape, np.float32)
         slow = time.time() - self.t_wall0 > ep.wall_limit
         return obs, float(r), bool(fail or done), bool((self.n >= self.max_steps or slow) and not (fail or done)), dict(completed=bool(done), phase=task.phase, wall_timeout=bool(slow))
+
+
+from ocrl.am3_nmpc_adapt import NMPCDA
+
+
+class NMPCDAL(NMPCDFL, NMPCDA):
+    """The learned correction on the NDA base (NDF + online motor-lag estimate, 2026-11-28).  Same policy interface; a = 0 reproduces NDA."""
+    def __init__(self, nch=9, policy=None, alpha=0.5):
+        super().__init__(nch, policy, alpha); self.name = f"L{nch}A"
+
+    def params(self, task):
+        P = NMPCDFL.params(self, task); return np.r_[P, np.full((1, P.shape[1]), self.r), np.full((1, P.shape[1]), self.s)]

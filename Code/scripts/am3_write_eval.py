@@ -51,6 +51,11 @@ def smooth_metrics(ep):
 
 
 def make(ctrl):
+    if ctrl.startswith("NDAL:"):                                                           # learned correction on the NDA base: "NDAL:<run dir>/model_final.zip"
+        from stable_baselines3 import PPO
+        from ocrl.am3_hybrid_l import NMPCDAL
+        z = ctrl[5:]; cfg = json.load(open(os.path.join(os.path.dirname(z), "config.json")))
+        return NMPCDAL(cfg["nch"], PPO.load(z, device="cpu"))
     if ctrl.startswith("NDAK:"):                                                           # NDA (lag online) told the true wall-stiffness scale: "NDAK:3.0" (oracle)
         from ocrl.am3_nmpc_adapt import NMPCDA
         return NMPCDA(wall=True, wall_fixed=float(ctrl.split(":")[1]))

@@ -419,3 +419,7 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
   (NDA copied into bench_turing_1126 as `2026-11-28_1430_[stress_]NDA_lab*`). 2x2 page revised: parametric-fast is solved by classical identification, not learning (caveat: sim motor matches the model structure).
   Video rendering: NDF vs L9W22 vs NDA at motor_lag3, HELLO WPI, lab noise.
 - 2026-11-28 15:34 EST. Video `Media_results/2026-11-28_1529_Write_HELLO_WPI_motor_lag3_lab_NDF_vs_L9W22_vs_NDA/` (motor_lag3, lab, seed 0): NDF and L9W22 lose control in the first second of hover; NDA writes 11/11 strokes, 1.94 mm.
+- **2026-11-28 15:40 EST. Learned correction on the NDA base [optimal]:** `NMPCDAL` in `Code/ocrl/am3_hybrid_l.py` (L9 correction + NDA; a = 0 reproduces NDA, checked 1.874 = 1.874 mm), "NDAL:<zip>" in the bench.
+  Zero-shot with the existing L9W22 policy (no retraining), 5 runs each, seed 0 (`bench/2026-11-28_1536_l9w22_on_nda_*`):
+  nominal 1.34 mm (NDA 1.94, L9W22 1.37); payload200g 1.94 (NDA 4.08, L9W22 1.99); wall_soft 1.44 / 0.17 N (NDA 17.99, L9W22 1.42); motor_lag3 5/5 1.57 (NDA 1.98, L9W22 0/5).
+  So the hybrid keeps the learned accuracy and gains the classical robustness. Full 20-condition bench: Turing job 2608538 (`2026-11-28_1540_l9w22_on_nda_lab*`); queued behind NDAW 2608373/74.
