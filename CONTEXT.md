@@ -394,3 +394,9 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
   - [capstone] **T2 tail** (blocks to 300 g): better accuracy and heavier blocks (300 g at 1.5 s: free 3/3 8 mm, rigid 1/3), but lost T1's top speed with light blocks. Tail advantage holds. Findings section added; video `Media_results/2026-11-28_0951_Tail_square_T1.2_250g_RL_T2_rigid_vs_free/`.
 - **2026-11-28 09:52 EST. Force-metric rerun submitted [optimal]:** the 17-condition lab bench for N, NDF, R21, L2, L2W, L9W22 again, now with F_rms_err / F_mean / contact_losses
   (Turing jobs 2607488-93, names `2026-11-28_0952_force_<ctrl>_lab*`; 32 CPUs each, so about two run at a time under the 64-CPU cap; ~3 h in total). Then: force-error column in the final table and the 2x2 page.
+- **2026-11-28 14:27 EST. Force-metric rerun done [optimal]:** all 102 files pulled; completed counts match the first table in every cell. Force RMS error vs 0.6 N:
+  NDF and L2W ~0.2 N wherever they complete; L2 ~0.6 N everywhere (3x NDF); N 0.27 nominal, 0.83 at kf85; soft wall breaks N/NDF/L2 (>2 N) while L2W 0.24, L9W22 0.17, R21 0.33;
+  L9W22 ~0.2 N in every condition it completes (incl. combo). Table `Code/results/am3_write/2026-11-28_1427_final_table_lab.md` (second table), Findings/RL/05 "Force error" section.
+- **2026-11-28 14:27 EST. Started: is motor lag really beyond classical control? [optimal]** (CLAUDE.md rule 3: a failure is not proof). New `Code/ocrl/am3_nmpc_adapt.py` (NDA):
+  NDF with the motor time-constant scale as a solver parameter; "NDA:2.0" = oracle told the true lag, "NDA" = estimated online from measured rotor speeds (grid least squares, 2 s forgetting).
+  `am3_nmpc_dob.py` generalised (parameter count from the formulation; build hash includes the formulation's file); no frozen file touched. Local test runs `2026-11-28_1427_nda_*` (parity NDA:1.0 nominal, oracle and estimate on motor_slow).

@@ -81,6 +81,22 @@ Each cell gives runs completed, trace RMS (mm), share of the letters inked (cove
 - **Contact losses** (pressing-to-not-pressing transitions) are in the files but on stiff walls they count micro-bounces around the 0.08 N threshold (hundreds per run for N and L9W22), so they are not reported as a headline number.
 - **The proposal's guess** that contact error needs learning is right only for a soft wall, and only for controllers with enough channels or pure RL.
 
-## Not yet covered
+## Force error for every condition (2026-11-28)
 
-- Force error for the older 17-condition bench (it predates the force metrics); a rerun is needed if the report wants it for every condition.
+The proposal's main metric is the normal-force error. The 17-condition bench was rerun on Turing with force metrics for N, NDF, L2, L2W, L9W22 and R21 (`Code/results/am3_write/bench/2026-11-28_0952_force_*`). The completed counts match the first run in every cell (deterministic per seed). Table: `Code/results/am3_write/2026-11-28_1427_final_table_lab.md` (second table). Cells: RMS error (N) against the 0.6 N design force, mean over completed runs; 0 = no run finished.
+
+| Condition | N | NDF | L2 | L2W | L9W22 | R21 |
+|---|---|---|---|---|---|---|
+| nominal | 0.27 | 0.18 | 0.62 | 0.21 | 0.19 | 0.30 |
+| payload 200 g | 0 | 0.19 | 0.45 | 0.17 | 0.20 | 0.36 (7/15) |
+| thrust 85 % | 0.83 | 0.18 | 0.76 | 0.22 | 0.20 | 0.41 |
+| motor lag 2× | 0 | 0 | 0 | 0 | 0.21 (11/15) | 0.33 (14/15) |
+| wall k × 0.5 | **2.41** | **2.14** | **2.09** | 0.24 | **0.17** | 0.33 |
+| wall k × 3 | 0.38 | 0.29 | 0.41 | 0.19 | 0.34 | 0.28 |
+| gust | 0.27 | 0.18 | 0.62 | 0.21 | 0.19 | 0.31 |
+| combo | 0 | 0 | 0 | 0 | 0.20 | 0.33 (8/15) |
+
+- **Trace accuracy and force accuracy are different rankings.** Plain N traces best under sudden disturbances (gust 1.2 mm) but its force error is 50 % higher than NDF's (0.27 vs 0.18 N). The observer holds force well wherever it completes.
+- **The soft wall breaks force control for N, NDF and L2** (above 2 N error, more than three times the target). Only the wall-randomised corrections (L2W 0.24, L9W22 0.17 N) and R21 (0.33 N) hold it.
+- **L2 has about three times NDF's force error everywhere** (about 0.6 N). This adds to point 2 of "What this means": the 2-channel correction is worse than the observer, not just no better.
+- **L9W22 is at or near the best on both metrics in almost every cell** (about 0.2 N, 1.1–1.9 mm), with motor lag 3× the only condition it fails. Pure RL (R21) never breaks on force but is never the best (0.3–0.4 N).
