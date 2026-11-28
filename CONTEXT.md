@@ -413,3 +413,8 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
   - Stiffness estimate + force loop (`--force 0.6`, the existing force-controlled writing): nominal 1.99 mm / 0.18 N, soft 2.69 / 0.24, stiff 2.88 / 0.25, k02 5.09 / 0.33, 5/5 each.
     Earlier force loop alone (2026-11-21, 15 runs): soft wall N 6.3, NDF 9.8 mm. So identification + force loop ~ L2W level without learning, still behind L9W22 (soft 1.4 mm / 0.17 N).
   - Full benches (20 conditions incl. wall_k02/6/10) on Turing: jobs 2608373 (`2026-11-28_1446_ndaw_lab*`, depth task) and 2608374 (`2026-11-28_1446_ndaw_force06_lab*`).
+- **2026-11-28 15:29 EST. NDA full bench done [optimal] (Turing 2608346-49):** NDA (NDF + online motor-lag estimate) completes 15/15 in ALL 17 conditions, the only controller in the study to do so,
+  incl. motor_lag3 (1.93 mm; every learned controller 0/15) and combo (2.75 mm). Force err 0.18 N everywhere except walls; soft wall still 17.9 mm / 2.14 N (contact-model error, as NDF).
+  Oracles (told the true lag) identical to the estimate. Less accurate than L9W22 (~1.9 vs 1.1-1.4 mm; 200 g 4.05 vs 1.9). Final table `Code/results/am3_write/2026-11-28_1529_final_table_lab.md`
+  (NDA copied into bench_turing_1126 as `2026-11-28_1430_[stress_]NDA_lab*`). 2x2 page revised: parametric-fast is solved by classical identification, not learning (caveat: sim motor matches the model structure).
+  Video rendering: NDF vs L9W22 vs NDA at motor_lag3, HELLO WPI, lab noise.

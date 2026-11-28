@@ -15,8 +15,10 @@ CTRLS = [("N", "2026-11-20_1959", "NMPC"), ("NDF", "2026-11-20_1959", "NMPC + di
          ("L2W", "2026-11-21_1645", "NMPC + 2-channel correction, wall rand. (L2W)"), ("L9W", "2026-11-22_0849", "NMPC + 9-channel correction (L9W)"),
          ("L9W22", "2026-11-25_1548", "L9W fine-tuned to 2.2x motor lag (L9W_lag22)"),
          ("R29", "2026-11-27_1009", "learned controller trained with take-off (R29)"),
-         ("R30", "2026-11-27_1430", "R21 + take-off, fewer take-off episodes (R30)")]
-FORCE = ["N", "NDF", "L2", "L2W", "L9W22", "R21"]; FB = os.path.join(B, "..", "bench", "2026-11-28_0952_force_")
+         ("R30", "2026-11-27_1430", "R21 + take-off, fewer take-off episodes (R30)"),
+         ("NDA", "2026-11-28_1430", "NDF + online motor-lag estimate (NDA, classical)")]
+FB = os.path.join(B, "..", "bench", "2026-11-28_0952_force_"); FORCE = {c: FB + c for c in ["N", "NDF", "L2", "L2W", "L9W22", "R21"]}
+FORCE["NDA"] = os.path.join(B, "..", "bench", "2026-11-28_1430_nda_est")     # NDA's own bench already has the force metrics
 
 
 def path(stamp, ctrl, case):
@@ -42,7 +44,7 @@ def main(name):
     for ctrl in FORCE:
         cells = []
         for c in CASES:
-            rs = [r for r in json.load(open(f"{FB}{ctrl}_lab{'' if c == 'nominal' else '_' + c}.json"))["rows"] if r["completed"]]
+            rs = [r for r in json.load(open(f"{FORCE[ctrl]}_lab{'' if c == 'nominal' else '_' + c}.json"))["rows"] if r["completed"]]
             if len(rs) != rows[ctrl][c]["completed"]: print("MISMATCH", ctrl, c, len(rs), rows[ctrl][c]["completed"])
             rows[ctrl][c]["F_rms_err_N"] = round(sum(r["F_rms_err_N"] for r in rs) / len(rs), 3) if rs else None
             cells.append(f"{rows[ctrl][c]['F_rms_err_N']:.2f}" if rs else "**0**")

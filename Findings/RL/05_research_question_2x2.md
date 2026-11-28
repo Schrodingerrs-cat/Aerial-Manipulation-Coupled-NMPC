@@ -22,7 +22,7 @@
 | | Parametric (mass, thrust, damping, motor lag) | Non-parametric (contact, friction, airflow) |
 |---|---|---|
 | **Slow** | Proposal: classical should be enough. **Mostly true.** NDF rescues every payload run that N loses (75/75 vs 45/75). Learning still improves accuracy 2–3× (200 g: L9W 1.2 vs NDF 4.0 mm). | Proposal: classical probably enough. **False for contact.** On a soft wall the observer makes things worse (N 13.4, NDF 17.8 mm); only the corrections trained with wall randomisation fix it (L2W 2.1, L9W 1.4 mm). |
-| **Fast / sudden** | Proposal: classical mostly OK. **False.** Motor lag breaks the observer: NDF completes 0/45, and even 0/15 at 1.5× lag, which plain N completes 15/15. Only the corrections fine-tuned for lag and pure RL survive slow motors (L9W22 11/15, R21 14/15). | Proposal: RL should help. **Only for the combination.** A sudden gust and a fast approach are handled best by plain N (1.2 / 1.1 mm); no learning needed. The combined case (payload + lag + gust) is completed only by L9W/L9W22 (15/15; N and NDF 0/15). |
+| **Fast / sudden** | Proposal: classical mostly OK. **True, once the lag is identified (revised 2026-11-28).** The observer alone fails (NDF 0/45). But motor lag is a parameter visible in the measured rotor speeds: NDF plus an online estimate of the motor time constant (NDA) completes 45/45, including 3× lag, which defeats every learned controller (L9W22 11/15 and 15/15 at 2× and 1.5×, 0/15 at 3×; R21 14/15, 15/15, 0/15). | Proposal: RL should help. **Only for the combination.** A sudden gust and a fast approach are handled best by plain N (1.2 / 1.1 mm); no learning needed. The combined case (payload + lag + gust) is completed only by L9W/L9W22 (15/15; N and NDF 0/15). |
 
 ## Detail
 
@@ -56,11 +56,51 @@
 
    This is a design result, not a tuning detail.
 3. **Plain NMPC is the best controller for sudden external disturbances** (gust, fast approach). Adding an observer or a learned correction costs it 0.2–1 mm there.
-4. **Where learning wins:** accuracy under parametric error (2–3× better) and survival under actuator lag and combined errors.
+4. **Where learning wins:** accuracy under parametric error (2–3× better) and the soft wall. Survival under actuator lag and combined errors was first listed here; the online lag estimate (NDA, below) now does that classically and also survives 3× lag.
 5. **Limits:**
-   - 3× motor lag defeats every controller.
+   - 3× motor lag defeats every learned controller; only the classical lag estimate (NDA) survives it.
    - Pure RL (R21) survives slow motors best but is the least accurate.
    - Its take-off fine-tune (R29) lost that robustness (see CONTEXT 2026-11-27 12:53).
+
+## Revision: classical identification of the motor lag (2026-11-28)
+
+The table above first said that motor lag needs learning, because the observer (NDF) fails on it. That was one classical design, not classical control (CLAUDE.md rule 3).
+
+**What was tried.** NDA (`Code/ocrl/am3_nmpc_adapt.py`) is NDF with the motor time constant as a solver parameter: the prediction uses Ω' = r (u − Ω)/τ_m. The scale r is estimated online from the measured rotor speeds. Over one control period the plant gives Ω_k − u = (Ω_{k−1} − u) e^(−h r/τ). r is the value on a grid (lag 0.6–3.5×) with the smallest squared residual, with 2 s exponential forgetting. Nothing else changes: same costs, weights, observer gains and filter as NDF.
+
+**Checks:**
+- **Parity:** NDA with the nominal lag reproduces NDF run by run.
+- **Estimate:** it converges to the true lag within about 1 s (1.0 / 1.5 / 2.0 / 3.0; `Code/results/am3_write/nda/2026-11-28_1430_lagcheck.txt`).
+- **Oracle:** an NDA told the true lag performs identically (motor_slow 1.91 mm, lag 3× 1.93 mm, combo 2.75 mm), so estimation costs nothing.
+
+**Result** (lab noise, 15 runs per condition; `Code/results/am3_write/bench/2026-11-28_1430_nda_*`, final table `Code/results/am3_write/2026-11-28_1529_final_table_lab.md`):
+- **NDA completes 15/15 in all 17 conditions.** No other controller in the study does.
+  - Motor lag 2×, 1.5× and 3×: 1.92 / 1.92 / 1.93 mm.
+  - Combo: 2.75 mm.
+  - Force error is 0.18 N in every condition except the walls (soft 2.14 N, stiff 0.29, slippery 0.17, grippy 0.22).
+- **Where it is not enough:**
+  - **Soft wall:** it completes but does not write (17.9 mm, force error 2.1 N, as NDF). That error is in the contact model, not the motor.
+  - **Accuracy:** about 1.9 mm against L9W22's 1.1–1.4 mm, and 4.05 mm at 200 g against L9W22's 1.9.
+
+**What this changes:**
+1. **Revised conclusion.** "Parametric-fast needs learning" was wrong for this simulator. The lag is one parameter with a clear signature in a measured signal, and identifying it is simpler, more robust and more transparent than learning a correction around it.
+2. **Where learning still earns its place:**
+   - accuracy (2–3× better under payload and thrust error);
+   - the contact model (below).
+3. **Caveat:** the simulated motor is exactly the first-order model the estimator assumes. On hardware (ESC nonlinearity, battery sag, rotor-speed telemetry quality) identification would be harder. The learned controllers had the same rotor-speed measurement available.
+
+### Wall stiffness, the classical route (local, 5 runs each; full bench on Turing)
+
+The same idea applied to the wall (NDAW): estimate the stiffness online as the least-squares ratio of measured to model normal force, then scale the predicted normal force.
+- **The estimate is roughly right:** 0.52 on the 0.5× wall, 2.5 on the 3× wall, 0.88 on the nominal wall (slightly low because the depth measurement is noisy).
+- **On the depth task it only half works.** The soft-wall trace is fixed (1.8 mm, against NDF's 17.8), but the stiff wall gets worse (4.7 mm). An oracle told the true stiffness is worse still (6.0 mm, mean force 1.5 N against the 0.6 N target). The task references a pen depth, so an accurate model on a stiff wall presses 2.5× too hard. NDF's good stiff-wall result partly comes from its model under-predicting the contact.
+- **With the force loop added** (the existing force-controlled writing):
+  - nominal 2.0 mm / 0.18 N;
+  - soft 2.7 mm / 0.24 N;
+  - stiff 2.9 mm / 0.25 N;
+  - 0.2× wall 5.1 mm / 0.33 N.
+
+  That is about L2W's level with no learning, still behind L9W22 (soft wall 1.4 mm, 0.17 N). The force loop alone had not been enough (2026-11-21: soft wall N 6.3, NDF 9.8 mm), because the contact-model error inside the NMPC made the pen sink about 8.5 mm whatever the reference.
 
 ## Contact stiffness outside the training range (2026-11-28)
 
