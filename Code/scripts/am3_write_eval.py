@@ -51,6 +51,9 @@ def smooth_metrics(ep):
 
 
 def make(ctrl):
+    if ctrl.startswith("NDA"):                                                             # NDF + motor-lag parameter: "NDA" estimates it online, "NDA:2.0" is told it (oracle)
+        from ocrl.am3_nmpc_adapt import NMPCDA
+        return NMPCDA(lag=float(ctrl.split(":")[1]) if ":" in ctrl else None)
     if ctrl.startswith("NDFL:"):                                                           # NMPC + learned model correction: "NDFL:<run dir>/model_final.zip" (config.json gives nch)
         from stable_baselines3 import PPO
         from ocrl.am3_hybrid_l import NMPCDFL

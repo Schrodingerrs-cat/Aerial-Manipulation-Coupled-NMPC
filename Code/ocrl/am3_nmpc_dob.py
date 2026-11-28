@@ -21,7 +21,7 @@ class FormulationD(Formulation):
         for _ in range(nsub):
             k1 = f(xs, u, d2, g); k2 = f(xs + hh / 2 * k1, u, d2, g); k3 = f(xs + hh / 2 * k2, u, d2, g); k4 = f(xs + hh * k3, u, d2, g); xs = xs + hh / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
         xs = ca.vertcat(xs[0:3], xs[3:7] / ca.norm_2(xs[3:7]), xs[7:23]); self.step_dg = ca.Function("step_dg", [x, u, d2, g], [xs])
-        self.step_g = ca.Function("step_g", [x, u, g], [self.step_dg(x, u, ca.DM.zeros(2), g)])
+        self.step_g = ca.Function("step_g", [x, u, g], [self.step_dg(x, u, ca.DM.zeros(2), g)]); self.ng, self.g0 = ND, np.zeros(ND)   # solver parameters after N's
 
 
 class AcadosNMPCD(AcadosNMPC):
@@ -34,7 +34,7 @@ class AcadosNMPCD(AcadosNMPC):
         from acados_template import AcadosModel, AcadosOcp, AcadosOcpSolver
         self.f, self.rti, N, h = form, rti, form.N, form.h; pr = form.pr; self.N = N
         self.Sx = np.r_[np.ones(19), [1000.0] * 4]; self.Su = np.r_[[1000.0] * 4, [0.5] * 3]
-        zs = ca.MX.sym("z", 30); v = ca.MX.sym("v", 7); p = ca.MX.sym("p", NP + ND); x = zs[0:23] * ca.DM(self.Sx); up = zs[23:30] * ca.DM(self.Su); u = v * ca.DM(self.Su); pn = p[0:NP]
+        zs = ca.MX.sym("z", 30); v = ca.MX.sym("v", 7); p = ca.MX.sym("p", NP + form.ng); x = zs[0:23] * ca.DM(self.Sx); up = zs[23:30] * ca.DM(self.Su); u = v * ca.DM(self.Su); pn = p[0:NP]
         res = form.res(x, u, up, pn); res_e = form.res_e(x, pn); hc = form.hcon(x, pn)
         m = AcadosModel(); m.name = name; m.x = zs; m.u = v; m.p = p; m.disc_dyn_expr = ca.vertcat(form.step_dg(x, u, pn[11:13], p[NP:]) / ca.DM(self.Sx), v); m.cost_y_expr = res; m.cost_y_expr_e = res_e
         m.con_h_expr_0 = hc; m.con_h_expr = hc; m.con_h_expr_e = hc
@@ -45,10 +45,10 @@ class AcadosNMPCD(AcadosNMPC):
             setattr(ocp.constraints, "lh" + suf, -1e6 * np.ones(NH)); setattr(ocp.constraints, "uh" + suf, np.zeros(NH)); setattr(ocp.constraints, "idxsh" + suf, np.arange(NH))
             for z in ("zl", "zu"): setattr(ocp.cost, z + suf, RHO * np.ones(NH))
             for Z in ("Zl", "Zu"): setattr(ocp.cost, Z + suf, 2 * RHO * np.ones(NH))
-        ocp.parameter_values = np.r_[default_params(), np.zeros(ND)]; so = ocp.solver_options; so.cost_scaling = np.ones(N + 1); so.integrator_type = "DISCRETE"
+        ocp.parameter_values = np.r_[default_params(), form.g0]; so = ocp.solver_options; so.cost_scaling = np.ones(N + 1); so.integrator_type = "DISCRETE"
         so.nlp_solver_type = "SQP_RTI" if rti else "SQP"; so.hessian_approx = "GAUSS_NEWTON"; so.qp_solver = "PARTIAL_CONDENSING_HPIPM"; so.nlp_solver_max_iter = sqp_iters; so.qp_solver_iter_max = 100
         so.nlp_solver_tol_stat = so.nlp_solver_tol_eq = so.nlp_solver_tol_ineq = so.nlp_solver_tol_comp = 1e-4; so.globalization = "MERIT_BACKTRACKING" if not rti else "FIXED_STEP"; so.print_level = 0; so.levenberg_marquardt = 1e-4; so.ext_fun_compile_flags = "-O3 -march=native"
-        src = b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("am3_pred.py", "am3_nmpc.py", "am3_nmpc_dob.py")) + open(os.path.join(HERE, "..", "config", "am3_design_v3.json"), "rb").read() + repr((flavour, N, h, form.nsub, rti, sqp_iters, pr.k, pr.c, pr.mu, pr.coupling)).encode()
+        src = b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("am3_pred.py", "am3_nmpc.py", "am3_nmpc_dob.py", type(form).__module__.split(".")[-1] + ".py")) + open(os.path.join(HERE, "..", "config", "am3_design_v3.json"), "rb").read() + repr((flavour, N, h, form.nsub, rti, sqp_iters, pr.k, pr.c, pr.mu, pr.coupling)).encode()
         d = os.path.abspath(os.path.join(GEN_DIR, f"{name}_{hashlib.sha1(src).hexdigest()[:12]}")); os.makedirs(d, exist_ok=True); ocp.code_export_directory = d; stamp = os.path.join(d, "built"); self.build_dir = d
         with open(os.path.join(GEN_DIR, ".build.lock"), "w") as lk:
             fcntl.flock(lk, fcntl.LOCK_EX); fresh = os.path.exists(stamp)
@@ -58,9 +58,10 @@ class AcadosNMPCD(AcadosNMPC):
 
 class NMPCD(NMPC):
     """N + disturbance observer.  k = observer gains (1/s, 9); k = 0 gives N's behaviour with the extended solver (parity check)."""
+    FORM, TAG = FormulationD, "nd"                       # subclasses swap in an extended formulation (am3_nmpc_adapt)
     def __init__(self, k=K_DOB, N=10, h=0.02, nsub=4):
-        self.name = "ND"; self.N, self.h = N, h; self.form = FormulationD(AMPred3(coupling="full"), N=N, h=h, nsub=nsub)
-        self.solver = AcadosNMPCD(self.form, name=f"am3_nd_N{N}"); self.is_acados = True; self.d = np.zeros(2); self.k = np.asarray(k, float); self.pr = self.form.pr
+        self.name = "ND"; self.N, self.h = N, h; self.form = self.FORM(AMPred3(coupling="full"), N=N, h=h, nsub=nsub)
+        self.solver = AcadosNMPCD(self.form, name=f"am3_{self.TAG}_N{N}"); self.is_acados = True; self.d = np.zeros(2); self.k = np.asarray(k, float); self.pr = self.form.pr
 
     def reset(self, x0, u0, task):
         super().reset(x0, u0, task); self.obs = None; self.dg = np.zeros(ND); self.u_act = self.u_pend.copy()
