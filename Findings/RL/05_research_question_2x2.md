@@ -82,6 +82,8 @@ The table above first said that motor lag needs learning, because the observer (
   - **Soft wall:** it completes but does not write (17.9 mm, force error 2.1 N, as NDF). That error is in the contact model, not the motor.
   - **Accuracy:** about 1.9 mm against L9W22's 1.1–1.4 mm, and 4.05 mm at 200 g against L9W22's 1.9.
 
+**Video:** `Media_results/2026-11-28_1529_Write_HELLO_WPI_motor_lag3_lab_NDF_vs_L9W22_vs_NDA/` (3× motor lag, lab noise, seed 0). NDF and L9W22 tip past 30° within the first second of hover and never reach the wall. NDA writes all 11 strokes (1.94 mm, force error 0.19 N, tilt below 4°).
+
 **What this changes:**
 1. **Revised conclusion.** "Parametric-fast needs learning" was wrong for this simulator. The lag is one parameter with a clear signature in a measured signal, and identifying it is simpler, more robust and more transparent than learning a correction around it.
 2. **Where learning still earns its place:**

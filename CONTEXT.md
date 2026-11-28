@@ -418,3 +418,4 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
   Oracles (told the true lag) identical to the estimate. Less accurate than L9W22 (~1.9 vs 1.1-1.4 mm; 200 g 4.05 vs 1.9). Final table `Code/results/am3_write/2026-11-28_1529_final_table_lab.md`
   (NDA copied into bench_turing_1126 as `2026-11-28_1430_[stress_]NDA_lab*`). 2x2 page revised: parametric-fast is solved by classical identification, not learning (caveat: sim motor matches the model structure).
   Video rendering: NDF vs L9W22 vs NDA at motor_lag3, HELLO WPI, lab noise.
+- 2026-11-28 15:45 EST. Video `Media_results/2026-11-28_1529_Write_HELLO_WPI_motor_lag3_lab_NDF_vs_L9W22_vs_NDA/` (motor_lag3, lab, seed 0): NDF and L9W22 lose control in the first second of hover; NDA writes 11/11 strokes, 1.94 mm.
