@@ -400,3 +400,16 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
 - **2026-11-28 14:27 EST. Started: is motor lag really beyond classical control? [optimal]** (CLAUDE.md rule 3: a failure is not proof). New `Code/ocrl/am3_nmpc_adapt.py` (NDA):
   NDF with the motor time-constant scale as a solver parameter; "NDA:2.0" = oracle told the true lag, "NDA" = estimated online from measured rotor speeds (grid least squares, 2 s forgetting).
   `am3_nmpc_dob.py` generalised (parameter count from the formulation; build hash includes the formulation's file); no frozen file touched. Local test runs `2026-11-28_1427_nda_*` (parity NDA:1.0 nominal, oracle and estimate on motor_slow).
+- **2026-11-28 14:33 EST. NDA first results [optimal]:** parity NDA:1.0 vs NDF identical run by run (trace and force to 3 decimals). motor_slow, 5 runs (seed 0): oracle NDA:2.0 5/5 2.00 mm, online estimate NDA 5/5 2.01 mm, where NDF is 0/15 (loss of control, tilt >45 deg).
+  The online estimate converges to the true lag within ~1 s in every case (1.0/1.5/2.0/3.0; `Code/results/am3_write/nda/2026-11-28_1430_lagcheck.txt`, script `Code/scripts/am3_nda_lagcheck.py`).
+  Full 17-condition bench on Turing: jobs 2608346 (NDA, `2026-11-28_1430_nda_est_lab*`), 2608347-49 (oracle on motor_slow / lag15+combo / lag3, `2026-11-28_1430_nda_oracle*`).
+  If it holds, the 2x2 "parametric-fast needs learning" cell is wrong: motor lag is a parameter identifiable from the measured rotor speeds. Caveat: the sim motor is exactly the model's first-order structure, so identification is easier than on hardware.
+  Extended (14:33): "NDAW" also estimates the wall stiffness online (measured/model force LS ratio, scales the predicted normal force); local tests `2026-11-28_1433_ndaw_*`.
+- **2026-11-28 14:48 EST. Wall stiffness, classical route [optimal]** (local, 5 runs each, seed 0, lab noise):
+  - Online stiffness estimate (NDAW; `Code/scripts/am3_ndaw_wallcheck.py`): nominal 0.88 (true 1), soft 0.52 (0.5), stiff 2.5 (3), k02 0.26 (0.2); slightly low (noisy regressor).
+  - Depth task: NDAW soft wall 1.8 mm (NDF 17.8) but force err 0.40 N (mean force 0.23: correct depth on a soft wall gives less force); stiff wall WORSE 4.7 mm / 0.70 N.
+    Oracle told the true stiffness (NDAK:3.0) is worse still (6.0 mm, mean force 1.5 N): the task references a depth, so an accurate model on a stiff wall presses 2.5x too hard.
+    NDF does well on the stiff wall partly because its model under-predicts contact. A correct contact model is not enough; the force must be fed back.
+  - Stiffness estimate + force loop (`--force 0.6`, the existing force-controlled writing): nominal 1.99 mm / 0.18 N, soft 2.69 / 0.24, stiff 2.88 / 0.25, k02 5.09 / 0.33, 5/5 each.
+    Earlier force loop alone (2026-11-21, 15 runs): soft wall N 6.3, NDF 9.8 mm. So identification + force loop ~ L2W level without learning, still behind L9W22 (soft 1.4 mm / 0.17 N).
+  - Full benches (20 conditions incl. wall_k02/6/10) on Turing: jobs 2608373 (`2026-11-28_1446_ndaw_lab*`, depth task) and 2608374 (`2026-11-28_1446_ndaw_force06_lab*`).

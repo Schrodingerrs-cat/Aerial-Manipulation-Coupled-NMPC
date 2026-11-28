@@ -1,0 +1,6 @@
+python scripts/am3_nda_lagcheck.py   (2026-11-28 14:30 EST, laptop)
+(case, control steps, lag estimate at 2/5/10/25/50/75/100 % of the episode, median after 25 %)
+(None, 2941, [0.95, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0], 1.0)
+('motor_lag15', 2941, [1.4, 1.45, 1.45, 1.45, 1.5, 1.5, 1.5], 1.5)
+('motor_slow', 2941, [1.9, 1.9, 1.95, 1.95, 2.0, 2.0, 2.0], 2.0)
+('motor_lag3', 2941, [2.85, 2.85, 3.0, 2.9, 3.0, 3.0, 3.0], 3.0)
