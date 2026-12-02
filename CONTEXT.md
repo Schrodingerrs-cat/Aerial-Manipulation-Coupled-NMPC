@@ -429,4 +429,4 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
   - NDAW (depth task): 300/300, soft wall 1.84 mm, but stiff walls 4.8/8.0/9.1 mm (3/6/10x): stiffness ID without force feedback presses too hard.
   - Final table `Code/results/am3_write/2026-12-01_1943_final_table_lab.md` (copies in bench_turing_1126 as NDAW / NDAWF / L9W22A); Findings/RL/05 "Final standing" section.
   - Video rendering: wall_soft, NDF vs NDA vs L9W22-on-NDA.
-- 2026-12-01 19:55 EST. Video `Media_results/2026-12-01_1943_Write_HELLO_WPI_wall_soft_lab_NDF_vs_NDA_vs_L9W22onNDA/`: NDF and NDA scrawl on the soft wall (18-19 mm, 2.7 N mean force); L9W22 on NDA 1.44 mm.
+- 2026-12-01 19:54 EST. Video `Media_results/2026-12-01_1943_Write_HELLO_WPI_wall_soft_lab_NDF_vs_NDA_vs_L9W22onNDA/`: NDF and NDA scrawl on the soft wall (18-19 mm, 2.7 N mean force); L9W22 on NDA 1.44 mm.
