@@ -130,6 +130,8 @@ Lab noise, 15 runs per condition, 20 conditions (the 17 of the table plus wall s
 
 This is the proposal's NMPC + RL design, with the classical part strengthened.
 
+**Video:** `Media_results/2026-12-01_1943_Write_HELLO_WPI_wall_soft_lab_NDF_vs_NDA_vs_L9W22onNDA/` (soft wall, seed 0). NDF and NDA complete but scrawl (18–19 mm, mean force 2.7 N, ink on 25 % of the letters). L9W22 on NDA writes cleanly (1.44 mm, ink on 97 %).
+
 **Classical-only, best version:** NDAW + force loop completes 300/300 runs with the lowest force error of any controller (0.17 N in most conditions). Its trace error is 1.9–4.2 mm, 1.5–3× the hybrid's. The stiffness estimate without the force loop is harmful on stiff walls (8–9 mm at 6× and 10×), as explained in the wall-stiffness section above.
 
 **Remaining failures and limits:**
