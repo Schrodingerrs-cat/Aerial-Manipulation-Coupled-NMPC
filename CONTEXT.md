@@ -430,3 +430,10 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
   - Final table `Code/results/am3_write/2026-12-01_1943_final_table_lab.md` (copies in bench_turing_1126 as NDAW / NDAWF / L9W22A); Findings/RL/05 "Final standing" section.
   - Video rendering: wall_soft, NDF vs NDA vs L9W22-on-NDA.
 - 2026-12-01 19:54 EST. Video `Media_results/2026-12-01_1943_Write_HELLO_WPI_wall_soft_lab_NDF_vs_NDA_vs_L9W22onNDA/`: NDF and NDA scrawl on the soft wall (18-19 mm, 2.7 N mean force); L9W22 on NDA 1.44 mm.
+- **2026-12-01 20:55 EST. Why NDF/NDA scrawl on the soft wall** (`Code/scripts/am3_soft_wall_diag.py`, one run each, HELLO WPI): pen depth 9 mm instead of the 1 mm reference, force 2.8 N;
+  at that depth their contact model (2x too stiff) predicts 5.6 N, so the NMPC leans in against a reaction force that is not there. The observer uses the measured force by design, so it never sees the contact-model error.
+  The deep pen drags (shoulder servo at its limit 12-16 % of the time, tilt 12-14 deg): letters 18-19 mm off. L9W22-on-NDA: 1.5 mm depth, 0.55 N, 1.4 mm. Normal wall: NDF/NDA 0.8 mm depth, 1.9 mm (no pushing).
+- **2026-12-01 20:55 EST. Letter reference bug found and fixed (opt-in) [optimal]:** the stroke corner fillets (radius 0.08 h, `am3_path.rounded_polygon`) overlap at sharp corners, so W/M/N/V/A
+  miss their corners by 20-30 % of the letter height (W: middle peak 10 of 60 mm, height 71 %; it reads as a small U). All benchmark results so far trace these distorted letters (same for every controller, so the comparisons hold).
+  Fix: `am3_write.Stroke(sharp=True)` splits a stroke at turns > 60 deg; the pen stops at the corner (pen down) and each piece runs its own min-jerk profile. Every letter now within 0.5 % of its corners.
+  Default sharp=False reproduces the old task exactly (NDA 1.874 = 1.874 mm). `--sharp` in `am3_write_video.py`. Test video at 10 cm letters rendering.

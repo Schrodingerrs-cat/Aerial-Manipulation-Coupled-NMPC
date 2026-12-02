@@ -73,12 +73,39 @@ def text_strokes(text, height=0.06, pitch=1.0, space=0.7):
     o = out[0][0].copy(); return [s - o for s in out]
 
 
+SHARP_DEG = 60.0        # with sharp=True a stroke is split at turns sharper than this; the pen stops there (pen down) instead of rounding the corner
+
+
+class Stroke:
+    """A stroke path traversed in min-jerk pieces.  sharp=False: one piece, the whole stroke rounded with fillets (the original task, identical numbers).
+    sharp=True (2026-12-01): split at sharp corners, each piece rounded only at its gentle bends and run with its own min-jerk profile, so the pen comes to
+    rest at a sharp corner.  Why: at sharp corners the fillets overlapped (W's middle peak reached 10 of 60 mm, its bottom 71 % of the height)."""
+    def __init__(self, pts, fil, v, sharp=False):
+        cut = [0]
+        if sharp:
+            for i in range(1, len(pts) - 1):
+                a, b = pts[i] - pts[i - 1], pts[i + 1] - pts[i]
+                if np.degrees(np.arccos(np.clip(a @ b / np.linalg.norm(a) / np.linalg.norm(b), -1, 1))) > SHARP_DEG: cut.append(i)
+        cut.append(len(pts) - 1)
+        self.parts = [rounded_polygon(pts[a:b + 1], fil) for a, b in zip(cut[:-1], cut[1:])]
+        self.L = np.array([q.length for q in self.parts]); self.cumL = np.r_[0.0, np.cumsum(self.L)]; self.length = float(self.cumL[-1])
+        self.Tk = np.array([max(0.6, self.length / v)]) if len(self.parts) == 1 else np.maximum(0.25, self.L / v); self.cumT = np.r_[0.0, np.cumsum(self.Tk)]; self.T = float(self.cumT[-1])
+
+    def at(self, s):
+        s = float(np.clip(s, 0.0, self.length)); k = min(int(np.searchsorted(self.cumL, s, side="right")) - 1, len(self.parts) - 1); return self.parts[k].at(s - self.cumL[k])
+
+    def prog(self, tau):
+        """Arclength and its rate at stroke time tau."""
+        tau = float(np.clip(tau, 0.0, self.T)); k = min(int(np.searchsorted(self.cumT, tau, side="right")) - 1, len(self.parts) - 1)
+        f, f1, _ = min_jerk((tau - self.cumT[k]) / self.Tk[k]); return self.cumL[k] + self.L[k] * f, self.L[k] * f1 / self.Tk[k]
+
+
 class WriteTask(Task):
     """Multi-stroke contact writing with a moving base.  Phases: hover, position, approach, settle, trace, release, lift, travel, (recover, settle_resume), done."""
-    def __init__(self, p0, strokes, height=0.06, z0=0.0, v_write=V_WRITE, f_ref=None):
+    def __init__(self, p0, strokes, height=0.06, z0=0.0, v_write=V_WRITE, f_ref=None, sharp=False):
         super().__init__("free", p0, free_waypoints=[p0], segment_s=1.0)            # parent only supplies the contact-detection state; everything else is set here
-        self.free = False; fil = 0.08 * height; self.strokes = strokes; self.paths = [rounded_polygon(s, fil) for s in strokes]
-        self.v = v_write; self.Ts = [max(0.6, p.length / v_write) for p in self.paths]; self.i = 0; self.yz0 = YZ0 + np.array([0.0, z0])
+        self.free = False; fil = 0.08 * height; self.strokes = strokes; self.paths = [Stroke(s, fil, v_write, sharp) for s in strokes]
+        self.v = v_write; self.Ts = [p.T for p in self.paths]; self.i = 0; self.yz0 = YZ0 + np.array([0.0, z0])
         self.set_stroke(0); self.pre = np.r_[wall_x(G_UP), self.yz0 + self.path.at(0)[0]]; self.gap_ref = G_UP; self.tr_from = self.tr_to = None; self.T_tr = 1.0; self.written = []
         self.f_ref, self.g_rel = f_ref, -DELTA; self.plan_base()
 
@@ -105,7 +132,7 @@ class WriteTask(Task):
         if ph == "travel":
             Ltr = np.linalg.norm(self.tr_to - self.tr_from); f, f1, _ = min_jerk(min(self.tph / self.T_tr, 1.0)); return self.S0[self.i] - Ltr + Ltr * f, Ltr * f1 / self.T_tr
         if ph in ("release", "lift"): return self.S0[self.i] + L, 0.0
-        f, f1, _ = min_jerk(min(self.tau_p, self.T) / self.T); return self.S0[self.i] + L * f, (L * f1 / self.T * self.rho if ph == "trace" else 0.0)
+        s, sd = self.path.prog(self.tau_p); return self.S0[self.i] + s, (sd * self.rho if ph == "trace" else 0.0)
 
     def base(self):
         s, sd = self.s_global(); b = np.array([np.interp(s, self.S_tab, self.B_tab[:, j]) for j in range(2)]); db = np.array([np.interp(s, self.S_tab, self.dB[:, j]) for j in range(2)])
@@ -154,7 +181,7 @@ class WriteTask(Task):
         if ph == "travel":
             f, f1, _ = min_jerk(min(self.tph / self.T_tr, 1.0)); return self.tr_from + (self.tr_to - self.tr_from) * f, (self.tr_to - self.tr_from) * f1 / self.T_tr
         if ph == "done": return self.path.at(self.path.length)[0], np.zeros(2)
-        yz, vyz, _ = reference(self.path, self.T, min(self.tau_p, self.T)); return yz, vyz * (self.rho if ph == "trace" else 0.0)
+        s, sd = self.path.prog(self.tau_p); yz, t, _ = self.path.at(s); return yz, t * sd * (self.rho if ph == "trace" else 0.0)
 
     def ref(self):
         ph = self.phase; yz, vyz = self.pen(); pB, vB = self.base()
@@ -169,8 +196,8 @@ class WriteTask(Task):
 
 class WriteEpisode(Episode):
     """Episode whose task is a WriteTask (the parent's placeholder task is replaced before the run, as in am3_traj.TrajEpisode)."""
-    def __init__(self, controller, text, height=0.06, z0=0.0, v_write=V_WRITE, f_ref=None, **kw):
+    def __init__(self, controller, text, height=0.06, z0=0.0, v_write=V_WRITE, f_ref=None, sharp=False, **kw):
         kw.setdefault("T_max", 600.0); super().__init__(controller, "write", free_waypoints=[[0.0, 0.0, 0.0]], segment_s=1.0, **kw)
-        self.text = text; self.task = WriteTask(self.p0, text_strokes(text, height), height, z0, v_write, f_ref)
+        self.text = text; self.task = WriteTask(self.p0, text_strokes(text, height), height, z0, v_write, f_ref, sharp)
         if hasattr(controller, "attach"): controller.attach(self)                       # RL controller reads the episode plant (as in am3_eval_wall.run)
         if hasattr(controller, "reset"): controller.reset(self.x0, self.u0, self.task)
