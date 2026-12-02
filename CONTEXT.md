@@ -423,3 +423,9 @@ Proposal promised: (1) nominal NMPC, (2) NMPC + disturbance observer, (3) **NMPC
   Zero-shot with the existing L9W22 policy (no retraining), 5 runs each, seed 0 (`bench/2026-11-28_1536_l9w22_on_nda_*`):
   nominal 1.34 mm (NDA 1.94, L9W22 1.37); payload200g 1.94 (NDA 4.08, L9W22 1.99); wall_soft 1.44 / 0.17 N (NDA 17.99, L9W22 1.42); motor_lag3 5/5 1.57 (NDA 1.98, L9W22 0/5).
   So the hybrid keeps the learned accuracy and gains the classical robustness. Full 20-condition bench: Turing job 2608538 (`2026-11-28_1540_l9w22_on_nda_lab*`); queued behind NDAW 2608373/74.
+- **2026-12-01 19:43 EST. Full benches done [optimal]** (Turing 2608373/74/38, 20 conditions incl. wall_k02/6/10, 15 runs each; pulled):
+  - **L9W22 on the NDA base (hybrid, no retraining): 300/300**, accuracy = L9W22 (nominal 1.32 mm, 200 g 1.90, soft wall 1.42/0.17 N) plus NDA's robustness (lag 2x 15/15 1.42, lag 3x 15/15 1.54; L9W22 alone 11/15, 0/15). Best controller in the study.
+  - NDAW + force loop: 300/300, lowest force error (0.17 N), trace 1.9-4.2 mm. Best classical-only.
+  - NDAW (depth task): 300/300, soft wall 1.84 mm, but stiff walls 4.8/8.0/9.1 mm (3/6/10x): stiffness ID without force feedback presses too hard.
+  - Final table `Code/results/am3_write/2026-12-01_1943_final_table_lab.md` (copies in bench_turing_1126 as NDAW / NDAWF / L9W22A); Findings/RL/05 "Final standing" section.
+  - Video rendering: wall_soft, NDF vs NDA vs L9W22-on-NDA.

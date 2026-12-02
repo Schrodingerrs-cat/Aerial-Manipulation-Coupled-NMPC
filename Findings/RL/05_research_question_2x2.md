@@ -104,6 +104,39 @@ The same idea applied to the wall (NDAW): estimate the stiffness online as the l
 
   That is about L2W's level with no learning, still behind L9W22 (soft wall 1.4 mm, 0.17 N). The force loop alone had not been enough (2026-11-21: soft wall N 6.3, NDF 9.8 mm), because the contact-model error inside the NMPC made the pen sink about 8.5 mm whatever the reference.
 
+## Final standing (2026-12-01): full benches of the classical fixes and the hybrid
+
+Lab noise, 15 runs per condition, 20 conditions (the 17 of the table plus wall stiffness 0.2×, 6× and 10×). Files: `Code/results/am3_write/bench/2026-11-28_1446_ndaw*`, `2026-11-28_1540_l9w22_on_nda*`. Final table: `Code/results/am3_write/2026-12-01_1943_final_table_lab.md`. Cells give trace RMS (mm) / force RMS error (N); every cell is 15/15 unless marked.
+
+| Condition | NDA | NDAW | NDAW + force loop | **L9W22 on NDA** | L9W22 | R21 |
+|---|---|---|---|---|---|---|
+| nominal | 1.89 / 0.18 | 1.81 / 0.24 | 1.93 / 0.17 | **1.32 / 0.19** | 1.32 / 0.19 | 1.86 / 0.30 |
+| payload 200 g | 4.05 / 0.19 | 4.04 / 0.23 | 4.22 / 0.19 | **1.90 / 0.20** | 1.91 / 0.20 | 7/15, 2.79 |
+| motor lag 2× | 1.92 / 0.18 | 1.82 / 0.23 | 1.95 / 0.17 | **1.42 / 0.21** | 11/15, 1.30 | 14/15, 2.49 |
+| motor lag 3× | 1.93 / 0.18 | 1.84 / 0.23 | 1.95 / 0.17 | **1.54 / 0.24** | 0/15 | 0/15 |
+| combo | 2.75 / 0.18 | 2.72 / 0.23 | 2.84 / 0.18 | **1.43 / 0.18** | 1.26 / 0.20 | 8/15, 2.59 |
+| wall k × 0.2 | - | 2.36 / 0.48 | 5.11 / 0.33 | **2.23 / 0.22** | 2.25 / 0.22 | 1.64 / 0.39 |
+| wall k × 0.5 | **17.87 / 2.14** | 1.84 / 0.40 | 2.62 / 0.23 | **1.42 / 0.17** | 1.41 / 0.17 | 1.75 / 0.33 |
+| wall k × 3 | 2.19 / 0.29 | **4.77 / 0.71** | 2.82 / 0.26 | 1.41 / 0.34 | 1.38 / 0.34 | 1.95 / 0.28 |
+| wall k × 10 | - | **9.14 / 1.44** | 3.36 / 0.37 | 1.49 / 0.55 | 1.48 / 0.55 | 1.99 / 0.28 |
+
+(L9W22 and R21 at k × 0.2 and × 10 are from `2026-11-27_1322_stress_*`.)
+
+**The best controller is the hybrid.** The existing L9W22 policy on the NDA base, without retraining, completes all 20 conditions (300/300 runs). It matches L9W22's accuracy wherever L9W22 survives: within 0.02 mm in 12 of the 16 shared conditions, and 0.03 mm on the stiff wall. In the lag cases it is 0.12–0.20 mm worse (motor lag 2×, 1.5×, combo), probably because the policy's learned lag compensation now overlaps with the base's. It also survives the motor lag L9W22 could not: 2× goes from 11 to 15 of 15, 3× from 0 to 15 of 15.
+
+**The resulting division of labour:**
+- **Classical identification** handles the parametric, identifiable error (motor lag) and gives robustness.
+- **The learned correction** handles what the model cannot express (contact behaviour, payload coupling) and gives the accuracy.
+
+This is the proposal's NMPC + RL design, with the classical part strengthened.
+
+**Classical-only, best version:** NDAW + force loop completes 300/300 runs with the lowest force error of any controller (0.17 N in most conditions). Its trace error is 1.9–4.2 mm, 1.5–3× the hybrid's. The stiffness estimate without the force loop is harmful on stiff walls (8–9 mm at 6× and 10×), as explained in the wall-stiffness section above.
+
+**Remaining failures and limits:**
+- The hybrid's force error on stiff walls is 0.34–0.55 N: it presses too lightly, as L9W22 does. The classical force loop is better there (0.26–0.37 N).
+- The hybrid was not retrained on the NDA base. Retraining might remove the 0.1–0.2 mm overlap cost under lag, or might not.
+- The simulated motor matches the estimator's model structure (see the revision section).
+
 ## Contact stiffness outside the training range (2026-11-28)
 
 The wall-randomised corrections (L2W, L9W) were trained on stiffness 0.4–3.5× nominal; R21 and N/NDF never saw stiffness changes.

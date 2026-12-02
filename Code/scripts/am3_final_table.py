@@ -16,9 +16,13 @@ CTRLS = [("N", "2026-11-20_1959", "NMPC"), ("NDF", "2026-11-20_1959", "NMPC + di
          ("L9W22", "2026-11-25_1548", "L9W fine-tuned to 2.2x motor lag (L9W_lag22)"),
          ("R29", "2026-11-27_1009", "learned controller trained with take-off (R29)"),
          ("R30", "2026-11-27_1430", "R21 + take-off, fewer take-off episodes (R30)"),
-         ("NDA", "2026-11-28_1430", "NDF + online motor-lag estimate (NDA, classical)")]
+         ("NDA", "2026-11-28_1430", "NDF + online motor-lag estimate (NDA, classical)"),
+         ("NDAW", "2026-11-28_1446", "NDA + online wall-stiffness estimate (NDAW, classical)"),
+         ("NDAWF", "2026-11-28_1446", "NDAW + force loop, force-controlled writing (classical)"),
+         ("L9W22A", "2026-11-28_1540", "L9W22 policy on the NDA base, no retraining (hybrid)")]
 FB = os.path.join(B, "..", "bench", "2026-11-28_0952_force_"); FORCE = {c: FB + c for c in ["N", "NDF", "L2", "L2W", "L9W22", "R21"]}
-FORCE["NDA"] = os.path.join(B, "..", "bench", "2026-11-28_1430_nda_est")     # NDA's own bench already has the force metrics
+FORCE.update(NDA=os.path.join(B, "..", "bench", "2026-11-28_1430_nda_est"), NDAW=os.path.join(B, "..", "bench", "2026-11-28_1446_ndaw"),       # these benches already have the force metrics
+             NDAWF=os.path.join(B, "..", "bench", "2026-11-28_1446_ndaw_force06"), L9W22A=os.path.join(B, "..", "bench", "2026-11-28_1540_l9w22_on_nda"))
 
 
 def path(stamp, ctrl, case):
