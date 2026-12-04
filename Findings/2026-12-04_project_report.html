@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall-Writing Drone Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lab report read by the person who owns the project, to get back up to speed
+   IDEA an audit report: finding first, one exact chart, then evidence tables and what failed
+   PICTURE robustness-vs-accuracy chart: every controller placed by conditions survived and letter error
+   COLOUR white / #101418 ink, slate, one yellow slab behind the key result, blue for classical, orange for learned
+   TYPE Manrope 800 titles + Manrope text
+   LAYOUT finding and chart across the top, then sections in one 1100px column with wide tables in scrollers */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e8ecf0);--mute:light-dark(#5b6672,#9aa5b1);--rule:light-dark(#e3e6ea,#2a313a);--panel:light-dark(#f5f6f8,#171d24);--yel:#ffd84a;--cls:light-dark(#2563c9,#6ea4ff);--lrn:light-dark(#c2410c,#ff8a4c);--hyb:light-dark(#101418,#ffd84a);--bad:light-dark(#b42318,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;max-width:68ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:nowrap;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14px;font-weight:600}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}
+nav.scroll a:hover{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0 6px}
+.kpi{padding:14px 16px 14px 0}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:800;white-space:nowrap}
+.kpi.key b{background:var(--yel);color:#101418;display:inline-block;padding:0 8px;margin-left:-8px}
+.kpi span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.fig{position:relative;min-height:420px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Manrope,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:6px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+hr{border:0;border-top:1px solid var(--rule);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 36px}
+.stackd{display:grid;gap:8px}
+.layer{border:1px solid var(--rule);background:var(--panel);padding:10px 14px;border-left:5px solid var(--cls)}
+.layer.l{border-left-color:var(--lrn)}
+.layer.h{border-left-color:var(--hyb)}
+.layer b{font-weight:800}
+.arrow{color:var(--mute);font-size:14px;padding-left:16px}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.tl time{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:3px;margin-right:6px;vertical-align:1px;color:#fff}
+.tag.c{background:var(--cls)}.tag.l{background:var(--lrn)}.tag.h{background:#101418;color:var(--yel)}.tag.f{background:var(--bad)}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;padding:6px 5px;font-size:13px}
+.heat th{font-size:12px;font-weight:700;padding:6px 5px;white-space:nowrap}
+.heat th.rot{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:112px;vertical-align:bottom}
+.heat td.name{text-align:left;font-weight:700;position:sticky;left:0;background:var(--bg);z-index:1}
+.heat td.x{color:var(--bad);font-weight:800}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.seg button{font:600 14px Manrope,sans-serif;padding:10px 16px;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--cls);outline-offset:-2px}
+.answer{display:grid;grid-template-columns:8em repeat(2,minmax(0,1fr));border:1px solid var(--rule)}
+.answer div{padding:12px 14px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);font-size:15px}
+.answer .hd{font-weight:800;background:var(--panel)}
+.answer .rev{background:color-mix(in srgb,var(--yel) 28%,var(--bg))}
+.fail li{margin-bottom:8px}
+code{font-size:13.5px;overflow-wrap:anywhere;background:var(--panel);padding:1px 5px;border-radius:3px}
+.vids li{margin-bottom:10px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.answer{grid-template-columns:minmax(0,1fr)}.answer .corner{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:no-preference){.pt{transition:r .2s}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+<p class="mute small">RBE 595 optimal control and RL, with Aryan · simulation only · status as of 4 Dec 2026</p>
+<h1>Classical identification makes the drone robust, learning makes it accurate, and the two together complete every test</h1>
+<p class="lede">A quadrotor with a 3-joint arm writes sentences on a wall while the model is wrong (payload, slow motors, weak thrust, wind, soft or slippery walls). The best controller is the learned 9-channel correction running on an NMPC that estimates its own motor lag online: it finished all 255 test runs at about 1.3 mm letter error. No other controller does both.</p>
+<div class="kpis" id="kpis"></div>
+<div class="fig" id="fig1"><svg id="sc" role="img" aria-label="Each controller placed by how many of the 17 test conditions it completed in all 15 runs, and its median letter error"></svg></div>
+<div class="legend"><span><i class="dot" style="background:var(--cls)"></i>classical (NMPC family)</span><span><i class="dot" style="background:var(--lrn)"></i>learned (correction or pure RL)</span><span><i class="dot" style="background:var(--hyb)"></i>combined</span><span>Chart shows the nine main controllers; R22, R29, R30, L9W and NDAW are in the full table. Right = more robust, up = more accurate. 17 conditions × 15 runs, lab sensor noise.</span></div>
+</div></section>
+
+<nav class="scroll" aria-label="Sections"><a href="#task">Robot and task</a><a href="#ctrl">The controllers</a><a href="#story">What we tried, in order</a><a href="#results">All results</a><a href="#answer">The answer</a><a href="#fail">What failed</a><a href="#capstone">Capstone tail</a><a href="#videos">Videos</a><a href="#now">Running now</a></nav>
+
+<section class="band" id="task"><div class="wrap grid2">
+<div>
+<h2>The robot writes with a pen pad pressed 1 mm into the wall</h2>
+<p><b>Robot.</b> A 1.52 kg quadrotor with a 3-joint arm (yaw, shoulder, elbow; wrist fixed at 20°) and a 24 mm soft pad, simulated in MuJoCo. The arm is about 31 % of the vehicle's mass, so every arm motion tips the drone, and every push on the wall pushes the drone back.</p>
+<p><b>Task.</b> Fly to the wall and write five sentences ("HELLO WPI", "AERIAL ROBOT", "THE QUICK BROWN", "FOX JUMPS OVER", "THE LAZY DOG") with 5 cm letters, pressing the pad 1 mm in (0.6 N on the normal wall).</p>
+<p><b>Test.</b> Each sentence × 3 sensor-noise seeds = 15 runs per condition. 17 conditions: nominal; payload 100/200 g; motors 1.5×, 2× and 3× slower; thrust 90 %/85 %; joint damping 3×; gust; wind; soft, stiff, slippery and grippy walls; fast approach; and a combination of payload, lag and gust. Scores: runs completed, letter error (mm RMS) and force error (N RMS against 0.6 N).</p>
+</div>
+<div>
+<h3>How the pen is told what to write</h3>
+<p>Not sparse waypoints: a continuous timed trajectory.</p>
+<ol class="small">
+<li>Each letter is a set of strokes, each a polyline in a 0.6 × 1 box (font in <code>Code/ocrl/am3_write.py</code>).</li>
+<li>Strokes are scaled to the letter height and their corners rounded.</li>
+<li>Each stroke runs with a minimum-jerk speed profile, 5 cm/s on average.</li>
+<li>Every 20 ms the controller receives the pen position and velocity wanted over the next 0.2 s.</li>
+<li>The drone follows a blurred version of the path; the arm does the fine shape within about ±3.5 cm.</li>
+<li>Between strokes: lift, fly over, approach slowly, press, trace.</li>
+</ol>
+<p class="small"><b>Bug found on 1 Dec.</b> On sharp letters the corner rounding overlapped: the reference W reached only 71 % of the height with its middle peak at 10 of 60 mm, so it read as a small U (also M, N, V, A). Fixed with <code>--sharp</code>, where the pen stops at sharp corners without lifting. All results below used the old letters, the same for every controller, so the comparisons hold. A rerun on the corrected letters is running now.</p>
+</div>
+</div></section>
+<hr>
+
+<section class="band" id="ctrl"><div class="wrap">
+<h2>Every controller is the NMPC plus one more piece, or a learned policy</h2>
+<div class="grid2">
+<div class="stackd">
+<div class="layer"><b>N</b> coupled NMPC: plans 0.2 s ahead with a full model of drone, arm and wall contact (acados, 50 Hz). Very accurate when the model is right.</div>
+<div class="arrow">+ disturbance observer</div>
+<div class="layer"><b>ND</b> estimates the force and torque the model is missing and adds it to the prediction. Classical fix for payload and thrust error.</div>
+<div class="arrow">+ state filter</div>
+<div class="layer"><b>NDF</b> the same with smoothed measurements; the classical reference throughout.</div>
+<div class="arrow">+ motor-lag estimate from measured rotor speeds (28 Nov)</div>
+<div class="layer"><b>NDA</b> fits the motor time constant online (converges in about 1 s).</div>
+<div class="arrow">+ wall-stiffness estimate, + force loop</div>
+<div class="layer"><b>NDAW</b>, <b>NDAW + force loop</b> estimate the stiffness from measured vs predicted force; the force loop adjusts depth to hold 0.6 N.</div>
+</div>
+<div class="stackd">
+<div class="layer l"><b>L2 / L2W / L9W / L9W22</b> NMPC + learned correction (the proposal's design). A small PPO policy adds a correction to the NMPC's prediction model; the NMPC still flies. L2 corrects 2 channels (normal force, pitch), L2W adds wall randomisation, L9W corrects 9 channels, L9W22 is L9W fine-tuned on motor lag up to 2.2×.</div>
+<div class="layer h"><b>L9W22 on NDA</b> the same L9W22 policy on the NDA base, no retraining (1 Dec). Best controller.</div>
+<div class="layer l"><b>R-series (R12 to R30)</b> pure RL: a PPO policy commands a fast inner loop, no NMPC. R21 is the best round; R22, R29, R30 are variants (wider randomisation, take-off training) that traded one weakness for another.</div>
+<p class="small mute">Code: <code>am3_nmpc.py</code>, <code>am3_nmpc_dob.py</code>, <code>am3_nmpc_filt.py</code>, <code>am3_nmpc_adapt.py</code>, <code>am3_hybrid_l.py</code>, <code>am3_rl_wall.py</code> in <code>Code/ocrl/</code>.</p>
+</div>
+</div>
+</div></section>
+<hr>
+
+<section class="band" id="story"><div class="wrap">
+<h2>What we tried, in order, and why each step followed</h2>
+<ol class="tl" id="tl"></ol>
+</div></section>
+<hr>
+
+<section class="band" id="results"><div class="wrap">
+<h2>All results: 17 conditions × 15 runs for each controller</h2>
+<p>Cells give the letter error in mm (or force error in N), averaged over completed runs. A number in brackets is the runs completed when fewer than 15; × means no run finished. Darker = worse.</p>
+<div class="seg" role="group" aria-label="Metric"><button id="mT" aria-pressed="true">Letter error (mm)</button><button id="mF" aria-pressed="false">Force error (N)</button></div>
+<div class="scroll"><table class="heat" id="heat"></table></div>
+<p class="small mute">Source: <code>Code/results/am3_write/2026-12-01_1943_final_table_lab.md</code>. R22, R29, R30 and L9W predate the force metric. L9W22 and R21 also ran very soft and very stiff walls (0.2×, 6×, 10×): see the 2×2 page.</p>
+</div></section>
+<hr>
+
+<section class="band" id="answer"><div class="wrap">
+<h2>The proposal's question: which model errors need learning?</h2>
+<p>The proposal guessed with a 2×2 table. The final answer, after the 28 Nov revision:</p>
+<div class="answer">
+<div class="hd corner"></div><div class="hd">Parametric (mass, thrust, damping, motor lag)</div><div class="hd">Non-parametric (contact, friction, airflow)</div>
+<div class="hd">Slow</div><div>Classical is enough to survive: NDF completes every payload run N loses. Learning adds 2 to 3× accuracy (200 g: 1.9 vs 4.0 mm).</div><div><b>Needs learning or force feedback.</b> On a soft wall the observer makes it worse (17.8 mm). Learned wall corrections fix it (1.4 mm); classical stiffness ID + force loop gets partway (2.6 mm).</div>
+<div class="hd">Fast</div><div class="rev"><b>Revised: classical, once identified.</b> The observer alone fails motor lag (0/45), but estimating the lag (NDA) completes all of it, including 3× lag that every learned controller fails.</div><div>Plain N handles a gust and a fast approach best. Only the combined case needed learning, and NDA now handles it too.</div>
+</div>
+<p style="margin-top:14px"><b>In one line:</b> identify what you can measure and parametrise (classical, robust, transparent); learn what the model cannot express (contact, coupling); combine them. Full write-up: <code>Findings/RL/05_research_question_2x2.md</code>.</p>
+</div></section>
+<hr>
+
+<section class="band" id="fail"><div class="wrap grid2">
+<div>
+<h2>What failed, and what each failure taught</h2>
+<ul class="fail">
+<li><b>The proposal's 2-channel correction (L2) is worse than the observer.</b> Same failures as NDF, three times its force error (0.6 vs 0.2 N). Learning only paid off with 9 channels and randomised training.</li>
+<li><b>The observer made motor lag worse.</b> NDF fails 1.5× lag that plain N survives. Lag is actuator dynamics, not a constant force.</li>
+<li><b>"Motor lag needs learning" was our own wrong conclusion.</b> Corrected by testing a classical lag estimate (NDA), which survives 3× lag.</li>
+<li><b>Stiffness ID alone hurts on stiff walls</b> (8 to 9 mm at 6× and 10×). The task sets a depth, so an accurate model on a stiff wall presses 2.5× too hard. An oracle told the true stiffness was worse still. Fix: add the force loop.</li>
+<li><b>Why NDF/NDA scrawl on the soft wall.</b> Their wall model is 2× too stiff, so the NMPC leans against a reaction force that is not there: the pen sinks 9 mm, the shoulder servo saturates, the drone tilts 13°.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">Pure-RL rounds that traded one problem for another</h3>
+<ul class="fail small">
+<li><b>R22</b> wider randomisation: survived slow motors but lost 200 g (0/15) and 0.5 mm accuracy.</li>
+<li><b>R29</b> take-off training: lost weak-motor tolerance (slow motors 14 to 0, 85 % thrust 15 to 0).</li>
+<li><b>R30</b> fewer take-off episodes: got it back but 30 % less accurate and 0/15 at 200 g.</li>
+<li>Earlier rounds (R12 to R20) each fixed one failure: accuracy, then randomisation, then payload holding, then contact loss late in long sentences.</li>
+</ul>
+<h3>Evaluation bugs caught on the way</h3>
+<ul class="fail small">
+<li>Letter reference collapsed sharp corners (above).</li>
+<li>Laptop overload made R21 look like it failed the 0.2× wall (3/15); on Turing it is 15/15.</li>
+<li>The solver can stall after loss of control: runs now have a wall-clock guard.</li>
+</ul>
+<p class="small mute">Limits: simulation only; the simulated motor has exactly the structure the lag estimator assumes, so this would be harder on hardware; 3× lag defeats every learned controller on its own.</p>
+</div>
+</div></section>
+<hr>
+
+<section class="band" id="capstone"><div class="wrap">
+<h2>Capstone (separate course): the arm and a carried block as a cheetah tail</h2>
+<p>With Ashish for Prof. Rosendo. The drone carries a block and flies a 0.6 m square; can swinging the arm help it go faster?</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Block</th><th class="n">Rigid arm, fastest side</th><th class="n">Arm as tail (spring 0.3)</th><th>What it means</th></tr></thead><tbody>
+<tr><td data-l="Block">none</td><td class="n" data-l="Rigid">0.9 s</td><td class="n" data-l="Tail">0.8 s</td><td data-l="Meaning">the arm already acts as a tail</td></tr>
+<tr><td data-l="Block">150 g</td><td class="n" data-l="Rigid">1.0 s</td><td class="n" data-l="Tail">0.8 s</td><td data-l="Meaning">two speed steps faster</td></tr>
+<tr><td data-l="Block">250 g</td><td class="n" data-l="Rigid">1.0 s</td><td class="n" data-l="Tail">0.9 s</td><td data-l="Meaning">carrying 250 g as fast as rigid carries nothing</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:10px">Same rotor energy; paid in servo torque (at its limit). Too loose or too stiff a spring is worse than rigid. Not knowing the block's mass is about 10× worse. An RL policy learns the tail too, but 3 to 10× less accurately. Write-up: <code>Findings/Capstone/02_arm_as_tail.md</code>.</p>
+</div></section>
+<hr>
+
+<section class="band" id="videos"><div class="wrap">
+<h2>The videos worth watching</h2>
+<p>Media_results holds 88 folders, most from October and early November. These carry the current story:</p>
+<ul class="vids">
+<li><code>2026-11-28_1529_Write_HELLO_WPI_motor_lag3_lab_NDF_vs_L9W22_vs_NDA</code>: motors 3× slow. NDF and L9W22 tip over within 1 s; NDA writes the sentence.</li>
+<li><code>2026-12-01_1943_Write_HELLO_WPI_wall_soft_lab_NDF_vs_NDA_vs_L9W22onNDA</code>: soft wall. NDF and NDA push in and scrawl (18 to 19 mm); L9W22 on NDA writes cleanly (1.4 mm).</li>
+<li><code>2026-12-04_1420_Write_HELLO_WPI_10cm_sharp_lab_NDA_vs_L9W22onNDA</code>: 10 cm letters with the corrected W.</li>
+<li><code>2026-11-25_2059_Write_HELLO_WPI_motor_slow_lab_L9W_vs_L9W22_vs_R21</code>: why the lag fine-tune was needed.</li>
+<li><code>2026-11-27_1240_Tail_square_T0.9_250g_NMPC_rigid_vs_tail0.3</code>: capstone; rigid loses control, the tail completes.</li>
+</ul>
+<p class="small mute">The third panel in the 1 Dec and 4 Dec videos is labelled "RL (…L9W_lag22…)" by the video script; it is L9W22 running on the NDA base.</p>
+</div></section>
+<hr>
+
+<section class="band" id="now"><div class="wrap grid2">
+<div>
+<h2>Running now and what is left</h2>
+<p><b>On Turing:</b> the full benchmark on the corrected letters for N, NDF, NDA, L9W22, L9W22 on NDA, R21 and NDAW + force loop (jobs 2668551 to 57, about 4 hours, names <code>2026-12-04_1440_sharp_*</code>). This replaces the numbers above with ones measured on proper letters.</p>
+<p><b>Left:</b> the RBE 595 report (due 14 Dec); optionally retrain L9W22 on the NDA base to recover the 0.1 to 0.2 mm it loses under motor lag; consider Git LFS for videos (about 50 MB each).</p>
+</div>
+<div>
+<h3 style="margin-top:0">Where everything is</h3>
+<ul class="small">
+<li><code>CONTEXT.md</code>: dated log of every step (branch <code>payload-swing</code>).</li>
+<li><code>Findings/RL/05_research_question_2x2.md</code>: the answer, with all tables.</li>
+<li><code>Findings/RL/04_phase1_static_rl.md</code>: every RL round.</li>
+<li><code>Code/scripts/am3_write_bench.py</code>: the benchmark; <code>slurm/am3_bench_turing.sh</code> runs it on Turing.</li>
+</ul>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">Built from the result files in the repository; every number is from a 15-run benchmark unless marked.</div></footer>
+
+<script>
+{
+const C=["nominal","payload100g","payload200g","motor_slow","motor_lag15","motor_lag3","kf90","kf85","damping3x","gust_y","wind_sine","wall_soft","wall_stiff","wall_slippery","wall_grippy","approach_fast","combo"];
+const CL={nominal:"nominal",payload100g:"payload 100 g",payload200g:"payload 200 g",motor_slow:"motor lag 2×",motor_lag15:"motor lag 1.5×",motor_lag3:"motor lag 3×",kf90:"thrust 90 %",kf85:"thrust 85 %",damping3x:"damping 3×",gust_y:"gust",wind_sine:"wind",wall_soft:"soft wall",wall_stiff:"stiff wall",wall_slippery:"slippery wall",wall_grippy:"grippy wall",approach_fast:"fast approach",combo:"combo"};
+const D={"N":{"nominal":[15,1.17,0.272],"payload100g":[0,null,null],"payload200g":[0,null,null],"motor_slow":[0,null,null],"motor_lag15":[15,1.95,0.327],"motor_lag3":[0,null,null],"kf90":[15,1.95,0.431],"kf85":[15,3.49,0.827],"damping3x":[15,1.64,0.23],"gust_y":[15,1.22,0.271],"wind_sine":[15,1.51,0.28],"wall_soft":[15,13.38,2.412],"wall_stiff":[15,1.47,0.379],"wall_slippery":[15,3.31,0.256],"wall_grippy":[15,5.9,0.301],"approach_fast":[15,1.14,0.271],"combo":[0,null,null]},"NDF":{"nominal":[15,1.91,0.18],"payload100g":[15,2.76,0.179],"payload200g":[15,4.05,0.187],"motor_slow":[0,null,null],"motor_lag15":[0,null,null],"motor_lag3":[0,null,null],"kf90":[15,1.95,0.18],"kf85":[15,1.99,0.18],"damping3x":[15,2.02,0.194],"gust_y":[15,1.91,0.18],"wind_sine":[15,1.97,0.186],"wall_soft":[15,17.79,2.137],"wall_stiff":[15,2.19,0.293],"wall_slippery":[15,2.06,0.165],"wall_grippy":[15,3.61,0.216],"approach_fast":[15,1.95,0.18],"combo":[0,null,null]},"L2":{"nominal":[15,2.16,0.616],"payload100g":[15,3.11,0.601],"payload200g":[15,4.49,0.449],"motor_slow":[0,null,null],"motor_lag15":[0,null,null],"motor_lag3":[0,null,null],"kf90":[15,2.28,0.723],"kf85":[15,2.46,0.758],"damping3x":[15,2.31,0.64],"gust_y":[15,2.18,0.623],"wind_sine":[15,2.35,0.601],"wall_soft":[15,17.12,2.092],"wall_stiff":[15,4.12,0.407],"wall_slippery":[15,3.38,0.638],"wall_grippy":[15,6.16,0.605],"approach_fast":[15,2.18,0.619],"combo":[0,null,null]},"L2W":{"nominal":[15,1.79,0.207],"payload100g":[15,2.39,0.144],"payload200g":[15,3.78,0.173],"motor_slow":[0,null,null],"motor_lag15":[0,null,null],"motor_lag3":[0,null,null],"kf90":[15,1.81,0.223],"kf85":[15,1.82,0.221],"damping3x":[15,1.99,0.213],"gust_y":[15,1.78,0.21],"wind_sine":[15,1.84,0.199],"wall_soft":[15,2.11,0.241],"wall_stiff":[15,2.52,0.192],"wall_slippery":[15,1.91,0.21],"wall_grippy":[15,3.17,0.209],"approach_fast":[15,1.77,0.204],"combo":[0,null,null]},"L9W":{"nominal":[15,1.33,null],"payload100g":[15,1.23,null],"payload200g":[15,1.2,null],"motor_slow":[0,null,null],"motor_lag15":[15,1.34,null],"motor_lag3":[0,null,null],"kf90":[15,1.28,null],"kf85":[15,1.25,null],"damping3x":[15,1.32,null],"gust_y":[15,1.32,null],"wind_sine":[15,1.37,null],"wall_soft":[15,1.43,null],"wall_stiff":[15,1.45,null],"wall_slippery":[15,1.65,null],"wall_grippy":[15,1.63,null],"approach_fast":[15,1.32,null],"combo":[15,1.28,null]},"L9W22":{"nominal":[15,1.32,0.187],"payload100g":[15,1.34,0.182],"payload200g":[15,1.91,0.196],"motor_slow":[11,1.3,0.213],"motor_lag15":[15,1.13,0.19],"motor_lag3":[0,null,null],"kf90":[15,1.22,0.192],"kf85":[15,1.22,0.203],"damping3x":[15,1.25,0.203],"gust_y":[15,1.35,0.188],"wind_sine":[15,1.4,0.197],"wall_soft":[15,1.42,0.169],"wall_stiff":[15,1.38,0.342],"wall_slippery":[15,1.65,0.211],"wall_grippy":[15,1.4,0.19],"approach_fast":[15,1.33,0.187],"combo":[15,1.26,0.202]},"R21":{"nominal":[15,1.86,0.304],"payload100g":[15,2.32,0.329],"payload200g":[7,2.79,0.358],"motor_slow":[14,2.49,0.325],"motor_lag15":[15,2.03,0.307],"motor_lag3":[0,null,null],"kf90":[15,1.99,0.368],"kf85":[15,2.05,0.413],"damping3x":[15,1.93,0.298],"gust_y":[15,1.9,0.308],"wind_sine":[15,2.66,0.337],"wall_soft":[15,1.75,0.333],"wall_stiff":[15,1.95,0.279],"wall_slippery":[15,1.63,0.306],"wall_grippy":[15,2.56,0.304],"approach_fast":[15,1.89,0.307],"combo":[8,2.59,0.327]},"R22":{"nominal":[15,2.47,null],"payload100g":[15,2.8,null],"payload200g":[0,null,null],"motor_slow":[15,2.94,null],"motor_lag15":[15,2.64,null],"motor_lag3":[0,null,null],"kf90":[15,2.26,null],"kf85":[6,2.16,null],"damping3x":[15,2.54,null],"gust_y":[15,2.54,null],"wind_sine":[15,2.77,null],"wall_soft":[15,2.4,null],"wall_stiff":[15,2.52,null],"wall_slippery":[15,2.29,null],"wall_grippy":[15,3.09,null],"approach_fast":[15,2.49,null],"combo":[4,3.27,null]},"R29":{"nominal":[15,1.85,null],"payload100g":[15,1.98,null],"payload200g":[6,2.15,null],"motor_slow":[0,null,null],"motor_lag15":[15,1.93,null],"motor_lag3":[0,null,null],"kf90":[9,1.69,null],"kf85":[0,null,null],"damping3x":[15,1.88,null],"gust_y":[15,1.86,null],"wind_sine":[15,2.32,null],"wall_soft":[15,1.8,null],"wall_stiff":[15,1.89,null],"wall_slippery":[15,1.77,null],"wall_grippy":[15,2.08,null],"approach_fast":[15,1.92,null],"combo":[5,2.08,null]},"R30":{"nominal":[15,2.37,null],"payload100g":[15,3.21,null],"payload200g":[0,null,null],"motor_slow":[14,3.13,null],"motor_lag15":[15,2.65,null],"motor_lag3":[0,null,null],"kf90":[15,2.64,null],"kf85":[13,2.97,null],"damping3x":[15,2.51,null],"gust_y":[15,2.44,null],"wind_sine":[15,2.68,null],"wall_soft":[15,2.28,null],"wall_stiff":[15,2.47,null],"wall_slippery":[15,1.93,null],"wall_grippy":[15,3.72,null],"approach_fast":[15,2.46,null],"combo":[1,3.46,null]},"NDA":{"nominal":[15,1.9,0.18],"payload100g":[15,2.75,0.179],"payload200g":[15,4.05,0.185],"motor_slow":[15,1.92,0.181],"motor_lag15":[15,1.92,0.181],"motor_lag3":[15,1.93,0.181],"kf90":[15,1.96,0.179],"kf85":[15,2.0,0.18],"damping3x":[15,2.03,0.194],"gust_y":[15,1.89,0.181],"wind_sine":[15,1.97,0.186],"wall_soft":[15,17.87,2.138],"wall_stiff":[15,2.19,0.293],"wall_slippery":[15,2.07,0.165],"wall_grippy":[15,3.6,0.217],"approach_fast":[15,1.95,0.179],"combo":[15,2.75,0.181]},"NDAW":{"nominal":[15,1.81,0.242],"payload100g":[15,2.7,0.227],"payload200g":[15,4.04,0.232],"motor_slow":[15,1.82,0.234],"motor_lag15":[15,1.82,0.236],"motor_lag3":[15,1.84,0.232],"kf90":[15,1.85,0.231],"kf85":[15,1.91,0.231],"damping3x":[15,1.91,0.232],"gust_y":[15,1.82,0.24],"wind_sine":[15,1.88,0.247],"wall_soft":[15,1.84,0.4],"wall_stiff":[15,4.77,0.713],"wall_slippery":[15,2.1,0.228],"wall_grippy":[15,3.08,0.267],"approach_fast":[15,1.93,0.244],"combo":[15,2.73,0.23]},"NDAWF":{"nominal":[15,1.93,0.171],"payload100g":[15,2.84,0.174],"payload200g":[15,4.21,0.186],"motor_slow":[15,1.95,0.172],"motor_lag15":[15,1.96,0.172],"motor_lag3":[15,1.96,0.173],"kf90":[15,2.0,0.172],"kf85":[15,2.04,0.173],"damping3x":[15,2.0,0.19],"gust_y":[15,1.94,0.172],"wind_sine":[15,2.0,0.175],"wall_soft":[15,2.62,0.23],"wall_stiff":[15,2.82,0.256],"wall_slippery":[15,2.4,0.167],"wall_grippy":[15,3.9,0.192],"approach_fast":[15,2.0,0.17],"combo":[15,2.84,0.177]},"L9W22A":{"nominal":[15,1.32,0.187],"payload100g":[15,1.33,0.184],"payload200g":[15,1.9,0.196],"motor_slow":[15,1.43,0.21],"motor_lag15":[15,1.33,0.193],"motor_lag3":[15,1.54,0.244],"kf90":[15,1.23,0.191],"kf85":[15,1.23,0.204],"damping3x":[15,1.26,0.201],"gust_y":[15,1.35,0.188],"wind_sine":[15,1.41,0.197],"wall_soft":[15,1.42,0.169],"wall_stiff":[15,1.41,0.341],"wall_slippery":[15,1.65,0.21],"wall_grippy":[15,1.39,0.19],"approach_fast":[15,1.33,0.188],"combo":[15,1.44,0.184]}};
+const K=[["L9W22A","L9W22 on NDA","h"],["L9W22","L9W22","l"],["L9W","L9W","l"],["NDAWF","NDAW + force loop","c"],["NDAW","NDAW","c"],["NDA","NDA","c"],["NDF","NDF","c"],["N","N","c"],["L2W","L2W","l"],["L2","L2","l"],["R21","R21 (pure RL)","l"],["R22","R22","l"],["R29","R29","l"],["R30","R30","l"]];
+const col={c:"var(--cls)",l:"var(--lrn)",h:"var(--hyb)"};
+const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const S=K.map(([k,name,t])=>{const r=C.map(c=>D[k][c]);return{k,name,t,full:r.filter(v=>v[0]===15).length,runs:r.reduce((s,v)=>s+v[0],0),med:med(r.filter(v=>v[0]>0).map(v=>v[1]))}});
+const best=S[0];
+document.getElementById("kpis").innerHTML=[
+ ["key",best.runs+" / 255","runs finished by L9W22 on NDA"],
+ ["",best.med.toFixed(2)+" mm","its median letter error"],
+ ["",S.find(s=>s.k==="NDA").full+" / 17","conditions NDA survives in every run (classical only)"],
+ ["",S.find(s=>s.k==="L9W22").runs+" / 255","runs finished by L9W22 on its old base"]
+].map(([c,b,s])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join("");
+const sc=document.getElementById("sc");
+const draw=()=>{const W=sc.clientWidth,H=sc.clientHeight,small=W<520;const m={l:small?44:56,r:small?14:150,t:16,b:44};
+ const x0=8,x1=17.5,y0=1.1,y1=2.6;const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(v-y0)/(y1-y0)*(H-m.t-m.b);
+ let g="";for(let v=8;v<=17;v+=small?2:1){g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--rule)"/><text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${v}</text>`}
+ for(let v=1.2;v<=2.6;v+=0.2){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`}
+ g+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">conditions with all 15 runs completed (of 17) →</text>`;
+ g+=`<text transform="translate(${small?12:16},${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">median letter error, mm (lower = better)</text>`;
+ const LB={N:[1,4],NDF:[-1,14],R21:[1,16],L2W:[1,-2],L2:[1,4],L9W22:[-1,4],L9W22A:[1,4],NDA:[1,-6],NDAWF:[1,16]};
+ for(const s of S.filter(s=>LB[s.k])){const cx=X(s.full),cy=Y(Math.min(s.med,y1)),big=s.k==="L9W22A";let [d,dy]=LB[s.k];if(small&&cx>W-120)d=-1;if(small&&s.k==="NDAWF")dy=36;
+  g+=`<circle class="pt" cx="${cx}" cy="${cy}" r="${big?9:6}" fill="${col[s.t]}" ${big?'stroke="var(--yel)" stroke-width="3"':''}/>`;
+  g+=`<text x="${cx+d*13}" y="${cy+dy}" text-anchor="${d>0?"start":"end"}" font-weight="${big?800:600}">${s.name}</text>`}
+ sc.innerHTML=g};
+const ro=new ResizeObserver(draw);ro.observe(sc);
+const TL=[
+ ["Oct","c","Coupled NMPC (N) beats a decoupled baseline (B) on the original fixed-hover task. Done first, as the plan required."],
+ ["10 Nov","c","Goal widened (Sahil): write whole sentences on the wall, three ways: NMPC, RL, and NMPC + RL. N is precise (1.2 mm) but fails with an unknown payload or slow motors."],
+ ["11 to 20 Nov","l","Pure RL rounds R12 to R21, each fixing the previous round's failure (accuracy, randomisation, payload holding, long sentences, torque margin). R21 becomes the RL reference."],
+ ["12 to 19 Nov","c","Disturbance observer (ND, then NDF with a filter): rescues payload and thrust error, but fails slow motors and the soft wall."],
+ ["19 to 21 Nov","l","Proposal's hybrid: NMPC + 2-channel learned correction (L2), then with wall randomisation (L2W). L2 is no better than the observer; L2W fixes the soft wall. Force-controlled writing added as an option."],
+ ["22 to 25 Nov","l","9-channel correction (L9W), then fine-tuned on motor lag (L9W22): best accuracy, survives most conditions."],
+ ["26 to 27 Nov","f","Final lab-noise table. Take-off fine-tunes R29 and R30 each lose something R21 had. Force metrics added (the proposal's main measure)."],
+ ["28 Nov","c","Questioned our own conclusion. NDA (online motor-lag estimate) completes all 17 conditions, including 3× lag. The 2×2 answer is revised."],
+ ["28 Nov","c","Wall stiffness estimate (NDAW) and the force loop: stiffness ID alone over-presses on stiff walls; with the force loop it is the best classical controller."],
+ ["28 Nov to 1 Dec","h","L9W22 placed on the NDA base without retraining: L9W22's accuracy plus NDA's robustness, all 255 runs."],
+ ["1 Dec","f","Explained the soft-wall scrawl (pen 9 mm deep). Found the letter bug (W drawn as a small U) and fixed it with <code>--sharp</code>."],
+ ["4 Dec","c","Full benchmark rerun on the corrected letters, running on Turing."]];
+const TG={c:"classical",l:"learning",h:"combined",f:"finding"};
+document.getElementById("tl").innerHTML=TL.map(([d,t,s])=>`<li><time>${d}</time><div><span class="tag ${t}">${TG[t]}</span>${s}</div></li>`).join("");
+const heat=document.getElementById("heat");let metric=1;
+const shade=(v,lo,hi)=>{const f=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));return `color-mix(in srgb, var(--lrn) ${Math.round(8+f*62)}%, var(--bg))`};
+const renderHeat=()=>{const lo=metric===1?1.1:0.15,hi=metric===1?5:1;
+ let h=`<thead><tr><th></th>${C.map(c=>`<th class="rot">${CL[c]}</th>`).join("")}<th class="rot">conditions 15/15</th></tr></thead><tbody>`;
+ for(const s of S){h+=`<tr><td class="name">${s.name}</td>`+C.map(c=>{const v=D[s.k][c];if(v[0]===0)return `<td class="x">×</td>`;const x=v[metric];if(x==null)return `<td class="mute">–</td>`;
+   return `<td style="background:${shade(x,lo,hi)}">${metric===1?x.toFixed(1):x.toFixed(2)}${v[0]<15?` <span class="mute">(${v[0]})</span>`:""}</td>`}).join("")+`<td><b>${s.full}</b></td></tr>`}
+ heat.innerHTML=h+"</tbody>"};
+renderHeat();
+const bT=document.getElementById("mT"),bF=document.getElementById("mF");
+const set=m=>{metric=m;bT.setAttribute("aria-pressed",m===1);bF.setAttribute("aria-pressed",m===2);renderHeat()};
+bT.addEventListener("click",()=>set(1));bF.addEventListener("click",()=>set(2));
+}
+</script>
+</body>
+</html>
