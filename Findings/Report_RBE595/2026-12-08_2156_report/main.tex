@@ -38,8 +38,8 @@ observer (0.13~N RMS error on a 0.6~N push). The test task is
 writing: every controller writes five sentences under 20
 model-error conditions, 15 runs each. Plain NMPC is the most
 accurate on its own model (1.1~mm) but completes only 225 of 300
-runs; pure RL completes 255 and fails with motors two and three
-times slower than nominal; NMPC with classical estimation completes 271 and fails
+runs; pure RL completes 275 at 1.6--3.0~mm and fails with motors
+three times slower than nominal; NMPC with classical estimation completes 271 and fails
 on soft walls; adding a wall-stiffness estimate and a force loop
 completes all 300 at 2.2--5.2~mm. NMPC with identified motor lag
 and a learned nine-channel model correction completes all 300
@@ -508,7 +508,8 @@ Secs.~\ref{sec:obs}--\ref{sec:soft}. The learned policies are
 trained in two stages: first with the ideal force signal, then
 fine-tuned on $\hat F$ with measured inputs only
 (Sec.~\ref{sec:retrain}); the headline rows use the fine-tuned
-policies, RL = R32 and the hybrid.
+policies; the RL row is R33, which also receives the identified
+motor lag (Sec.~\ref{sec:rl}).
 
 \section{Results}
 
@@ -601,9 +602,9 @@ finishes the soft walls at 14 and 30~mm and the high-friction
 wall at 5.8~mm. \textbf{Classical estimation} (NDA) completes 271
 runs (18 conditions) at 2.0--4.3~mm, except 7.0~mm on the
 high-friction wall, and fails the soft walls (1 and 0 of 15).
-\textbf{Learning alone} (RL, R32) completes 255 runs (16
-conditions) at 2.3--3.5~mm; it fails lag $\times2$ and $\times3$
-and loses runs at 200~g and in the combination. \textbf{The
+\textbf{Learning alone} (RL, R33) completes 275 runs (17
+conditions) at 1.6--3.0~mm (median 1.9~mm); it fails lag $\times3$
+and loses 5 runs each at 200~g and in the combination. \textbf{The
 hybrid} completes all 300 runs at 1.1--1.7~mm (median 1.3~mm).
 
 The intermediate controllers show
@@ -627,7 +628,7 @@ learning buys a factor of about two in accuracy.
 \caption{No force sensor, 15 runs per cell: mean trace error (mm)
 over completed runs. Green: 15 of 15 completed; yellow: some; red:
 none. NDF: observer; NDA: + lag identification; NDAW+F: + wall
-stiffness and force loop; RL is R32; L9W22: learned correction on
+stiffness and force loop; RL is R33; L9W22: learned correction on
 NDF; Hybrid: learned correction on NDA, fine-tuned on $\hat F$.}
 \label{fig:heatn}
 \end{figure}
@@ -669,12 +670,17 @@ clean training signal, and then fine-tuned from those weights for
 improves the hybrid's correction: median error 1.42 to 1.33~mm,
 lower in 19 of 20 conditions, and the $\times0.2$ wall from 2.59
 to 1.50~mm. It lands harder: 20~\% of its runs exceed 4~N at
-first touch, against 12~\%. The first-stage pure-RL policy (R21)
-also received the pad position computed from the true state, an
-input no real robot has; R32 is fine-tuned with measured inputs
-only. It completes 255 runs instead of 267, at 2.95 instead of
-1.94~mm, and fails both slow-motor conditions; R21 is not used
-in the headline table. Six conditions of the hybrid
+first touch, against 12~\%. For pure RL, fine-tuning hurt. The
+stage-1 policy R21 read the pad position from the true state, an
+input no real robot has; given the measured pad position instead,
+unchanged, it completes 262 runs at 2.03~mm (R21m). R32, fine-tuned
+with measured inputs, completes 255 at 2.95~mm and fails both
+slow-motor conditions. A crossover on the nominal robot locates
+the loss: R21 with the measured pad position writes at 1.95~mm
+(1.83~mm with the true one), R32 with the true pad position at
+2.88~mm, so the fine-tuning, not the noisier input, cost the
+millimetre. R33 (Sec.~\ref{sec:rl}) is fine-tuned from R32 with
+one more input and recovers. Six conditions of the hybrid
 evaluation, run on a shared cluster, were first cut by the
 episode's 400~s wall-clock guard while the nodes were overloaded;
 they were rerun on a dedicated machine and only the reruns are
@@ -693,7 +699,9 @@ Policy & Runs & Error (mm) & Runs $>4$~N\\
 Hybrid, stage 1 & 300 & 1.42 & 12~\%\\
 Hybrid, fine-tuned & 300 & 1.33 & 20~\%\\
 R21, stage 1 (true pad pos.) & 267 & 1.94 & 2~\%\\
+R21m, stage 1 (measured) & 262 & 2.03 & 2~\%\\
 R32, fine-tuned (measured) & 255 & 2.95 & 1~\%\\
+R33, R32 + $\hat\kappa$ input & 275 & 1.92 & 2~\%\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -744,10 +752,12 @@ in $\hat d$ only as a time-varying error the observer lags
 behind.
 
 \subsection{Pure RL}
+\label{sec:rl}
 
-With $\hat F$ and measured inputs, R32 completes 255 of 300 runs
-(16 of 20 conditions) at 2.3--3.5~mm and fails both slow-motor
-conditions (Fig.~\ref{fig:heatn}). In the reference table the
+With $\hat F$ and measured inputs, R33 completes 275 of 300 runs
+(17 of 20 conditions) at 1.6--3.0~mm, including both lag
+$\times2$ conditions, and fails lag $\times3$
+(Fig.~\ref{fig:heatn}). In the reference table the
 stage-1 policy R21 completes 13 of 17 conditions, keeps 0.3--0.4~N force error
 everywhere and writes the soft wall (1.7~mm). It is 1.6 times
 less accurate than N nominally (1.9~mm), completes only 7 of 15
@@ -757,10 +767,10 @@ $\times3$. Widening the randomization (R22) bought lag robustness
 at a cost of 0.6~mm and all 200~g runs.
 
 Why does a learned controller fail at all? Three reasons, each
-visible in the tables. (i) \emph{Training range:} lag was
-randomized up to $\times2$ and thrust down to 0.88; R32 fails at
-lag $\times2$, the edge of that range, and at $\times3$, outside
-it. R22, trained up to
+visible in the tables. (i) \emph{Training range:} for R21 and R32,
+lag was randomized up to $\times2$ and thrust down to 0.88; R32
+fails at lag $\times2$, the edge of that range, and at $\times3$,
+outside it. R22, trained up to
 $\times2.5$, completes every lag $\times2$ run but still fails
 $\times3$, which is outside its range too. The
 policy interpolates between the robots it has seen; it has no
@@ -772,9 +782,17 @@ nominal motor time constant, which cannot separate a slow motor
 from a gust; Eq.~\eqref{eq:lag} uses 2~s of rotor data. R21, which
 still received the true pad position, completed 13 of 15 runs at
 lag $\times2$; R32, without it, completes none. To test (iii) with
-(i), R33 is R32 with the identified lag $\hat\kappa$ of
-Eq.~\eqref{eq:lag} as one extra input and lag randomized up to
-$\times3.5$; it is in training and not yet evaluated.
+(i), R33 is R32 fine-tuned for 8~M steps with the identified lag
+$\hat\kappa$ of Eq.~\eqref{eq:lag} as one extra input and lag
+randomized up to $\times3.5$. It completes 15 of 15 at lag
+$\times2$ and improves the median from 2.95 to 1.92~mm, but
+still completes none at lag $\times3$, which is now inside its
+training range. Two changes were made at once, so this does not
+separate (i) from (iii). The remaining failure fits (ii): its
+training return fell from 21.2 to 18.2 per step and its episodes
+shortened over the last 3.5~M steps, so the hard robots it was
+now given were not mastered. NDA completes lag $\times3$, so the
+case is not unsolvable.
 
 \subsection{Learned correction: channels, not tuning}
 
@@ -853,7 +871,7 @@ with $\hat\kappa$.
 The median peak force of a run is 0.9--1.7~N for every
 controller (Fig.~\ref{fig:peak}), but the hybrid exceeds the
 4~N limit of the NMPC in 20~\% of its runs and L9W22 in 17~\%
-(N 8~\%, NDF 6~\%, NDA 4~\%, NDAW+F 2~\%, RL 1~\%), with a worst
+(N 8~\%, NDF 6~\%, NDA 4~\%, NDAW+F 2~\%, RL 2~\%), with a worst
 case of 13.6~N for the hybrid on the $\times6$ wall. Fine-tuning
 on $\hat F$ raised the share from 12~\% to 20~\% while lowering
 the error. The learned
@@ -960,8 +978,9 @@ word, N 1.6~mm and hybrid 1.3~mm, wall found within 0.5~mm).
 \textbf{Learned policies.} Both policies are trained in two
 stages, first on the ideal force signal and then on $\hat F$
 (Sec.~\ref{sec:retrain}); training directly on $\hat F$ was not
-tried. Pure RL fails at and beyond the edge of its training
-range of motor lag; a pure-RL policy retrained on a faster
+tried. Fine-tuning helped the hybrid but hurt pure RL (R32)
+until the lag input was added (R33), which still fails lag
+$\times3$ inside its training range; a pure-RL policy retrained on a faster
 estimate ($K_c=30$~s$^{-1}$) was no better than R21 in screening
 runs.
 

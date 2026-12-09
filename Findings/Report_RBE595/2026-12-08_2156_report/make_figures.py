@@ -1,5 +1,5 @@
 """Figures for the RBE595 report, no-force-sensor revision (2026-12-08 21:56; first version 2026-12-04 15:30).  The first six figures are the with-sensor study, the rest read
-Code/results/am3_write/bench/*_nofs_*.json (RL = R32 and Hybrid = HYBr, the policies fine-tuned on F-hat) and include a controller only when all 20 of its conditions are finished. Column width 3.5 in, 8 pt text. Data: Code/results/am3_write/2026-12-01_1943_final_table_lab.json."""
+Code/results/am3_write/bench/*_nofs_*.json (RL = R33 and Hybrid = HYBr, the policies fine-tuned on F-hat) and include a controller only when all 20 of its conditions are finished. Column width 3.5 in, 8 pt text. Data: Code/results/am3_write/2026-12-01_1943_final_table_lab.json."""
 import json, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -104,8 +104,8 @@ def nofs(c, pre="2026-12-08_1838_nofs_"):
         d = json.load(open(f)); s = d["summary"]; out[k] = dict(completed=s["completed"], rms_mm=s["trace_rms_mean"], peak=[r["F_peak_N"] for r in d["rows"] if r["completed"]])
     return out
 # (bench name, label, ideal-sensor counterpart or None); RL and Hybrid are the policies fine-tuned on F-hat
-ALL = [("N", "N", "N"), ("NDF", "NDF", "NDF"), ("NDA", "NDA", "NDA"), ("NDAWF", "NDAW+F", "NDAWF"), ("R32", "RL", None), ("L2", "L2", "L2"), ("L2W", "L2W", "L2W"), ("L9W22", "L9W22", "L9W22"), ("HYBr", "Hybrid", "L9W22A")]
-PRE = {"R32": "2026-12-08_2302_nofs_", "HYBr": "2026-12-08_2242_nofs_"}
+ALL = [("N", "N", "N"), ("NDF", "NDF", "NDF"), ("NDA", "NDA", "NDA"), ("NDAWF", "NDAW+F", "NDAWF"), ("R33", "RL", None), ("L2", "L2", "L2"), ("L2W", "L2W", "L2W"), ("L9W22", "L9W22", "L9W22"), ("HYBr", "Hybrid", "L9W22A")]
+PRE = {"R33": "2026-12-09_0701_nofs_", "HYBr": "2026-12-08_2242_nofs_"}
 S = {c: nofs(c, *([PRE[c]] if c in PRE else [])) for c, _, _ in ALL}; HAVE = [(c, n, o) for c, n, o in ALL if S[c]]; print("no-sensor table has:", [c for c, _, _ in HAVE])
 
 # 7 heat map without the force sensor

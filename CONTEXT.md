@@ -1,6 +1,6 @@
 # CONTEXT.md — start here (people and AI agents)
 
-Last updated: **2026-12-09 07:00 EST** (Sahil + Claude). Branch: **`payload-swing`**; all recent work is there, and `main` is old.
+Last updated: **2026-12-09 09:40 EST** (Sahil + Claude). Branch: **`payload-swing`**; all recent work is there, and `main` is old.
 
 This file is the short, current picture. Read it first, then `CLAUDE.md` (rules), then the files it points to.
 `SESSION_CONTEXT.md` is the long chronological log; use it only for history.
@@ -8,6 +8,8 @@ This file is the short, current picture. Read it first, then `CLAUDE.md` (rules)
 ---
 
 ## 0. Latest (2026-12-09 07:00 EST) [optimal]
+
+**09:40 update.** Deck is now `Presentations/2026-12-09_0854_TACT_RBE595_Final.pptx` (story order, 21 slides, builder `2026-12-09_0854_tact_build.py`, notes `2026-12-09_0854_TACT_{speaking,detailed}_notes.md`). RL row is **R33** (R32 + identified motor lag input, lag to 3.5x): 275/300, 1.92 mm, lag x2 15/15, lag x3 0/15 (`bench/2026-12-09_0701_nofs_R33*`). R21m = R21 weights with measured pad position: 262/300, 2.03 mm (`bench/2026-12-09_0851_nofs_R21m*`). Crossover (`bench/2026-12-09_0840_xover_*`): R21 measured 1.95 mm vs R32 true-pad 2.88 mm, so the R32 fine-tune caused its drop. Report and figures use R33 and HYBr.
 
 Headline is now **no force sensor at the pen**: contact force from the arm joints with a momentum observer (`Code/ocrl/am3_sensorless.py`, variant `mo_joint_k10`). Final no-sensor table, 20 conditions x 15 runs, `Code/results/am3_write/bench/2026-12-08_1838_nofs_*` (and `2026-12-08_2242_nofs_HYBr*`, `2026-12-08_2302_nofs_R32*`):
 
