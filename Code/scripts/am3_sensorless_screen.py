@@ -10,7 +10,9 @@ RL = os.path.join(HERE, "..", "results", "am3_rl")
 CTRL = dict(N=("N", None), NDF=("NDF:0.5", None), NDA=("NDA", None), NDAWF=("NDAW", 0.6), R21=(os.path.join(HERE, "..", "checkpoints", "R21_write15drjt_fromR19_s0", "model_final.zip"), None),
             HYB=("NDAL:" + os.path.join(RL, "2026-11-23_1827_L9W_lag22_lab_fromL9W_s0", "model_final.zip"), None),
             HYBr=("NDAL:" + os.path.join(RL, "2026-12-08_1737_L9W22_nofs_mo_joint_k10_fromL9W22_s0", "model_final.zip"), None),          # hybrid policy retrained on the joint force estimate
-            R32=(os.path.join(RL, "2026-12-08_2038_R32_nofs_k10_measobs_lab_fromR21_s0", "model_final.zip"), None))                    # pure RL retrained on the estimate, measured observations only
+            R32=(os.path.join(RL, "2026-12-08_2038_R32_nofs_k10_measobs_lab_fromR21_s0", "model_final.zip"), None),                     # pure RL retrained on the estimate, measured observations only
+            R21m=(os.path.join(RL, "2026-12-09_0851_R21m_measobs_eval", "model_final.zip"), None),
+            R33=(os.path.join(RL, "2026-12-09_0701_R33_lagobs_nofs_k10_measobs_lab_fromR32_s0", "model_final.zip"), None))          # R32 + identified motor lag as input, lag randomised to 3.5x                      # R21 weights unchanged, pen position from the measured state
 KEYS = ("wall_found_mm", "touches", "completed", "abort", "strokes", "trace_rms_mm", "contact", "drag", "F_mean_N", "F_rms_err_N", "F_peak_N", "contact_losses", "Fhat_rms_err_N", "Fhat_bias_contact_N", "recoveries", "wall_s")
 
 
