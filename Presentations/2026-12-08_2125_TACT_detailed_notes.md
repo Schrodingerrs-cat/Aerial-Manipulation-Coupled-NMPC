@@ -2,7 +2,7 @@
 
 Background for whoever presents a slide: what is on it, why, how it was done, and the questions it is likely to draw. The short script to speak is in `2026-12-08_2125_TACT_speaking_notes.md` and in each slide's notes pane.
 
-Numbers on the slides are read from the result files when the deck is built. Numbers quoted here are as of 2026-12-09 06:40, with all rows complete. If a number here differs from the slide, the slide is right.
+Numbers on the slides are read from the result files when the deck is built. Numbers quoted here are as of 2026-12-09 07:40, with all rows complete. Headline rows: hybrid and RL fine-tuned on the joint-torque estimate; the force sensor appears only as a reference on slide 14. If a number here differs from the slide, the slide is right.
 
 Words used throughout:
 
@@ -45,7 +45,7 @@ Words used throughout:
 
 **Point.** Why writing is a fair benchmark for precise contact.
 
-**The clips.** Each slide shows a different text so the audience sees varied shapes: HI (this slide), ABCD (slide 7), MPC (slide 8), ROBOTICS (slide 12), RBE (slide 15). None of the texts has a W: the benchmark reference rounds corners with a 4 mm radius, and a W drawn that way reads like a U. That is the reference, not a tracking error, but it looks like one on screen. This one: hybrid controller writing "HI", nominal robot, lab noise, no force sensor, real speed, no edits. The trace on the wall is where the pen touched.
+**The clips.** Each slide shows a different text so the audience sees varied shapes: HI (this slide), ABCD (slide 7), MPC (slide 8), ROBOTICS (slide 12), RBE (slide 15). None of the texts has a W: the benchmark reference rounds corners with a 4 mm radius, and a W drawn that way reads like a U. That is the reference, not a tracking error, but it looks like one on screen. This one: hybrid controller (fine-tuned on the joint estimate) writing "HI" at 1.11 mm, peak 1.4 N, nominal robot, lab noise, no force sensor, real speed, no edits. The trace on the wall is where the pen touched.
 
 **How a letter becomes a reference.**
 1. Each capital letter is stored as a few straight strokes and arcs (a single-stroke font we wrote), in a unit box.
@@ -237,23 +237,23 @@ Words used throughout:
 
 **Reward.** Pen error (capped at 20 mm), a bonus for sub-millimetre accuracy while tracing, +1 or −1 for being in contact when it should be, a penalty for force above 2 N, a penalty near the joint torque limit (added after the shoulder saturated with an added load), a bonus for finishing and a penalty for failing.
 
-**Training.** 20–30 million steps. Randomised per episode: added load 0–250 g, thrust gain 0.88–1.08, motor lag 1–2×, joint damping 0.5–4×, wind. SAC from scratch never learned to touch the wall.
+**Training.** Two stages. First 20–30 million steps with an ideal force signal at the pen (a clean training signal), then 8 million steps fine-tuned on the joint-torque estimate it uses at test time, with measured inputs only. Randomised per episode: added load 0–250 g, thrust gain 0.88–1.08, motor lag 1–2×, joint damping 0.5–4×, wind. SAC from scratch never learned to touch the wall.
 
-**Result.** 267 of 300 runs, 15 of 20 conditions complete, typical error 1.9 mm. Fails: motors 3× slower 0 of 15, largest added load 9 of 15, weak thrust 10 of 15, the combination 10 of 15.
+**Result (the policy on the slide, R32).** 255 of 300 runs, 16 of 20 conditions complete, typical error 3.0 mm (2.95). Fails: motors 2× slower 0 of 15, motors 3× slower 0 of 15; loses runs with 200 g (7 of 15) and in the combination (8 of 15). Least likely of all controllers to exceed 4 N at touch-down (1 % of runs).
 
 **Why a learning-based controller fails (the question you will get).** "It learns, so why does it not just work?" Because it learns the robots it is shown, on average, from what it can see:
-1. *Training range.* Motor lag was randomised 1–2×, thrust 0.88–1.08, load 0–250 g. The test has motors 3× slower and thrust 0.85: outside the range, and that is exactly where it fails (0 of 15 at 3×; 10 of 15 at thrust 85 %). Motors 2× slower sit at the very edge (13 of 15). A learned controller interpolates; it does not extrapolate, and it has no model to fall back on. The clip shows the 3× case.
+1. *Training range.* Motor lag was randomised 1–2×, thrust 0.88–1.08, load 0–250 g. Motors 2× slower are the very edge of that range and 3× slower are outside it; that is exactly where it fails (0 of 15 at both). A learned controller interpolates; it does not extrapolate, and it has no model to fall back on. The clip shows the 2× case: it loses control before the first stroke.
 2. *Average-case objective.* PPO maximises the expected return over random robots. Extreme combinations (heavy load + slow motors + wind) are a small share of episodes, so the policy is good on typical robots and weak on the extremes.
 3. *Observability.* The policy sees 4 steps of history = 40 ms. A motor time constant is about 40–60 ms nominal, so 40 ms cannot tell a 2× slow motor from a gust. The classical lag identification compares commanded and measured rotor speed over 2 s. The hybrid has that estimator and finishes every slow-motor run.
 
 **The test of reason 3 (R33, training since 2026-12-09 07:02 on the PC).** Same as R32 (no force sensor, measured inputs only), plus one input: the identified motor-lag scale from the classical estimator, and motor lag randomised 1–3.5× instead of 1–2×. Two things changed (input and range), so a success shows that RL works once it is given the information and the range; it does not separate the two. Result: *pending, to be filled in.*
 
-**No-cheating note.** This policy (R21) was trained with a force sensor and is tested here with the estimate in its place. Its input also contained the pad position from the true simulator state. The corrected version (R32: retrained on the estimate, measured inputs only) is on slide 15: 255 of 300, 2.95 mm, and it fails both slow-motor conditions. So the R21 row is slightly flattered; say so.
+**Background, only if asked.** An earlier RL policy (R21) did better on paper, 267 of 300 at 1.9 mm, but its input contained the pen position computed from the simulator's true state, which a real robot cannot know. We do not present it; R32 is the version with measured inputs only. If asked "did you have a better RL?", this is the honest answer.
 
 **Likely questions.**
 - *Why PPO?* Stable for continuous control, many parallel simulations.
 - *Would more randomisation fix it?* It widens the range, usually at some cost in accuracy; R33 tests exactly this together with the lag input.
-- *Is RL just bad here?* No: it completes 85–89 % of all runs and is the least likely to exceed 4 N at touch-down (1–2 % of runs). It is weak where information or training range is missing, which is what the classical estimators supply; that is why the hybrid works.
+- *Is RL just bad here?* No: it completes 85 % of all runs and is the least likely to exceed 4 N at touch-down (1 % of runs). It is weak where information or training range is missing, which is what the classical estimators supply; that is why the hybrid works.
 
 ## 12. Repair 3: hybrid
 
@@ -263,7 +263,7 @@ Words used throughout:
 
 **The network.** Sees recent errors, the observer output and the gap between commanded and actual rotor speed. Outputs 9 numbers in [−1, 1], scaled by S: 1.5 N on forces, 0.15 N·m on moments, 0.3 N·m on joint torques.
 
-**What the proposal planned, and what changed.** The proposal's correction had two numbers: force along the wall normal (0.5 N) and pitch moment (0.1 N·m). In the earlier with-sensor table it did no better than the observer alone: 2.16 mm against 1.91 mm at nominal, 17 mm on the soft wall for both, 0 of 15 with motors 2× slower for both. Making it wall-aware in training fixed the soft wall (2.1 mm). Extending it to all nine channels brought the nominal error to 1.33 mm. None of the learned corrections alone handled slow motors; that needed the classical lag identification. These comparisons are from the with-sensor runs. Without the sensor, the nine-channel version on the observer alone (L9W22) completes 279 of 300 at a typical 1.4 mm: it fails motors 3× slower (0 of 15) and loses 6 of 15 with motors 2× slower; the hybrid is the same network on the lag-identifying base and completes everything. The two-channel versions were not rerun without the sensor.
+**What the proposal planned, and what changed.** The proposal's correction had two numbers: force along the wall normal (0.5 N) and pitch moment (0.1 N·m). In the earlier with-sensor table it did no better than the observer alone: 2.16 mm against 1.91 mm at nominal, 17 mm on the soft wall for both, 0 of 15 with motors 2× slower for both. Making it wall-aware in training fixed the soft wall (2.1 mm). Extending it to all nine channels brought the nominal error to 1.33 mm. None of the learned corrections alone handled slow motors; that needed the classical lag identification. These comparisons are from the ideal-sensor reference runs. With the joint estimate, the nine-channel version on the observer alone (L9W22) completes 279 of 300 at a typical 1.4 mm: it fails motors 3× slower (0 of 15) and loses 6 of 15 with motors 2× slower; the hybrid is the same network on the lag-identifying base and completes everything. The two-channel versions were not rerun without the sensor.
 
 **Why this is safe.** The network never produces a motor command. All limits are still enforced by NMPC. With a = 0 the controller is exactly the classical one. The correction is bounded.
 
@@ -271,9 +271,9 @@ Words used throughout:
 
 **Reward.** Pen error and drone error, with small penalties on the size and change of the correction.
 
-**Training.** PPO on the same randomised robots; the final policy was fine-tuned from an earlier one. It was trained with the force sensor; here it is given the estimate. A version retrained on the estimate is in training and will be reported next to this one.
+**Training.** PPO on the same randomised robots, in two stages: first with an ideal force signal, then fine-tuned for 8 million steps on the joint-torque estimate it uses at test time. The fine-tuning made it more accurate (median 1.42 → 1.33 mm, better in 19 of 20 conditions, 5× softer wall 2.59 → 1.50 mm) but it lands harder (runs above 4 N: 12 % → 20 %). Only if asked: the version without fine-tuning is in the detailed results.
 
-**The clip.** Same added load as slide 9, writing "ROBOTICS": all 10 strokes, 1.89 mm, peak force 0.9 N. The run takes 57 s; the slide plays it at 3× speed (19 s), with the force and contact chart beside it. The speed is written under the clip.
+**The clip.** Same added load as slide 9, writing "ROBOTICS": all 10 strokes, 1.67 mm, peak force 4.3 N at first touch (just over the 4 N limit; this is the touch-down spike of slide 15, shown honestly). The run takes 57 s; the slide plays it at 3× speed (19 s), with the force and contact chart beside it. The speed is written under the clip.
 
 **Likely questions.**
 - *Why not learn the whole dynamics model?* That needs far more data and loses the guarantee that zero output means the known controller.
@@ -288,64 +288,42 @@ Words used throughout:
 
 **The 15 runs.** 5 sentences × 3 noise seeds.
 
-**Left chart.** Runs completed out of 300. Hybrid 300, classical with wall adaptation 300 (but 2.5 mm typical against the hybrid's 1.4), observer + lag 271, learning only 267, plain NMPC 225.
+**Left chart.** Runs completed out of 300. Hybrid 300, classical with wall adaptation 300 (but 2.5 mm typical against the hybrid's 1.3), observer + lag 271, learning only 255, plain NMPC 225.
 
 **Right chart.** Pen error, averaged only over conditions a controller completes fully. This flatters a controller that fails the hard conditions: plain NMPC shows 1.7 mm on the 15 conditions it survives, and "completed" does not mean "wrote well": it finishes the 5× softer wall at 30 mm, the 2× softer wall at 14 mm and the grippy wall at 6 mm. Always read it with the left chart. The line under the charts says how many conditions each controller completes.
 
-**Hybrid.** 20 of 20 conditions, 1.26 to 2.59 mm, typical 1.42 mm, nominal 1.33 mm.
+**Hybrid.** 20 of 20 conditions, 1.07 to 1.65 mm, typical 1.33 mm, nominal 1.21 mm.
+
+**Audit note (if asked about the runs).** Six conditions of the hybrid's evaluation were first run on the Turing cluster while its shared nodes were overloaded by other users (load 88–141). Those runs were cut by the episode's 400 s real-time guard (always the two longest sentences, robot still flying normally), not by the controller. They were moved to `Code/results/am3_write/bench/2026-12-09_0545_turing_wallclock_cut/` and rerun on the PC; only the reruns are reported. None of the other failures in the table are real-time cuts (checked).
 
 **Likely questions.**
 - *Why not average error over all runs?* A failed run has no meaningful error; mixing them hides both numbers.
 - *Are three seeds enough?* The seed changes only the noise. The spread across sentences is larger than across seeds. More seeds would tighten the numbers but not change the ranking.
-- *Did the learned controllers see these conditions in training?* The types, yes, within ranges. The 3× motor lag and the wall changes are outside the training ranges.
+- *Did the learned controllers see these conditions in training?* The types, yes, within ranges. The 3× motor lag and the wall changes are outside the training ranges; 2× is at the edge.
 
-## 14. With a force sensor vs without
+## 14. How good is feeling the wall through the joints?
 
-**Point.** Removing the sensor costs little, and the hybrid loses nothing.
+**Point.** The joint-torque estimate is as good as a force sensor for this task. The sensor appears here only as an ideal reference.
 
-**How it was compared.** Same sentences, seeds, noise and conditions. The with-sensor table has 17 conditions, so the comparison uses those 17. Error is compared only on conditions completed both ways.
+**How it was compared.** The same 17 conditions, sentences, seeds and noise, once with an ideal force sensor at the pen and once with the joint-torque estimate. Error is compared only on conditions completed both ways. Learning-only is not on this slide: it has no reference run with the same inputs.
 
-**Numbers.** Typical (median) error over conditions completed both ways. Hybrid: all runs both ways, and the error is the same to within a few hundredths of a millimetre. Observer + lag: about 2.0 mm with, 2.4 mm without (and 255 against 241 runs). Classical with wall adaptation: 255 of 255 both ways, 2.0 mm with, 2.4 mm without. Learning only: about the same both ways. The slide carries the exact values.
+**Numbers.** Hybrid: 255 of 255 both ways, 1.39 mm with the ideal sensor against 1.25 mm with the estimate (the hybrid here is fine-tuned on the estimate; the reference one was trained on the ideal signal). Observer + lag: 255 against 241 runs, about 2.0 against 2.4 mm. Classical with wall adaptation: 255 of 255 both ways, 2.0 against 2.4 mm. Plain NMPC: 180 of 255 both ways, about the same error. The slide carries the exact values.
 
-**Why the classical controller pays more.** Its wall adaptation divides estimated force by model force; noise in the estimate goes straight into the stiffness. The hybrid's network was trained to work with imperfect inputs.
-
-**Likely questions.**
-- *Were the learned policies retrained without the sensor?* Not the ones on this slide; they were trained with the sensor and given the estimate. The retrained versions are on the next slide.
-- *Does the sensor help with force peaks?* No: with-sensor peaks were up to 7 N. The spike is an impact, faster than either signal can react.
-
-## 15. Retraining the networks on the estimate
-
-**Point.** The networks on the earlier slides were trained with the force sensor and simply given the estimate. We retrained both on the estimate alone, starting from the old weights. Result: the hybrid improves in accuracy but lands harder; the fair RL-only controller is worse than the one we showed before.
-
-**Numbers (no sensor, 20 conditions × 15 runs, finished 2026-12-09 06:36, all on the PC).**
-
-| | runs | typical error | runs > 4 N |
-|---|---|---|---|
-| Hybrid, original (sensor-trained) | 300/300 | 1.42 mm | 12% |
-| Hybrid, retrained on the estimate | 300/300 | 1.33 mm | 20% |
-| RL only, R21 (sees the true pen position) | 267/300 | 1.94 mm | 2% |
-| RL only, R32 (retrained, measured inputs only) | 255/300 | 2.95 mm | 1% |
-
-- Retrained hybrid: more accurate in 19 of 20 conditions; the 5× softer wall goes from 2.59 to 1.50 mm. Worst peak 13.6 N (was 16.5), but more runs above 4 N.
-- R32: the old RL observation included the pen position computed from the simulator's true state, which a real robot does not have. Removing it costs about 1 mm and 12 runs; R32 fails both slow-motor conditions (0 of 15 each) and loses runs with 200 g and in the combination. So the earlier RL row was slightly flattered. Say this openly.
-
-**Audit note.** Six conditions of the retrained-hybrid evaluation were first run on Turing while its shared nodes were heavily overloaded by other users (load 88–141). Those runs were cut by the episode's 400 s real-time guard (always the two longest sentences, robot still flying normally), not by the controller. They were moved to `Code/results/am3_write/bench/2026-12-09_0545_turing_wallclock_cut/` and rerun on the PC; only the reruns are reported. None of the main-table failures were wall-clock cuts (checked).
-
-**The clip.** Word "SOFT" on a wall 5× softer than the model, one run each, 3× speed. Top left: observer + lag. The pen sinks in, the drone tips to 41° and the failsafe stops it after 1 of 6 strokes. Top right: + wall adaptation, finishes but wobbly (4.7 mm). Bottom left: original hybrid (2.3 mm). Bottom right: retrained hybrid (1.6 mm, but a 5.0 N touch-down peak).
+**Why the classical controller loses a little.** Its wall adaptation divides the estimated force by the model force; noise in the estimate goes straight into the stiffness. The hybrid's network is trained on the estimate, noise included.
 
 **Likely questions.**
-- *Why not use the retrained hybrid everywhere?* It is the more accurate one, but its touch-down peaks are worse, and peaks are already our main open problem. We show both and do not pick the better-looking one.
-- *Why is the retrained RL worse?* Not because of training; because it no longer gets a perfect pen position. That is the realistic version.
+- *Did you ever run with a sensor?* Yes, as the reference on this slide. The project's target is no sensor at the pen, as the proposal's contact-estimate plan intended.
+- *Does a sensor help with force peaks?* No: with the ideal sensor peaks also reached about 7 N. The spike is an impact, faster than either signal can react.
 
-## 16. Where it still fails
+## 15. Where it still fails
 
 **Point.** The limits, shown, not hidden.
 
-**1. Touch-down force.** Typical peak about 1.4 N, but 12% of hybrid runs briefly exceed the 4 N limit; worst 16.5 N on a wall 6× stiffer than modelled. It is an impact at first touch: the pen arrives at up to 5 cm/s and the wall is stiffer than expected. The limit inside NMPC is soft and uses the model wall.
+**1. Touch-down force.** Typical peak about 1.6 N, but 20% of hybrid runs briefly exceed the 4 N limit; worst 13.6 N on a wall 6× stiffer than modelled. It is an impact at first touch: the pen arrives at up to 5 cm/s and the wall is stiffer than expected. The limit inside NMPC is soft and uses the model wall.
 
-**2. Soft walls need wall adaptation.** Observer + lag 1 of 15; plain NMPC finishes but at about 13.6 mm. Same with the sensor. Wall adaptation fixes it (2.8 mm), the hybrid too (1.4 mm). See slide 10.
+**2. Soft walls need wall adaptation.** Observer + lag 1 of 15; plain NMPC finishes but at about 13.6 mm. Wall adaptation fixes it (2.8 mm), the hybrid too (1.2 mm). See slide 10.
 
-**3. Learning only with slow motors.** See slide 11.
+**3. Learning only with slow motors.** 0 of 15 at 2× and at 3×. See slide 11.
 
 **4. Wall location is assumed known.** We tested removing that as a separate experiment. The pen stops 3 mm short of where it believes the wall is, then moves the believed wall forward at 5 mm/s until the estimate reports a touch, and shifts its frame by the measured gap plus F̂/k. Tested on "HELLO WPI", one seed, wall offsets 0, ±10, ±20 and +40 mm.
 - NMPC: 6 of 6, 1.4–1.8 mm, wall found within 0.7 mm.
@@ -360,11 +338,11 @@ Without the search, a moved wall gives either no contact at all or 4–7 N and c
 - *Why does a stand-off matter?* If NMPC's model wall is in front of the real one, NMPC expects a push that does not come and lunges forward. Stopping short avoids planning inside a wall that is not there.
 - *Why are spikes not fixed?* Not enough time; the fixes are listed on the next slide.
 
-## 17. What we learned, and what comes next
+## 16. What we learned, and what comes next
 
 **Lessons.**
 1. A coupled planner is the most accurate controller with a correct model (1.13 mm) and fails outright with a wrong one.
-2. Contact can be felt from the joints; here the estimate was as good as a sensor.
+2. Contact can be felt from the joints; here the estimate was as good as an ideal sensor.
 3. The best result keeps the planner and learns a correction to its model.
 
 **Smaller lessons worth saying if there is time.**

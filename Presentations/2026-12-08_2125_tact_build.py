@@ -19,18 +19,22 @@ NAME = "TACT"; FULL = "Torque-based Aerial Contact Tracking"
 A = os.path.join(HERE, "2026-12-08_2125_tact_assets") + "/"; os.makedirs(A, exist_ok=True)
 MEDIA = os.path.join(REPO, "Media_results"); BENCH = os.path.join(REPO, "Code", "results", "am3_write", "bench")
 STAMP = "2026-12-08_1838_nofs_"
+HYB_HI, HYB_ROB = "2026-12-09_0719_deck_HYBr_hi", "2026-12-09_0719_deck_HYBr_load_robotics"
 CASES17 = ["nominal", "payload100g", "payload200g", "motor_slow", "motor_lag15", "motor_lag3", "kf90", "kf85", "damping3x", "gust_y", "wind_sine", "wall_soft", "wall_stiff", "wall_slippery", "wall_grippy", "approach_fast", "combo"]
 CASES20 = CASES17 + ["wall_k02", "wall_k6", "wall_k10"]
-CTRL = [("N", "NMPC", "N"), ("NDA", "Classical: observer + lag", "NDA"), ("NDAWF", "Classical + wall adapt.", "NDAWF"), ("R21", "Learning only (RL)", "R21"), ("HYB", "Hybrid", "L9W22A")]          # (new bench key, label, key in the with-sensor table)
+RL_BENCH = "2026-12-08_2302_nofs_R32"          # pure RL row: R32, fine-tuned on the joint estimate, measured inputs only (R21 also read the true pad position)
+CTRL = [("N", "NMPC", "N", STAMP + "N"), ("NDA", "Classical: observer + lag", "NDA", STAMP + "NDA"), ("NDAWF", "Classical + wall adapt.", "NDAWF", STAMP + "NDAWF"),
+        ("RL", "Learning only (RL)", None, RL_BENCH), ("HYB", "Hybrid", "L9W22A", "2026-12-08_2242_nofs_HYBr")]          # (key, label, key in the ideal-sensor reference table or None, result files); hybrid: fine-tuned on the joint estimate
+REF = [c for c in CTRL if c[2]]          # rows that also have an ideal-force-sensor reference run
 
 
 # ------------------------------------------------------------------------------------------------ results
 def load():
     R = {}
-    for key, _, _ in CTRL:
+    for key, _, _, bench in CTRL:
         R[key] = {}
         for c in CASES20:
-            f = os.path.join(BENCH, f"{STAMP}{key}_lab{'' if c == 'nominal' else '_' + c}.json")
+            f = os.path.join(BENCH, f"{bench}_lab{'' if c == 'nominal' else '_' + c}.json")
             if os.path.exists(f):
                 d = json.load(open(f)); s = d["summary"]; R[key][c] = dict(ok=s["completed"], n=s["n"], rms=s["trace_rms_mean"], peak=s["F_peak_max"], rows=d["rows"])
     S = json.load(open(os.path.join(REPO, "Code", "results", "am3_write", "2026-12-01_1943_final_table_lab.json")))
@@ -39,21 +43,15 @@ def load():
 
 def stats(R, S):
     out = {}
-    for key, _, sk in CTRL:
+    for key, _, sk, _ in CTRL:
         r = R[key]; done = len(r); ok = sum(v["ok"] for v in r.values()); n = sum(v["n"] for v in r.values())
         full = [v["rms"] for v in r.values() if v["ok"] == v["n"]]
         c17 = [c for c in CASES17 if c in r]                                           # sensor comparison: only the 17 conditions both tables have
         out[key] = dict(cells=done, ok=ok, n=n, full=len(full), med=statistics.median(full) if full else None, lo=min(full) if full else None, hi=max(full) if full else None,
-                        ok17=sum(r[c]["ok"] for c in c17), n17=sum(r[c]["n"] for c in c17), s_ok17=sum(S[sk][c]["completed"] for c in c17), s_n17=sum(S[sk][c]["n"] for c in c17),
-                        both=[(S[sk][c]["rms_mm"], r[c]["rms"]) for c in c17 if r[c]["ok"] == r[c]["n"] and S[sk][c]["completed"] == S[sk][c]["n"]], complete=done == len(CASES20))
+                        ok17=sum(r[c]["ok"] for c in c17), n17=sum(r[c]["n"] for c in c17), complete=done == len(CASES20))
+        if sk: out[key].update(s_ok17=sum(S[sk][c]["completed"] for c in c17), s_n17=sum(S[sk][c]["n"] for c in c17),
+                               both=[(S[sk][c]["rms_mm"], r[c]["rms"]) for c in c17 if r[c]["ok"] == r[c]["n"] and S[sk][c]["completed"] == S[sk][c]["n"]])
     return out
-
-
-def retrained(bench_name):
-    """Summary of one retrained policy's 20-condition table (2026-12-08 runs, PC): runs completed, median error over fully completed conditions, share of runs above 4 N."""
-    D = [json.load(open(os.path.join(BENCH, f"{bench_name}_lab{'' if c == 'nominal' else '_' + c}.json"))) for c in CASES20]
-    pk = [r["F_peak_N"] for d in D for r in d["rows"] if r["completed"]]; full = [d["summary"]["trace_rms_mean"] for d in D if d["summary"]["completed"] == d["summary"]["n"]]
-    return dict(ok=sum(d["summary"]["completed"] for d in D), n=sum(d["summary"]["n"] for d in D), med=statistics.median(full), over=100 * sum(p > 4 for p in pk) / len(pk))
 
 
 def cell(R, key, c, what="rms"):
@@ -115,11 +113,10 @@ def eq(sl, x, y, w, s, size=19): box(sl, x, y, w, 0.62, fill=LBLUE); text(sl, x 
 
 # ------------------------------------------------------------------------------------------------ deck
 def build():
-    R, S = load(); st = stats(R, S); N, C, L, H, W = st["N"], st["NDA"], st["R21"], st["HYB"], st["NDAWF"]; SP = []          # SP: speaking notes per slide
+    R, S = load(); st = stats(R, S); N, C, L, H, W = st["N"], st["NDA"], st["RL"], st["HYB"], st["NDAWF"]; SP = []          # SP: speaking notes per slide
     # a different text on each slide: HI, ABCD, MPC, ROBOTICS, RBE (no W: with the benchmark's rounded corners a W reads like a U) (the two failure clips end before the first stroke)
-    for tag, name, out, crop, ps in [("2026-12-08_2137_deck_HYB_hi", "HYB", "hyb_hi", "iso", 0.9), ("2026-12-08_2137_deck_N_abcd", "N", "n_nominal", "chart", 0.9), ("2026-12-08_2137_deck_N_mpc", "N", "n_chart", "chart", 0.9), ("2026-12-08_2120_deck_N_load", "N", "n_load", "iso", 0.6),
-                                     ("2026-12-08_2137_deck_HYB_load_robotics", "HYB", "hyb_load", "chart", 0.9), ("2026-12-08_2120_deck_RL_lag3", "R21", "rl_lag3", "iso", 0.6), ("2026-12-09_0620_takeoff_blind_FIND", "N", "blind", "chart", 0.95),
-                                     ("2026-12-09_0616_softwall_SOFT", "all_four", "soft4", "chart", 0.95)]: clip(tag, name, out, crop, ps)
+    for tag, name, out, crop, ps in [(HYB_HI, "HYBr", "hyb_hi", "iso", 0.9), ("2026-12-08_2137_deck_N_abcd", "N", "n_nominal", "chart", 0.9), ("2026-12-08_2137_deck_N_mpc", "N", "n_chart", "chart", 0.9), ("2026-12-08_2120_deck_N_load", "N", "n_load", "iso", 0.6),
+                                     (HYB_ROB, "HYBr", "hyb_load", "chart", 0.9), ("2026-12-09_0638_rl_slowmotor_LAG", "R32", "rl_lag3", "iso", 0.6), ("2026-12-09_0620_takeoff_blind_FIND", "N", "blind", "chart", 0.95)]: clip(tag, name, out, crop, ps)
     d = Deck(); pend = lambda s: "" if s["complete"] else f" ({s['cells']} of 20 conditions finished)"
 
     def slide(title, speak):
@@ -254,29 +251,29 @@ def build():
     s = slide("Repair 2: learning only (reinforcement learning)",
               "The second route removes the model. A neural network is trained by trial and error in simulation with PPO. It sees the measured state, the pen target and the last four time steps, and it outputs a desired acceleration and body rate for the drone and small offsets for the three joints, 100 times a second. "
               "A simple inner loop turns those into rotor speeds and joint torques; the network does not command motors directly, which made training far more stable. The reward is mostly pen error, with a bonus for staying in contact and penalties for pushing too hard or saturating the joints. "
-              "During training the robot is randomised: added load up to 250 grams, motors up to 2 times slower, thrust 88 to 108 percent, joint friction, wind. "
+              "During training the robot is randomised: added load up to 250 grams, motors up to 2 times slower, thrust 88 to 108 percent, joint friction, wind. It is trained first with an ideal force signal and then fine-tuned on the joint-torque estimate it uses here. "
               f"Result: {L['ok']} of {L['n']} runs{pend(L)}, typical error {L['med']:.1f} millimetres. It survives more conditions than NMPC but is less accurate. "
-              "Why does a learned controller fail at all? Two reasons. First, it only knows the robots it trained on: motors 3 times slower and thrust at 85 percent are outside its training range, and it fails exactly there. The clip shows that failure. "
+              "Why does a learned controller fail at all? Two reasons. First, it only knows the robots it trained on: motors 2 times slower are the very edge of its training range and 3 times slower are outside it, and it fails exactly there. The clip shows motors 2 times slower: it loses control before writing. "
               "Second, it sees only the last 40 milliseconds, about one motor time constant, which is not enough to tell how slow a motor is; the classical estimator uses 2 seconds of rotor data. "
               "So we are testing a version that gets the estimator's motor-lag value as an input and trains on motors up to 3.5 times slower.")
-    video(s, "rl_lag3", 0.67, 1.6, 5.6, 3.15); text(s, 0.67, 4.85, 5.6, 0.4, ["RL policy, motors 3× slower than nominal (trained up to 2×)"], size=15, color=GR)
+    video(s, "rl_lag3", 0.67, 1.6, 5.6, 3.15); text(s, 0.67, 4.85, 5.6, 0.4, ["RL policy, motors 2× slower (edge of training range): loses control"], size=15, color=GR)
     bullets(s, 6.6, 1.6, 6.07, 3.4, [[("Sees: ", {"bold": True}), ("measured state, pen target, 4-step history", {})], [("Outputs (100 Hz): ", {"bold": True}), ("drone acceleration and body rate, joint offsets", {})],
-                                     [("Reward: ", {"bold": True}), ("pen error, contact bonus, penalties above 2 N and near torque limits", {})], [("Training: ", {"bold": True}), ("PPO; load ≤ 250 g, motors ≤ 2× slower, thrust 88–108 %, friction, wind", {})]], size=18, space=10)
+                                     [("Reward: ", {"bold": True}), ("pen error, contact bonus, penalties above 2 N and near torque limits", {})], [("Training: ", {"bold": True}), ("PPO; load ≤ 250 g, motors ≤ 2× slower, thrust 88–108 %, wind; ideal force first, then the joint estimate", {})]], size=18, space=10)
     box(s, 0.67, 5.5, 12, 1.2); text(s, 0.9, 5.65, 11.6, 0.5, [[("Result: ", {"bold": True}), (f"{L['ok']} of {L['n']} runs, typical pen error {L['med']:.1f} mm", {})]], size=20, align=PP_ALIGN.CENTER)
-    text(s, 0.9, 6.15, 11.6, 0.5, ["Fails outside its training range (motors 3× slower) and cannot measure a slow motor from 40 ms of history"], size=17, color=GR, align=PP_ALIGN.CENTER)
+    text(s, 0.9, 6.15, 11.6, 0.5, ["Fails at and beyond its training range (motors 2× and 3× slower)"], size=17, color=GR, align=PP_ALIGN.CENTER)
 
     # 11 -----------------------------------------------------------------------------------------
     s = slide("Repair 3: hybrid. NMPC plans, a small network corrects the model",
               "The hybrid keeps NMPC in charge of every command and every limit. The observer still estimates the missing forces. A small neural network looks at the recent errors and the observer's output and adds a correction to those nine numbers. "
               "So the network changes what NMPC believes about the robot, never what the motors do. If the network outputs zero, we get the classical controller exactly, and its output is bounded, so it cannot do unlimited harm. "
-              "It is trained with PPO on the same randomised robots, with a reward on pen error. The motor lag is still identified the classical way. Classical parts handle the errors we can name; the network handles what is left. "
+              "It is trained with PPO on the same randomised robots, with a reward on pen error, first with an ideal force signal and then fine-tuned on the joint-torque estimate. The motor lag is still identified the classical way. Classical parts handle the errors we can name; the network handles what is left. "
               "The proposal planned a correction of two numbers, the push along the wall normal and the pitch moment. That version did no better than the observer alone, so we extended it to all nine channels, which is the version shown. "
               "The clip is the same added-load case where plain NMPC lost control.")
     xs = [0.67, 3.35, 6.03, 8.71, 11.0]
     node(s, xs[0], 1.75, 2.3, 1.2, "Measurements", "state, joints, rotors"); node(s, xs[1], 1.75, 2.3, 1.2, "Observer", "missing forces d̂"); node(s, xs[2], 1.75, 2.3, 1.2, "+ network", "correction S·a", fill=LBLUE); node(s, xs[3], 1.75, 1.95, 1.2, "NMPC", "plans, keeps limits"); node(s, xs[4], 1.75, 1.67, 1.2, "Robot", "7 commands")
     for i in range(4): arrow(s, xs[i] + [2.3, 2.3, 2.3, 1.95][i], 2.35, xs[i + 1], 2.35)
     eq(s, 0.67, 3.3, 6.1, "model force = d̂ + S·a        (a = 0 → classical controller)", 16)
-    bullets(s, 0.67, 4.2, 6.1, 2.5, ["The network never commands the motors", "Its output is bounded: 1.5 N, 0.15 and 0.3 N·m", "Trained with PPO on randomised robots", "Motor lag still identified classically", "Proposed 2-number correction was not enough; 9 were needed"], size=17, space=6)
+    bullets(s, 0.67, 4.2, 6.1, 2.5, ["The network never commands the motors", "Its output is bounded: 1.5 N, 0.15 and 0.3 N·m", "PPO on randomised robots; fine-tuned on the joint estimate", "Motor lag still identified classically", "Proposed 2-number correction was not enough; 9 were needed"], size=17, space=6)
     video(s, "hyb_load", 7.25, 3.2, 5.3, 3.35); text(s, 7.25, 6.57, 3.3, 0.3, ["Hybrid, same added load that stopped NMPC"], size=12, color=GR)
 
     # 12 -----------------------------------------------------------------------------------------
@@ -295,45 +292,25 @@ def build():
 
     # 13 -----------------------------------------------------------------------------------------
     hb = H["both"]; hs, hn = statistics.median(a for a, _ in hb), statistics.median(b for _, b in hb); cb = C["both"]; cs, cn = statistics.median(a for a, _ in cb), statistics.median(b for _, b in cb)
-    s = slide("With a force sensor vs without",
-              "Our first version used a force sensor at the pen. That is not realistic, so we removed it and repeated the same runs with the estimate from the joints: same sentences, same noise, same conditions. "
-              f"On the 17 conditions both tables share, the hybrid completes {H['s_ok17']} of {H['s_n17']} with the sensor and {H['ok17']} of {H['n17']} without, and its typical error goes from {hs:.2f} to {hn:.2f} millimetres. "
-              f"The classical controller pays a small price: {cs:.2f} to {cn:.2f} millimetres on the conditions it completes both ways. "
-              "So for this task, feeling the wall through the joints is as good as measuring it, and the controller that corrects its own model needs the sensor least.")
-    bars(s, 0.67, 1.55, 6.0, 4.5, names, [("with force sensor", [round(100 * st[c[0]]["s_ok17"] / max(st[c[0]]["s_n17"], 1)) for c in CTRL]), ("without", [round(100 * st[c[0]]["ok17"] / max(st[c[0]]["n17"], 1)) for c in CTRL])], [GREY, BLUE], "runs completed (%)", vmax=100)
-    bars(s, 6.87, 1.55, 5.8, 4.5, names, [("with force sensor", [round(statistics.median(a for a, _ in st[c[0]]["both"]), 2) if st[c[0]]["both"] else 0 for c in CTRL]), ("without", [round(statistics.median(b for _, b in st[c[0]]["both"]), 2) if st[c[0]]["both"] else 0 for c in CTRL])], [GREY, BLUE], "typical pen error (mm)", fmt="0.0")
-    box(s, 0.67, 6.1, 12, 0.7, fill=LGOOD); text(s, 0.9, 6.23, 11.6, 0.5, [[("Hybrid: ", {"bold": True}), (f"{hs:.2f} mm with the sensor, {hn:.2f} mm without; all runs completed both ways.", {})]], size=19, align=PP_ALIGN.CENTER)
-
-    # 13b ----------------------------------------------------------------------------------------
-    def orig(key):
-        pk = [r["F_peak_N"] for v in R[key].values() for r in v["rows"] if r["completed"]]; return dict(ok=st[key]["ok"], n=st[key]["n"], med=st[key]["med"], over=100 * sum(p > 4 for p in pk) / len(pk))
-    HR, RR, HO, RO = retrained("2026-12-08_2242_nofs_HYBr"), retrained("2026-12-08_2302_nofs_R32"), orig("HYB"), orig("R21")
-    s = slide("Retraining the networks on the estimate",
-              "The networks on the previous slides were trained while they could read the force sensor; without it we simply fed them the estimate. So we retrained both, starting from the old networks, with the estimate only. "
-              f"The hybrid's network got better: still {HR['ok']} of {HR['n']} runs, typical error {HO['med']:.2f} to {HR['med']:.2f} millimetres, more accurate in 19 of the 20 conditions, and the soft-wall weak spot is gone. "
-              f"But it lands harder: {HR['over']:.0f} percent of its runs briefly exceed 4 newtons at first touch, against {HO['over']:.0f} percent before. "
-              f"For learning only we also removed one input a real robot would not have, the pen position computed from the true simulator state. That costs it: {RR['ok']} runs instead of {RO['ok']}, and {RR['med']:.1f} millimetres instead of {RO['med']:.1f}. So the earlier learning-only row was slightly flattered. "
-              "The clip is the 5 times softer wall: top left observer plus lag tips over, top right wall adaptation writes but wobbles, bottom the original and the retrained hybrid.")
-    hdr = ["", "runs completed", "typical error", "runs > 4 N"]
-    rows = [("Hybrid, original", HO), ("Hybrid, retrained", HR), ("RL only, R21 (sees true pen position)", RO), ("RL only, retrained, measured inputs", RR)]
-    xs, ws = [0.67, 3.6, 5.0, 6.2], [2.9, 1.35, 1.15, 0.95]
-    for j, hcol in enumerate(hdr): text(s, xs[j], 1.6, ws[j], 0.6, [hcol], size=14, bold=True, color=GR, align=PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER)
-    for i, (nm, v) in enumerate(rows):
-        y = 2.25 + i * 0.95; box(s, 0.67, y, 6.5, 0.82, fill=LGOOD if i == 1 else CARD)
-        for j, val in enumerate([nm, f"{v['ok']}/{v['n']}", f"{v['med']:.2f} mm", f"{v['over']:.0f}%"]):
-            text(s, xs[j] + (0.15 if j == 0 else 0), y + (0.1 if j == 0 else 0.2), ws[j] - (0.15 if j == 0 else 0), 0.6, [val], size=15 if j == 0 else 17, bold=j > 0 and i in (1, 3), align=PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER)
-    text(s, 0.67, 6.15, 6.5, 0.6, ["Typical error: median over conditions completed 15 of 15. No force sensor in any row."], size=13, color=GR)
-    video(s, "soft4", 7.45, 1.6, 5.22, 2.94); text(s, 7.45, 4.85, 5.22, 1.2, ["Wall 5× softer. Top: observer + lag (tips over), + wall adaptation. Bottom: hybrid, hybrid retrained"], size=13, color=GR)
+    rn = [c[1] for c in REF]
+    s = slide("How good is feeling the wall through the joints?",
+              "How much do we lose by estimating the push from the joints instead of measuring it? As a reference we ran the same 17 conditions with an ideal force sensor at the pen: same sentences, same noise. "
+              f"The hybrid completes {H['s_ok17']} of {H['s_n17']} runs with the ideal sensor and {H['ok17']} of {H['n17']} with the joint estimate, at {hs:.2f} against {hn:.2f} millimetres. "
+              f"The classical controller loses a little: {cs:.2f} against {cn:.2f} millimetres on the conditions it completes both ways, because its stiffness estimate divides by the force and so amplifies the estimate's noise. "
+              "So for this task the joint-torque estimate is as good as a sensor, and the controller that corrects its own model depends on it least.")
+    bars(s, 0.67, 1.55, 6.0, 4.5, rn, [("ideal force sensor", [round(100 * st[c[0]]["s_ok17"] / max(st[c[0]]["s_n17"], 1)) for c in REF]), ("joint-torque estimate", [round(100 * st[c[0]]["ok17"] / max(st[c[0]]["n17"], 1)) for c in REF])], [GREY, BLUE], "runs completed (%)", vmax=100)
+    bars(s, 6.87, 1.55, 5.8, 4.5, rn, [("ideal force sensor", [round(statistics.median(a for a, _ in st[c[0]]["both"]), 2) if st[c[0]]["both"] else 0 for c in REF]), ("joint-torque estimate", [round(statistics.median(b for _, b in st[c[0]]["both"]), 2) if st[c[0]]["both"] else 0 for c in REF])], [GREY, BLUE], "typical pen error (mm)", fmt="0.0")
+    box(s, 0.67, 6.1, 12, 0.7, fill=LGOOD); text(s, 0.9, 6.23, 11.6, 0.5, [[("Hybrid: ", {"bold": True}), (f"{hs:.2f} mm with an ideal sensor, {hn:.2f} mm with the joint estimate; every run completed", {})]], size=19, align=PP_ALIGN.CENTER)
 
     # 14 -----------------------------------------------------------------------------------------
     pk = [r["F_peak_N"] for v in R["HYB"].values() for r in v["rows"]]; over = 100 * sum(p > 4 for p in pk) / len(pk)
     s = slide("Where it still fails",
-              f"Four limits. First, touch-down force: the typical run peaks near {statistics.median(pk):.1f} newtons, but {over:.0f} percent of hybrid runs have a brief spike above our 4 newton limit, the worst {max(pk):.0f} newtons on a wall six times stiffer than modelled. The sensor version had the same spikes; it is an impact at first touch. "
-              f"Second, soft walls: plain NMPC finishes but at {cell(R, 'N', 'wall_soft')}, and observer plus lag completes {cell(R, 'NDA', 'wall_soft', 'ok')} runs on a wall twice as soft; this was also true with the force sensor. Wall adaptation fixes it at {cell(R, 'NDAWF', 'wall_soft')}, the hybrid at {cell(R, 'HYB', 'wall_soft')}. Third, learning only fails when motors are three times slower: {cell(R, 'R21', 'motor_lag3', 'ok')}. "
+              f"Four limits. First, touch-down force: the typical run peaks near {statistics.median(pk):.1f} newtons, but {over:.0f} percent of hybrid runs have a brief spike above our 4 newton limit, the worst {max(pk):.0f} newtons on a wall six times stiffer than modelled. It is an impact at first touch: the pen arrives at up to 5 centimetres per second and the wall is stiffer than the model. "
+              f"Second, soft walls: plain NMPC finishes but at {cell(R, 'N', 'wall_soft')}, and observer plus lag completes {cell(R, 'NDA', 'wall_soft', 'ok')} runs on a wall twice as soft. Wall adaptation fixes it at {cell(R, 'NDAWF', 'wall_soft')}, the hybrid at {cell(R, 'HYB', 'wall_soft')}. Third, learning only fails when motors are slower than it trained for: {cell(R, 'RL', 'motor_slow', 'ok')} runs at 2 times, {cell(R, 'RL', 'motor_lag3', 'ok')} at 3 times. "
               "Fourth, the wall location is assumed known. We tested what happens if it is not: the pen stops short, creeps forward until the joints feel a push, and marks the wall there. The clip starts with the drone resting on its launch stand: it takes off, unfolds the arm, flies to a wall that is 2 centimetres farther than it was told, finds it by touch, and writes. "
               "It found walls from 2 centimetres nearer to 4 centimetres farther within about half a millimetre. That search works for NMPC, is rough for the others, and is outside the scope of this project.")
     for i, (h, b) in enumerate([("Touch-down force spikes", f"{over:.0f}% of hybrid runs briefly exceed 4 N (worst {max(pk):.0f} N, stiff wall)"), ("Soft walls need wall adaptation", f"Observer + lag: {cell(R, 'NDA', 'wall_soft', 'ok')} runs on a wall 2× softer; NMPC finishes at {cell(R, 'N', 'wall_soft')}"),
-                                ("Learning only with slow motors", f"{cell(R, 'R21', 'motor_lag3', 'ok')} runs with motors 3× slower"), ("Wall location must be known", "Search by touch after take-off works (one run each), not benchmarked")]):
+                                ("Learning only with slow motors", f"{cell(R, 'RL', 'motor_slow', 'ok')} runs at 2× slower, {cell(R, 'RL', 'motor_lag3', 'ok')} at 3×"), ("Wall location must be known", "Search by touch after take-off works (one run each), not benchmarked")]):
         y = 1.6 + i * 1.28; box(s, 0.67, y, 5.6, 1.13, fill=LBAD); text(s, 0.9, y + 0.14, 5.2, 0.4, [h], size=18, bold=True); text(s, 0.9, y + 0.6, 5.2, 0.4, [b], size=15, color=DK)
     video(s, "blind", 6.5, 1.6, 6.17, 3.9); text(s, 6.5, 5.85, 6.17, 0.8, ["From the launch stand to an unknown wall 2 cm farther than believed: found by touch, then written"], size=14, color=GR)
 
@@ -341,10 +318,10 @@ def build():
     d.sec = "Conclusion"
     s = slide("What we learned, and what comes next",
               f"Three lessons. One: a coupled model-based planner is the most accurate controller when its model is right, about 1 millimetre, and it fails completely when the model is wrong. "
-              "Two: contact can be felt from the joints; for this task the estimate was as good as a force sensor. Three: the best result came from keeping the planner and letting a small network correct its model, not from replacing the planner: every run completed, at about 1.4 millimetres. A fully classical stack also completed every run, at about twice that error. Pure learning was limited by two things: the range it was trained on, and what it can observe in a short history. "
+              "Two: contact can be felt from the joints; for this task the estimate was as good as an ideal force sensor. Three: the best result came from keeping the planner and letting a small network correct its model, not from replacing the planner: every run completed, at about 1.3 millimetres. A fully classical stack also completed every run, at about twice that error. Pure learning was limited by two things: the range it was trained on, and what it can observe in a short history. "
               "Next steps, each a specific experiment: reduce the touch-down spike by lowering the approach speed in the last millimetres and penalising impact in training; train the hybrid with the wall location randomised so it can search; and run the joint-torque contact estimate on real servos, where friction is the main unknown. "
               "What we built: the robot model, the coupled NMPC, the contact estimate, the estimators, the RL tasks and rewards, and the benchmark. What we borrowed: MuJoCo, CasADi, acados, and Stable-Baselines3 PPO.")
-    for i, (h, b) in enumerate([("Planner", f"Most accurate with a correct model ({cell(R, 'N', 'nominal')}); fails when the model is wrong"), ("Touch", "Contact felt from the joints was as good as a force sensor here"), ("Hybrid", f"Planner + learned model correction: {H['ok']} of {H['n']} runs, about {H['med']:.1f} mm ({HR['med']:.1f} retrained)")]):
+    for i, (h, b) in enumerate([("Planner", f"Most accurate with a correct model ({cell(R, 'N', 'nominal')}); fails when the model is wrong"), ("Touch", "Contact felt from the joints was as good as an ideal force sensor here"), ("Hybrid", f"Planner + learned model correction: {H['ok']} of {H['n']} runs, about {H['med']:.1f} mm")]):
         box(s, 0.67 + i * 4.07, 1.55, 3.85, 2.05, fill=LBLUE if i == 2 else CARD); badge(s, 0.9 + i * 4.07, 1.75, str(i + 1)); text(s, 1.7 + i * 4.07, 1.82, 2.7, 0.5, [h], size=20, bold=True); text(s, 0.95 + i * 4.07, 2.5, 3.35, 1.1, [b], size=16)
     text(s, 0.67, 3.8, 6.0, 0.4, ["Next experiments"], size=20, bold=True, color=RED)
     bullets(s, 0.67, 4.3, 6.0, 2.4, ["Softer touch-down: slower last millimetres, impact penalty in training", "Train the hybrid with the wall location randomised", "Run the joint-torque contact estimate on real servos (friction)"], size=18, space=8)

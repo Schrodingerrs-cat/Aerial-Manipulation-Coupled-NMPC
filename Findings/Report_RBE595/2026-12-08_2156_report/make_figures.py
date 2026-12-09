@@ -1,5 +1,5 @@
 """Figures for the RBE595 report, no-force-sensor revision (2026-12-08 21:56; first version 2026-12-04 15:30).  The first six figures are the with-sensor study, the rest read
-Code/results/am3_write/bench/2026-12-08_1838_nofs_*.json and include a controller only when all 20 of its conditions are finished. Column width 3.5 in, 8 pt text. Data: Code/results/am3_write/2026-12-01_1943_final_table_lab.json."""
+Code/results/am3_write/bench/*_nofs_*.json (RL = R32 and Hybrid = HYBr, the policies fine-tuned on F-hat) and include a controller only when all 20 of its conditions are finished. Column width 3.5 in, 8 pt text. Data: Code/results/am3_write/2026-12-01_1943_final_table_lab.json."""
 import json, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -93,18 +93,20 @@ fig.tight_layout(pad=0.2); fig.savefig(F + "fig_lag.pdf"); plt.close(fig)
 
 # ---------------------------------------------------------------- no force sensor (2026-12-08)
 import os, shutil, statistics
-B = R + "Code/results/am3_write/bench/2026-12-08_1838_nofs_"
+B = R + "Code/results/am3_write/bench/"
 CASES20 = CASES + [("wall_k02", "wall stiffness ×0.2"), ("wall_k6", "wall stiffness ×6"), ("wall_k10", "wall stiffness ×10")]
 CASES20 = [(k, n.replace("payload", "added load")) for k, n in CASES20]
-def nofs(c):
+def nofs(c, pre="2026-12-08_1838_nofs_"):
     out = {}
     for k, _ in CASES20:
-        f = B + c + "_lab" + ("" if k == "nominal" else "_" + k) + ".json"
+        f = B + pre + c + "_lab" + ("" if k == "nominal" else "_" + k) + ".json"
         if not os.path.exists(f): return None
         d = json.load(open(f)); s = d["summary"]; out[k] = dict(completed=s["completed"], rms_mm=s["trace_rms_mean"], peak=[r["F_peak_N"] for r in d["rows"] if r["completed"]])
     return out
-ALL = [("N", "N", "N"), ("NDF", "NDF", "NDF"), ("NDA", "NDA", "NDA"), ("NDAWF", "NDAW+F", "NDAWF"), ("R21", "RL", "R21"), ("L2", "L2", "L2"), ("L2W", "L2W", "L2W"), ("L9W22", "L9W22", "L9W22"), ("HYB", "Hybrid", "L9W22A")]
-S = {c: nofs(c) for c, _, _ in ALL}; HAVE = [(c, n, o) for c, n, o in ALL if S[c]]; print("no-sensor table has:", [c for c, _, _ in HAVE])
+# (bench name, label, ideal-sensor counterpart or None); RL and Hybrid are the policies fine-tuned on F-hat
+ALL = [("N", "N", "N"), ("NDF", "NDF", "NDF"), ("NDA", "NDA", "NDA"), ("NDAWF", "NDAW+F", "NDAWF"), ("R32", "RL", None), ("L2", "L2", "L2"), ("L2W", "L2W", "L2W"), ("L9W22", "L9W22", "L9W22"), ("HYBr", "Hybrid", "L9W22A")]
+PRE = {"R32": "2026-12-08_2302_nofs_", "HYBr": "2026-12-08_2242_nofs_"}
+S = {c: nofs(c, *([PRE[c]] if c in PRE else [])) for c, _, _ in ALL}; HAVE = [(c, n, o) for c, n, o in ALL if S[c]]; print("no-sensor table has:", [c for c, _, _ in HAVE])
 
 # 7 heat map without the force sensor
 C = np.array([[S[c][k]["completed"] for c, _, _ in HAVE] for k, _ in CASES20], float)
@@ -120,13 +122,14 @@ for s in ax.spines.values(): s.set_visible(False)
 fig.tight_layout(pad=0.2); fig.savefig(F + "fig_heatmap_nofs.pdf"); plt.close(fig)
 
 # 8 with and without the sensor, the 17 shared conditions: runs completed, and median error over conditions completed both ways
-fig, ax = plt.subplots(1, 2, figsize=(W, 1.7)); x = np.arange(len(HAVE)); bw = 0.38
+PAIR = [h for h in HAVE if h[2]]
+fig, ax = plt.subplots(1, 2, figsize=(W, 1.7)); x = np.arange(len(PAIR)); bw = 0.38
 k17 = [k for k, _ in CASES]
-a = [sum(T[o][k]["completed"] for k in k17) for _, _, o in HAVE]; b = [sum(S[c][k]["completed"] for k in k17) for c, _, _ in HAVE]
-ax[0].bar(x - bw / 2, a, bw, color="#9e9e9e", label="force sensor"); ax[0].bar(x + bw / 2, b, bw, color="#257de0", label="estimate"); ax[0].set_ylabel("runs completed (of 255)")
+a = [sum(T[o][k]["completed"] for k in k17) for _, _, o in PAIR]; b = [sum(S[c][k]["completed"] for k in k17) for c, _, _ in PAIR]
+ax[0].bar(x - bw / 2, a, bw, color="#9e9e9e", label="ideal force sensor"); ax[0].bar(x + bw / 2, b, bw, color="#257de0", label="joint-torque estimate"); ax[0].set_ylabel("runs completed (of 255)")
 med = lambda c, o, w: statistics.median([(T[o][k]["rms_mm"], S[c][k]["rms_mm"])[w] for k in k17 if T[o][k]["completed"] == 15 and S[c][k]["completed"] == 15])
-ax[1].bar(x - bw / 2, [med(c, o, 0) for c, _, o in HAVE], bw, color="#9e9e9e"); ax[1].bar(x + bw / 2, [med(c, o, 1) for c, _, o in HAVE], bw, color="#257de0"); ax[1].set_ylabel("median trace error (mm)")
-for q in ax: q.set_xticks(x, [n for _, n, _ in HAVE], rotation=40, ha="right", fontsize=6.5); q.spines[["top", "right"]].set_visible(False)
+ax[1].bar(x - bw / 2, [med(c, o, 0) for c, _, o in PAIR], bw, color="#9e9e9e"); ax[1].bar(x + bw / 2, [med(c, o, 1) for c, _, o in PAIR], bw, color="#257de0"); ax[1].set_ylabel("median trace error (mm)")
+for q in ax: q.set_xticks(x, [n for _, n, _ in PAIR], rotation=40, ha="right", fontsize=6.5); q.spines[["top", "right"]].set_visible(False)
 fig.legend(ncol=2, fontsize=6.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.02)); fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.93)); fig.savefig(F + "fig_sensor.pdf"); plt.close(fig)
 
 # 9 peak contact force without the sensor: every completed run of every condition
@@ -142,12 +145,12 @@ shutil.copy(R + "Media_results/2026-12-08_2137_deck_N_mpc/N_chart.png", F + "fig
 
 # 11 five runs with different texts: last frame of each clip, wall view, and a table of what each run was (figures/texts_table.tex, \input by main.tex)
 import subprocess, re
-RUNS = [("HYB_hi", "HYB", "HI", "Hybrid", "nominal"), ("N_abcd", "N", "ABCD", "N", "nominal"), ("N_mpc", "N", "MPC", "N", "nominal"),
-        ("HYB_load_robotics", "HYB", "ROBOTICS", "Hybrid", "added load 200 g"), ("N_blind_rbe", "N", "RBE", "N", "wall 20 mm farther than told")]
+RUNS = [("2026-12-09_0719_deck_HYBr_hi", "HYBr", "HI", "Hybrid", "nominal"), ("2026-12-08_2137_deck_N_abcd", "N", "ABCD", "N", "nominal"), ("2026-12-08_2137_deck_N_mpc", "N", "MPC", "N", "nominal"),
+        ("2026-12-09_0719_deck_HYBr_load_robotics", "HYBr", "ROBOTICS", "Hybrid", "added load 200 g"), ("2026-12-08_2137_deck_N_blind_rbe", "N", "RBE", "N", "wall 20 mm farther than told")]
 rows = []; H = 2.75; hs = (W * 0.495) * 260 / 540 / H; hw = W * 260 / 960 / H; fig = plt.figure(figsize=(W, H))          # two rows of short texts, the long text across the bottom
 POS = {0: (0.0, 1 - hs), 1: (0.505, 1 - hs), 2: (0.0, 1 - 2 * hs - 0.012), 4: (0.505, 1 - 2 * hs - 0.012)}
 for i, (d, c, text, name, cond) in enumerate(RUNS):
-    D = R + f"Media_results/2026-12-08_2137_deck_{d}/"; png = f"/tmp/claude-1000/s/289319111572/scratchpad/rep/end_{d}.png"
+    D = R + f"Media_results/{d}/"; png = f"/tmp/claude-1000/s/289319111572/scratchpad/rep/end_{d}.png"
     if not os.path.exists(D + "README.txt"): print("missing", d); continue
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.4", "-i", D + c + ".mp4", "-frames:v", "1", png], check=True)
     im = Image.open(png); wide = i == 3; box = (0, 640, 960, 900) if wide else (330, 640, 870, 900)                     # lower-left panel of the clip = view from behind the vehicle (the side view hides more of the text)

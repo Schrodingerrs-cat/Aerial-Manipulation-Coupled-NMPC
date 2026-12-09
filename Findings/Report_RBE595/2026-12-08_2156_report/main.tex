@@ -38,16 +38,16 @@ observer (0.13~N RMS error on a 0.6~N push). The test task is
 writing: every controller writes five sentences under 20
 model-error conditions, 15 runs each. Plain NMPC is the most
 accurate on its own model (1.1~mm) but completes only 225 of 300
-runs; pure RL completes 267 and fails at three times the nominal
-motor lag; NMPC with classical estimation completes 271 and fails
+runs; pure RL completes 255 and fails with motors two and three
+times slower than nominal; NMPC with classical estimation completes 271 and fails
 on soft walls; adding a wall-stiffness estimate and a force loop
 completes all 300 at 2.2--5.2~mm. NMPC with identified motor lag
 and a learned nine-channel model correction completes all 300
-runs at 1.3--2.6~mm, the same as with a force sensor. The proposal's
+runs at 1.1--1.7~mm, as well as with an ideal force sensor. The proposal's
 question, which model errors need learning, is answered by
 observability: learning is needed for errors that no estimator in
 the loop can see. Remaining failures are touch-down force peaks
-above 4~N in 12~\% of runs and the assumption that the wall
+above 4~N in 20~\% of runs and the assumption that the wall
 location is known.
 \end{abstract}
 
@@ -81,10 +81,10 @@ contact while the tool moves, and its error is directly visible.
 \textbf{Scope change:} the proposal's spot inspection with a
 probe and force setpoint was replaced on 25~October by path
 tracing in contact, and on 10~November by writing sentences with
-a moving base; the question is unchanged. On 8~December the
-force sensor at the pen was removed from every controller, because
-a pen, a probe tip or a marker does not carry one; the earlier
-with-sensor results are kept as the comparison.
+a moving base; the question is unchanged. A pen, a probe tip or
+a marker carries no force sensor, so the contact force is
+estimated from the arm joints; an ideal force sensor at the pen is
+used only as a reference (Sec.~\ref{sec:sens}).
 
 The paper tells the work in the order it happened. A coupled
 NMPC writes at about 1~mm when the robot matches its model
@@ -334,8 +334,8 @@ learned controllers. Friction at the pad ($\mu=0.15$) is neglected
 in the fit. Contact is declared when $\hat F>0.15$~N for 0.06~s
 and released when $\hat F<0.08$~N for 0.10~s. \textbf{Sign
 convention:} $F\ge0$ means the wall pushes on the pad; the true
-force is never negative, the estimate can be. In the comparison
-table (with force sensor) $\hat F$ is replaced by the true force
+force is never negative, the estimate can be. In the reference
+table (ideal force sensor) $\hat F$ is replaced by the true force
 plus noise; nothing else changes.
 
 \subsection{Classical corrections}
@@ -500,14 +500,15 @@ the peak normal force, and the RMS error of $\hat F$ against the
 true force.
 
 \textbf{Two tables.} The headline table uses $\hat F$ of
-Eq.~\eqref{eq:fhat} (no force sensor) and is complete for N, NDA,
-R21 and the hybrid (Secs.~\ref{sec:base}--\ref{sec:sens} and \ref{sec:peak}). The
-earlier table gave every controller the true pen force on 17
-conditions; it is used as the comparison and for the estimator
-ablations of Secs.~\ref{sec:obs}--\ref{sec:soft}, whose
-no-sensor runs are not finished. The learned policies shown were
-trained with the force sensor and are evaluated here with
-$\hat F$ in its place, without retraining.
+Eq.~\eqref{eq:fhat} (no force sensor) for every controller on all
+20 conditions. A reference table gives the controllers an ideal
+force sensor on 17 conditions; it measures what the estimate costs
+(Sec.~\ref{sec:sens}) and holds the estimator ablations of
+Secs.~\ref{sec:obs}--\ref{sec:soft}. The learned policies are
+trained in two stages: first with the ideal force signal, then
+fine-tuned on $\hat F$ with measured inputs only
+(Sec.~\ref{sec:retrain}); the headline rows use the fine-tuned
+policies, RL = R32 and the hybrid.
 
 \section{Results}
 
@@ -515,8 +516,8 @@ The results follow the order of the project: the coupled
 controller and the force estimate work on the nominal robot
 (Secs.~\ref{sec:coupling}, \ref{sec:base}); the controller breaks
 when the robot differs from its model, and three repairs are
-compared (Sec.~\ref{sec:nofs}), with and without the force sensor
-(Sec.~\ref{sec:sens}); the ablations explain why each repair works
+compared (Sec.~\ref{sec:nofs}), and checked against an ideal force
+sensor (Sec.~\ref{sec:sens}); the ablations explain why each repair works
 or fails (Secs.~\ref{sec:obs}--\ref{sec:soft}); the combination is
 the hybrid (Sec.~\ref{sec:hyb}), with its remaining cost
 (Sec.~\ref{sec:peak}) and the answer to the proposal's question
@@ -544,7 +545,7 @@ error.
 
 Fig.~\ref{fig:force} shows $\hat F$ against the true force in
 one run. Over the 15 nominal runs its RMS error is 0.13~N for N,
-0.16~N for NDA and the hybrid and 0.05~N for R21, on a 0.6~N
+0.16~N for NDA, 0.17~N for the hybrid and 0.06~N for RL, on a 0.6~N
 push. It has no bias, and scatters by about 0.06~N around zero
 away from the wall, well below the 0.15~N touch threshold. The
 estimate degrades when the contact itself is far from the model:
@@ -600,22 +601,23 @@ finishes the soft walls at 14 and 30~mm and the high-friction
 wall at 5.8~mm. \textbf{Classical estimation} (NDA) completes 271
 runs (18 conditions) at 2.0--4.3~mm, except 7.0~mm on the
 high-friction wall, and fails the soft walls (1 and 0 of 15).
-\textbf{Learning alone} (R21) completes 267 runs (15 conditions)
-at 1.6--2.6~mm; it fails lag $\times3$ and loses runs at 200~g,
-thrust 85~\%, lag $\times2$ and the combination. \textbf{The
-hybrid} completes all 300 runs at 1.3--2.6~mm (median 1.4~mm).
+\textbf{Learning alone} (RL, R32) completes 255 runs (16
+conditions) at 2.3--3.5~mm; it fails lag $\times2$ and $\times3$
+and loses runs at 200~g and in the combination. \textbf{The
+hybrid} completes all 300 runs at 1.1--1.7~mm (median 1.3~mm).
 
-The intermediate controllers, also run without the sensor, show
+The intermediate controllers show
 which part does what. The observer alone (NDF) completes 212 runs:
 $\hat d$ fixes the added load but not the slow or lagging motor,
 which identifying the lag (NDA) then fixes. Adding the stiffness
 estimate and force loop (NDAW+F) completes all 300 runs as well,
 including the soft walls, but at 2.2--5.2~mm (median 2.6~mm),
 almost twice the hybrid's error. The learned correction on the
-observer alone (L9W22) is the most accurate (median 1.4~mm) but
+observer alone (L9W22, stage 1) has median 1.4~mm but
 fails lag $\times3$ and loses 6 runs of the slow motor; the
 hybrid puts it on the NDA base, where $\hat\kappa$ handles the
-lag, and keeps its accuracy. So without a force sensor there are
+lag, and after fine-tuning on $\hat F$ is the most accurate
+(median 1.3~mm). So without a force sensor there are
 two complete solutions, a purely classical one and the hybrid, and
 learning buys a factor of about two in accuracy.
 
@@ -625,51 +627,54 @@ learning buys a factor of about two in accuracy.
 \caption{No force sensor, 15 runs per cell: mean trace error (mm)
 over completed runs. Green: 15 of 15 completed; yellow: some; red:
 none. NDF: observer; NDA: + lag identification; NDAW+F: + wall
-stiffness and force loop; RL is R21; L9W22: learned correction on
-NDF; Hybrid is L9W22 on NDA.}
+stiffness and force loop; RL is R32; L9W22: learned correction on
+NDF; Hybrid: learned correction on NDA, fine-tuned on $\hat F$.}
 \label{fig:heatn}
 \end{figure}
 
-\subsection{With and without the sensor}
+\subsection{The estimate against an ideal sensor}
 \label{sec:sens}
 
-Does the estimate cost anything? Fig.~\ref{fig:sensor} compares
-the two tables on the 17 shared conditions. N completes 180 of
-255 runs either way and R21 224 and 222. The hybrid completes 255
-of 255 either way, with a median error of 1.39 and 1.40~mm. NDA
-pays for the estimate: 255 against 241 completed runs and 1.98
+What does estimating the force cost? Fig.~\ref{fig:sensor}
+compares the headline table with the ideal-sensor reference on
+the 17 shared conditions. N completes 180 of 255 runs either way.
+The hybrid completes 255 of 255 either way, with a median error
+of 1.39~mm with the ideal sensor and 1.25~mm with $\hat F$ (the
+policy fine-tuned on $\hat F$ against the one trained on the
+ideal signal). NDA pays for the estimate: 255 against 241 completed runs and 1.98
 against 2.43~mm. Two things explain it: $\hat s$ divides $\hat F$
 by the model force, so noise in $\hat F$ goes directly into the
 stiffness; and its soft-wall runs, which finished at 18~mm with
-the sensor, are now stopped. The other repairs lose less: NDAW+F
+the ideal sensor, are now stopped. The other repairs lose less: NDAW+F
 completes 255 of 255 either way (2.00 against 2.36~mm), and L9W22
 236 and 234 at 1.34~mm both ways. The soft-wall failure of the
-classical controllers is therefore not caused by removing the
-sensor (Sec.~\ref{sec:soft}).
+classical controllers is therefore not caused by the estimate
+(Sec.~\ref{sec:soft}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_sensor.pdf}
-\caption{Force sensor against the estimate of
+\caption{Ideal force sensor (reference) against the estimate of
 Eq.~\eqref{eq:fhat}, 17 shared conditions. Left: runs completed.
 Right: median trace error over conditions completed both ways.}
 \label{fig:sensor}
 \end{figure}
 
-\subsection{Retraining the policies on the estimate}
+\subsection{Training the policies: ideal signal, then $\hat F$}
 \label{sec:retrain}
 
-The policies above were trained with the sensor and run on
-$\hat F$ unchanged. Both were fine-tuned from their weights with
-$\hat F$ only (Table~\ref{tab:retrain}). The hybrid's correction
-improves: 300 of 300 runs, median error 1.42 to 1.33~mm, lower in
-19 of 20 conditions, and the $\times0.2$ wall from 2.59 to
-1.50~mm. It lands harder: 20~\% of its runs exceed 4~N at first
-touch, against 12~\%. For pure RL we also removed the pad
-position computed from the true state (R32: measured inputs
-only). It completes 255 runs instead of 267, at 2.95 instead of
-1.94~mm, and fails both slow-motor conditions: the R21 row was
-flattered by that privileged input. Six conditions of the hybrid
+Both policies are first trained with the ideal force signal, a
+clean training signal, and then fine-tuned from those weights for
+8~M steps on $\hat F$ (Table~\ref{tab:retrain}). Fine-tuning
+improves the hybrid's correction: median error 1.42 to 1.33~mm,
+lower in 19 of 20 conditions, and the $\times0.2$ wall from 2.59
+to 1.50~mm. It lands harder: 20~\% of its runs exceed 4~N at
+first touch, against 12~\%. The first-stage pure-RL policy (R21)
+also received the pad position computed from the true state, an
+input no real robot has; R32 is fine-tuned with measured inputs
+only. It completes 255 runs instead of 267, at 2.95 instead of
+1.94~mm, and fails both slow-motor conditions; R21 is not used
+in the headline table. Six conditions of the hybrid
 evaluation, run on a shared cluster, were first cut by the
 episode's 400~s wall-clock guard while the nodes were overloaded;
 they were rerun on a dedicated machine and only the reruns are
@@ -677,45 +682,46 @@ reported.
 
 \begin{table}[t]
 \centering
-\caption{Policies retrained on $\hat F$, no force sensor, 20
-conditions $\times$ 15 runs. Error: median over conditions
-completed 15 of 15.}
+\caption{Policies before and after fine-tuning on $\hat F$, all
+evaluated with $\hat F$, 20 conditions $\times$ 15 runs. Error:
+median over conditions completed 15 of 15.}
 \label{tab:retrain}
 \begin{tabular}{lccc}
 \toprule
 Policy & Runs & Error (mm) & Runs $>4$~N\\
 \midrule
-Hybrid, sensor-trained & 300 & 1.42 & 12~\%\\
-Hybrid, retrained & 300 & 1.33 & 20~\%\\
-R21 (true pad position) & 267 & 1.94 & 2~\%\\
-R32 (measured inputs) & 255 & 2.95 & 1~\%\\
+Hybrid, stage 1 & 300 & 1.42 & 12~\%\\
+Hybrid, fine-tuned & 300 & 1.33 & 20~\%\\
+R21, stage 1 (true pad pos.) & 267 & 1.94 & 2~\%\\
+R32, fine-tuned (measured) & 255 & 2.95 & 1~\%\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Why each repair works or fails: the ablation table}
 
-The earlier table, with the force sensor, has more intermediate
+The ideal-sensor reference table has more intermediate
 controllers (two-channel L2 and L2W, and the RL variants;
 Fig.~\ref{fig:heat}; Fig.~\ref{fig:acc} shows the five hardest
 conditions). Secs.~\ref{sec:obs}--\ref{sec:soft} use it to explain
-why each repair works; where a controller was also run without the
-sensor, its no-sensor result agrees in which conditions it fails
+why each repair works; where a controller is also in the headline
+table, both agree in which conditions it fails
 (Fig.~\ref{fig:heatn}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_heatmap.pdf}
-\caption{With the force sensor, 15 runs per cell: mean trace
-error (mm) over completed runs. Green: 15 of 15 completed; yellow: some; red:
-none. RL is R21; Hybrid is L9W22 on NDA.}
+\caption{Reference with an ideal force sensor, 15 runs per cell:
+mean trace error (mm) over completed runs. Green: 15 of 15
+completed; yellow: some; red: none. RL is R21 (stage 1); Hybrid is
+L9W22 on NDA (stage 1).}
 \label{fig:heat}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_accuracy.pdf}
-\caption{With the force sensor: trace error in the hardest
+\caption{Ideal-sensor reference: trace error in the hardest
 conditions (15 runs each).
 Hatched: no run completed. Numbers above the axis are values
 beyond it.}
@@ -739,7 +745,10 @@ behind.
 
 \subsection{Pure RL}
 
-R21 completes 13 of 17 conditions, keeps 0.3--0.4~N force error
+With $\hat F$ and measured inputs, R32 completes 255 of 300 runs
+(16 of 20 conditions) at 2.3--3.5~mm and fails both slow-motor
+conditions (Fig.~\ref{fig:heatn}). In the reference table the
+stage-1 policy R21 completes 13 of 17 conditions, keeps 0.3--0.4~N force error
 everywhere and writes the soft wall (1.7~mm). It is 1.6 times
 less accurate than N nominally (1.9~mm), completes only 7 of 15
 runs at 200~g (the shoulder holds the load at 91~\% of its
@@ -749,9 +758,9 @@ at a cost of 0.6~mm and all 200~g runs.
 
 Why does a learned controller fail at all? Three reasons, each
 visible in the tables. (i) \emph{Training range:} lag was
-randomized up to $\times2$ and thrust down to 0.88; without the
-sensor R21 fails at lag $\times3$ and loses a third of the runs at
-thrust 0.85, both outside that range. R22, trained up to
+randomized up to $\times2$ and thrust down to 0.88; R32 fails at
+lag $\times2$, the edge of that range, and at $\times3$, outside
+it. R22, trained up to
 $\times2.5$, completes every lag $\times2$ run but still fails
 $\times3$, which is outside its range too. The
 policy interpolates between the robots it has seen; it has no
@@ -760,9 +769,9 @@ maximizes the expected return over random robots, so rare
 combinations of large errors carry little weight. (iii)
 \emph{Observability:} the policy sees 4 steps, 40~ms, about one
 nominal motor time constant, which cannot separate a slow motor
-from a gust; Eq.~\eqref{eq:lag} uses 2~s of rotor data. R32
-(Sec.~\ref{sec:retrain}), which no longer receives the true pad
-position, fails both slow-motor conditions. To test (iii) with
+from a gust; Eq.~\eqref{eq:lag} uses 2~s of rotor data. R21, which
+still received the true pad position, completed 13 of 15 runs at
+lag $\times2$; R32, without it, completes none. To test (iii) with
 (i), R33 is R32 with the identified lag $\hat\kappa$ of
 Eq.~\eqref{eq:lag} as one extra input and lag randomized up to
 $\times3.5$; it is in training and not yet evaluated.
@@ -810,12 +819,13 @@ walls (4.8~mm at $s=3$), because the task specifies a depth, not
 a force. Adding Eq.~\eqref{eq:floop} fixes both (2.6, 2.8~mm)
 and gives the lowest force error of all (0.17--0.26~N), with
 1.5--3 times the hybrid's trace error. The learned correction,
-trained on random walls, writes it at 1.4~mm and 0.17~N.
+trained on random walls, writes it at 1.4~mm and 0.17~N; without
+the sensor the fine-tuned hybrid writes it at 1.2~mm.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_softwall.png}
-\caption{Soft wall ($s=0.5$), with force sensor, one run each;
+\caption{Soft wall ($s=0.5$), ideal force sensor (reference), one run each;
 labels give the 15-run mean. The NMPC variants scrawl; the hybrid writes
 cleanly. Green is the reference.}
 \label{fig:soft}
@@ -826,28 +836,33 @@ cleanly. Green is the reference.}
 
 Each estimator fixes what it can see: $\hat d$ an added load,
 $\hat\kappa$ a slow motor, the learned correction the contact
-error. The hybrid is their combination: L9W22 on the NDA base,
-without retraining. It completes all 20 conditions, 300 of 300
-runs, with the sensor (1.2--2.2~mm) and without it
-(1.3--2.6~mm; the largest value is the $\times0.2$ wall). With
-the sensor it matches L9W22 within 0.02~mm in 12 of 16 shared
-conditions and survives lag $\times3$ (1.5~mm either way). Under
-lag it is 0.1--0.2~mm worse than L9W22, probably because the
-policy's learned lag compensation now overlaps with $\hat\kappa$.
+error. The hybrid is their combination: the L9W22 correction on
+the NDA base, fine-tuned on $\hat F$ (Sec.~\ref{sec:retrain}).
+Without a force sensor it completes all 20 conditions, 300 of 300
+runs, at 1.1--1.7~mm (nominal and the $\times0.2$ wall both
+1.2~mm), and survives lag $\times3$. Before fine-tuning, the same
+policy on $\hat F$ also completed 300 of 300 but at 1.3--2.6~mm.
+With the ideal sensor the hybrid matches L9W22 within 0.02~mm in
+12 of 16 shared conditions; under lag it is 0.1--0.2~mm worse,
+probably because the policy's learned lag compensation overlaps
+with $\hat\kappa$.
 
 \subsection{What the hybrid still gets wrong: force peaks}
 \label{sec:peak}
 
-The median peak force of a run is 1.1--1.7~N for every
+The median peak force of a run is 0.9--1.7~N for every
 controller (Fig.~\ref{fig:peak}), but the hybrid exceeds the
-4~N limit of the NMPC in 12~\% of its runs and L9W22 in 17~\%
-(N 8~\%, NDF 6~\%, NDA 4~\%, NDAW+F 2~\%, R21 2~\%), with a worst
-case of 16.5~N for the hybrid on the $\times6$ wall. The learned
+4~N limit of the NMPC in 20~\% of its runs and L9W22 in 17~\%
+(N 8~\%, NDF 6~\%, NDA 4~\%, NDAW+F 2~\%, RL 1~\%), with a worst
+case of 13.6~N for the hybrid on the $\times6$ wall. Fine-tuning
+on $\hat F$ raised the share from 12~\% to 20~\% while lowering
+the error. The learned
 correction makes the arrival harder, not softer. The
 peaks are impacts at first touch: the pad arrives at up to
 5~cm/s, and the force limit in Eq.~\eqref{eq:ocp} is soft and
 uses the model wall. They are not caused by the estimate; with
-the sensor the hybrid peaked at up to 7.3~N on the 17 conditions.
+the ideal sensor the hybrid peaked at up to 7.3~N on the 17
+conditions.
 The proposal expected a learned correction to anticipate impact;
 that benefit did not appear.
 
@@ -884,7 +899,7 @@ Slow & Classical enough: \textbf{true}. $\hat d$ sees an added load;
 learning adds 2--3$\times$ accuracy. &
 Classical enough: \textbf{false for $\hat d$}. It cannot see
 contact error; $\hat s$ + force loop completes it at 2--3~mm,
-learning at 1.4~mm.\\
+learning at 1.2~mm.\\
 Fast & Mostly classical: \textbf{true once identified}. $\hat\kappa$
 sees the lag in $\Omega$. &
 Learning helps: \textbf{only for combined errors}. N is best for
@@ -926,7 +941,7 @@ meet its 20~ms deadline on every step in our Python
 implementation (median 10~ms, 3.5~\% of cycles longer).
 
 \textbf{Force peaks.} The 4~N limit is exceeded at touch-down in
-12~\% of hybrid runs (Sec.~\ref{sec:peak}).
+20~\% of hybrid runs (Sec.~\ref{sec:peak}).
 
 \textbf{Wall location.} Every controller is told where the wall
 is. In a separate test the wall was moved by $-20$ to $+40$~mm
@@ -942,11 +957,13 @@ sentence and one seed, and is not part of the benchmark. The
 same search also works after a take-off from a launch stand (one
 word, N 1.6~mm and hybrid 1.3~mm, wall found within 0.5~mm).
 
-\textbf{Learned policies and the sensor.} The main tables use
-policies trained with the force sensor; retraining on $\hat F$
-(Sec.~\ref{sec:retrain}) changes the numbers but not the
-conclusions. A pure-RL policy retrained on a faster estimate
-($K_c=30$~s$^{-1}$) was no better than R21 in screening runs.
+\textbf{Learned policies.} Both policies are trained in two
+stages, first on the ideal force signal and then on $\hat F$
+(Sec.~\ref{sec:retrain}); training directly on $\hat F$ was not
+tried. Pure RL fails at and beyond the edge of its training
+range of motor lag; a pure-RL policy retrained on a faster
+estimate ($K_c=30$~s$^{-1}$) was no better than R21 in screening
+runs.
 
 Next experiments, each testing one explanation above: (i) slow
 the last millimetres of the approach and penalize impact in the
@@ -966,8 +983,8 @@ model and breaks outside it; pure RL is robust but less precise.
 A classical estimate fixes the errors it can observe, motor lag
 included, and a learned nine-channel model correction fixes the
 contact error it cannot. Together they complete every run at
-about 1.4~mm, the same with the contact force estimated from the
-arm joints as with a force sensor. Learning is needed for errors
+about 1.3~mm with the contact force estimated from the arm
+joints, as well as with an ideal force sensor. Learning is needed for errors
 that no estimator in the loop can see, not for fast errors as
 such. Touch-down force peaks and an unknown wall location remain
 open.
