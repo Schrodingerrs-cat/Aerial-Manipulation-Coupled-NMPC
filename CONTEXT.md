@@ -1,11 +1,29 @@
 # CONTEXT.md — start here (people and AI agents)
 
-Last updated: **2026-11-21 19:30 EST** (Sahil + Claude). Branch: **`payload-swing`**; all recent work is there, and `main` is old.
+Last updated: **2026-12-09 07:00 EST** (Sahil + Claude). Branch: **`payload-swing`**; all recent work is there, and `main` is old.
 
 This file is the short, current picture. Read it first, then `CLAUDE.md` (rules), then the files it points to.
 `SESSION_CONTEXT.md` is the long chronological log; use it only for history.
 
 ---
+
+## 0. Latest (2026-12-09 07:00 EST) [optimal]
+
+Headline is now **no force sensor at the pen**: contact force from the arm joints with a momentum observer (`Code/ocrl/am3_sensorless.py`, variant `mo_joint_k10`). Final no-sensor table, 20 conditions x 15 runs, `Code/results/am3_write/bench/2026-12-08_1838_nofs_*` (and `2026-12-08_2242_nofs_HYBr*`, `2026-12-08_2302_nofs_R32*`):
+
+| controller | runs /300 | median error (mm, conditions 15/15) | runs > 4 N |
+|---|---|---|---|
+| N | 225 | 1.65 | 8 % |
+| NDF (observer) | 212 | 2.51 | 6 % |
+| NDA (+ lag ID) | 271 | 2.41 | 4 % |
+| NDAW+F (+ wall stiffness, force loop) | 300 | 2.55 | 2 % |
+| R21 (RL, true pad position in obs) | 267 | 1.94 | 2 % |
+| R32 (RL retrained on estimate, measured obs only) | 255 | 2.95 | 1 % |
+| L9W22 (learned correction on NDF) | 279 | 1.37 | 17 % |
+| Hybrid (L9W22 on NDA) | 300 | 1.42 | 12 % |
+| Hybrid retrained on estimate | 300 | 1.33 | 20 % |
+
+Deck `Presentations/2026-12-08_2125_TACT_RBE595_Final.pptx` (17 slides, builder `2026-12-08_2125_tact_build.py`), notes `..._TACT_detailed_notes.md` / `..._speaking_notes.md`, report `Findings/Report_RBE595/2026-12-08_2156_report/` (not compiled here). Take-off from the launch stand + blind wall search: `--takeoff` in `scripts/am3_sensorless_video.py`. Turing nodes were overloaded on 2026-12-08/09 and cut runs with the 400 s wall-clock guard; those are in `bench/2026-12-09_0545_turing_wallclock_cut/` and were rerun on the PC.
 
 ## 1. One project, two courses: keep them apart
 

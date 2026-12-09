@@ -1,6 +1,6 @@
 """R10: the wall task for the end-to-end policy.  Same plant with the wall on, same start (hover equilibrium, pad 5-8 cm from the wall), same Task state machine and contact logic as the NMPC harness (ocrl/am3_task, am3_episode).
 The base holds its fixed hover reference; the joint reference is the IK of the Task's pad reference, plus the policy's residual.  Limits mirror the Episode failsafe."""
-import numpy as np
+import os, numpy as np
 from gymnasium import spaces
 from ocrl.am3_rl_direct import Track9Env, BASE, Q_NOM, Sensors, LabSensors, TAU_C
 from ocrl.am3_plant import WALL_X, R_PAD, AMPlant3
@@ -48,7 +48,7 @@ class WallEnv(Track9Env):
             from ocrl.am3_takeoff import stand_xml, start_state, rotor_share; xml = stand_xml(); self.pl = AMPlant3(dt=dt_p, xml=xml); self.to_x0, self.to_u0 = start_state(xml); self.to_om = rotor_share(xml, self.to_x0)
         self.pl.m.geom_contype[self.pl.gwall] = 1; self.pl.m.geom_conaffinity[self.pl.gwall] = 1; self.latency = True
         self.inner.kp_j, self.inner.kd_j = 1.0, 0.05          # the track-rung joint gains (1.57, 0.016) go unstable with the harness latency: arm limit cycle at 12 rad/s; chosen from a sweep, see Findings/RL/03
-        self.paths, self.pad_w, self.contact_w, self.done_bonus = paths, pad_w, contact_w, done_bonus; self.drive_task = True; self.Fm = 0.0; self.scenario = None; self.vel_ff = vel_ff; self.write_p = write_p; self.dr = dr; self.dr_ramp, self.n_dr = dr_ramp, 0; self.damp0 = self.pl.m.dof_damping.copy()
+        self.paths, self.pad_w, self.contact_w, self.done_bonus = paths, pad_w, contact_w, done_bonus; self.drive_task = True; self.Fm = 0.0; self.F_rew = 0.0; self.fs = None; self.obs_meas = bool(os.environ.get("AM3_OBS_MEAS")); self.scenario = None; self.vel_ff = vel_ff; self.write_p = write_p; self.dr = dr; self.dr_ramp, self.n_dr = dr_ramp, 0; self.damp0 = self.pl.m.dof_damping.copy()
         self.observation_space = spaces.Box(-np.inf, np.inf, ((self.observation_space.shape[0] + 6 + len(PHASES) + 3) * hist,), np.float32)
 
     def _obs(self, xm):
@@ -79,7 +79,8 @@ class WallEnv(Track9Env):
             self.max_steps = int((sum(self.task.Ts) + 4.0 * len(self.task.Ts) + 6.0) / self.dt_c)
         else: self.task = Task(self.path, p0)
         if self.dr: self.domain_rand()
-        self.qref = np.array(self.x0[13:16]); self.qdref = np.zeros(3); self.Fm = 0.0; self.q0 = self.qref.copy()
+        self.qref = np.array(self.x0[13:16]); self.qdref = np.zeros(3); self.Fm = 0.0; self.q0 = self.qref.copy(); self.F_rew = 0.0; self.fs = None
+        if os.environ.get("AM3_FSENSE"): from ocrl.am3_sensorless import VirtualForce, VARIANTS; self.fs = VirtualForce(None, None, **VARIANTS[os.environ["AM3_FSENSE"]])          # 2026-12-08: no force sensor, a new estimator every episode
 
     def reset(self, seed=None, options=None):
         obs, info = super().reset(seed, options)
@@ -107,14 +108,17 @@ class WallEnv(Track9Env):
     def _set_ref(self, t):
         pr = self.inner.pr
         if self.drive_task and self.n > 0:
-            self.Fm = float(self.pl.pad_force()[0] + 0.01 * self.rng.standard_normal()); self.task.advance(self.dt_c, self.Fm, WALL_X - R_PAD - float(self.pl.pad_pos()[0]))
+            self.Fm = float(self.pl.pad_force()[0] + 0.01 * self.rng.standard_normal()); self.F_rew = self.Fm
+            if self.fs is not None: self.Fm = self.fs.estimate(self.sens(self.pl.state()), self.u_last, t)          # 2026-12-08: no force sensor; the reward keeps the true force (training signal only)
+            self.task.advance(self.dt_c, self.Fm, WALL_X - R_PAD - float((self.inner.pr.pad_f(self.sens(self.pl.state()))[0] if self.obs_meas else self.pl.pad_pos())[0]))          # obs_meas: measured gap, as in the Episode harness
         r = self.task.ref(); self.pref, self.vref, self.aref = np.array(r.get("pB", BASE), float), np.array(r.get("vB", np.zeros(3)), float), np.zeros(3); self.rp, self.rv = r["p"], r["v"]          # moving base (writing) or the fixed hover point
         for _ in range(8): self.qref = self.qref + np.linalg.solve(np.array(pr.Jpad_f(self.qref)), self.rp - self.pref - np.array(pr.fk_f(self.qref)).ravel())
         self.qdref = np.linalg.solve(np.array(pr.Jpad_f(self.qref)), self.rv - self.vref)
         if self.vel_ff: self.inner.qd_ref = self.qdref        # R10c: without it the joint D-term makes the pad lag the reference by kd/kp = 0.05 s
 
     def _extra_obs(self):
-        ph = np.zeros(len(PHASES)); ph[PHASES.index(PH_OBS.get(self.task.phase, self.task.phase))] = 1.0; pad = np.array(self.inner.pr.pad_f(self.pl.state())[0]).ravel()
+        ph = np.zeros(len(PHASES)); ph[PHASES.index(PH_OBS.get(self.task.phase, self.task.phase))] = 1.0; pad = np.array(self.inner.pr.pad_f(self.xm_obs if self.obs_meas else self.pl.state())[0]).ravel()          # obs_meas (2026-12-08): pad from the MEASURED state; before, R1-R31 read the true plant state here (an exact input no real robot has)
+        if not self.obs_meas: pad[0] -= getattr(self.task, "x_off", 0.0)          # blind wall (ocrl/am3_sensorless.BlindWriteTask): the reference lives in the believed-wall frame (the measured state already is)
         base = super()._extra_obs()
         if self.task.phase in ("takeoff", "unfold"):                                # R29 fix: Track9's look-ahead points come from the fixed HOLD reference (the hover point); during take-off they must follow the take-off path
             base = base.copy(); base[3:3 + 3 * len(self.LOOK)] = np.concatenate([(self.task.base_ahead(h) - self.pref) / 0.5 for h in self.LOOK])
@@ -122,7 +126,7 @@ class WallEnv(Track9Env):
 
     def step(self, a):
         obs, r, bad, trunc, info = super().step(a)
-        x = self.pl.state(); pad = np.array(self.inner.pr.pad_f(x)[0]).ravel(); ep = float(np.linalg.norm(pad - self.rp)); F = self.Fm; ph = self.task.phase
+        x = self.pl.state(); pad = np.array(self.inner.pr.pad_f(x)[0]).ravel(); ep = float(np.linalg.norm(pad - self.rp)); F = self.F_rew; ph = self.task.phase
         r -= self.pad_w * min(ep, 0.02) / 0.002
         if ph == "trace": r += self.pad_fine_w * np.exp(-(ep / 0.001) ** 2)              # R15: sharp term at the mm scale, only while writing
         if ph in CONTACT: r += self.contact_w * (1.0 if F > 0.08 else -1.0)

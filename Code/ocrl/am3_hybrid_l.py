@@ -4,7 +4,7 @@ Base controller: NDF (ND + state filter, observer on the filtered state; ocrl/am
   n = 9 ("L9", stated deviation): a * S9 is added to the observer estimate (base force, body moment, joint torques) in the prediction.
 The correction enters only the NMPC prediction over the horizon (never the plant, never the motor commands); a = 0 reproduces NDF exactly.
 Observations are measured quantities and controller internals only (no plant parameters)."""
-import time, faulthandler, numpy as np, gymnasium as gym
+import os, time, faulthandler, numpy as np, gymnasium as gym
 from gymnasium import spaces
 from ocrl.am3_nmpc_filt import NMPCDF
 from ocrl.am3_nmpc_dob import K_DOB
@@ -109,6 +109,7 @@ class HybridEnv(gym.Env):
         ep = WriteStepEpisode(self.ctrl, text, height=h, v_write=float(g.uniform(0.04, 0.06)), seed=int(g.integers(0, 2 ** 30)), mismatch=mm); self.t_wall0 = time.time()
         self.n_ep += 1
         ep.sens = (LabSensors if self.noise == "lab" else RealSensors)(int(g.integers(0, 2 ** 30))); self.ep = ep; self.n = 0; self.a_prev = np.zeros(self.nch); self.nrec = 0
+        if os.environ.get("AM3_FSENSE"): from ocrl.am3_sensorless import VirtualForce, VARIANTS; ep.sens = VirtualForce(ep.sens, ep, **VARIANTS[os.environ["AM3_FSENSE"]])          # 2026-12-08: train without the force sensor
         self.max_steps = int((sum(ep.task.Ts) + 4.0 * len(ep.task.Ts) + 10.0) / self.ctrl.period); xm, Fm = ep.start()
         return self.ctrl.make_obs(xm, Fm, ep.task), dict(text=text)
 

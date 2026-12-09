@@ -1,0 +1,22 @@
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+S plan T 6.38 s, solve 6 s
+E plan T 2.95 s, solve 21 s
+U T 2.0: plan failed
+U T 2.5: settle inf  hit True  drone -5.4 cm  load -17.7 cm
+U T 3.0: settle inf  hit True  drone -2.6 cm  load -20.5 cm
+U T 3.5: settle 9.73  hit True  drone -1.7 cm  load -3.2 cm
+U T 4.0: settle 8.51  hit False  drone 0.6 cm  load 12.7 cm
+U T 4.5: settle 8.90  hit False  drone 2.5 cm  load 23.5 cm
+U T 5.0: settle 7.88  hit False  drone 3.9 cm  load 26.2 cm
+U T 5.5: settle 7.40  hit False  drone 4.3 cm  load 23.0 cm
+U T 6.0: settle 6.20  hit False  drone 3.7 cm  load 21.4 cm
+U_fast: Normal drone (load ignored), 3.0 s move: settled inf s, hit True, min clearance drone -2.6 cm load -20.5 cm, max swing 66 deg, thrust None
+U_best: Normal drone (load ignored), best: 6.0 s move: settled 6.20 s, hit False, min clearance drone 3.7 cm load 21.4 cm, max swing 10 deg, thrust 75.85542261892752
+S: Load-aware, swing suppressed, 6.4 s plan: settled 6.00 s, hit False, min clearance drone 4.3 cm load 23.8 cm, max swing 5 deg, thrust 74.11392767855833
+E: Load-aware, swing exploited, 3.0 s plan: settled 2.73 s, hit False, min clearance drone 2.5 cm load 4.1 cm, max swing 68 deg, thrust 40.09616882367865

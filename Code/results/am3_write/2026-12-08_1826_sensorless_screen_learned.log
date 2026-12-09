@@ -1,0 +1,90 @@
+{'ctrl': 'R21', 'fs': 'mo_joint', 'case': 'motor_slow', 'text': 'HELLO WPI', 'seed': 0, 'completed': False, 'abort': 'loss of control (failsafe): tilt 42 deg, base error 134 mm', 'strokes': '4/11', 'trace_rms_mm': 2.949, 'contact': 0.956, 'drag': 0.0, 'F_mean_N': 0.345, 'F_rms_err_N': 0.3, 'F_peak_N': 3.691, 'contact_losses': 4, 'Fhat_rms_err_N': 0.154, 'Fhat_bias_contact_N': 0.009, 'recoveries': 6, 'wall_s': 23}
+{'ctrl': 'R21', 'fs': 'mo_joint', 'case': 'payload200g', 'text': 'HELLO WPI', 'seed': 0, 'completed': False, 'abort': 'loss of control (failsafe): tilt 13 deg, base error 263 mm', 'strokes': '8/11', 'trace_rms_mm': 3.764, 'contact': 0.81, 'drag': 0.0, 'F_mean_N': 0.342, 'F_rms_err_N': 0.372, 'F_peak_N': 1.413, 'contact_losses': 23, 'Fhat_rms_err_N': 0.159, 'Fhat_bias_contact_N': 0.039, 'recoveries': 2, 'wall_s': 47}
+{'ctrl': 'R21', 'fs': 'sensor', 'case': 'wall_stiff', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.977, 'contact': 0.972, 'drag': 0.0, 'F_mean_N': 0.374, 'F_rms_err_N': 0.277, 'F_peak_N': 2.276, 'contact_losses': 11, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 2, 'wall_s': 57}
+{'ctrl': 'R21', 'fs': 'mo_joint', 'case': 'wall_stiff', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.973, 'contact': 0.966, 'drag': 0.0, 'F_mean_N': 0.377, 'F_rms_err_N': 0.276, 'F_peak_N': 2.378, 'contact_losses': 12, 'Fhat_rms_err_N': 0.075, 'Fhat_bias_contact_N': -0.012, 'recoveries': 0, 'wall_s': 58}
+{'ctrl': 'R21', 'fs': 'sensor', 'case': 'wind_sine', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.539, 'contact': 0.955, 'drag': 0.0, 'F_mean_N': 0.319, 'F_rms_err_N': 0.322, 'F_peak_N': 1.39, 'contact_losses': 18, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 4, 'wall_s': 62}
+{'ctrl': 'R21', 'fs': 'mo_joint_k10', 'case': 'wind_sine', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.533, 'contact': 0.94, 'drag': 0.0, 'F_mean_N': 0.316, 'F_rms_err_N': 0.328, 'F_peak_N': 1.329, 'contact_losses': 21, 'Fhat_rms_err_N': 0.063, 'Fhat_bias_contact_N': -0.022, 'recoveries': 1, 'wall_s': 63}
+{'ctrl': 'R21', 'fs': 'mo_joint_k10', 'case': 'wall_k02', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.473, 'contact': 0.972, 'drag': 0.0, 'F_mean_N': 0.227, 'F_rms_err_N': 0.386, 'F_peak_N': 1.044, 'contact_losses': 9, 'Fhat_rms_err_N': 0.041, 'Fhat_bias_contact_N': -0.013, 'recoveries': 0, 'wall_s': 64}
+{'ctrl': 'R21', 'fs': 'mo_joint', 'case': 'wall_k02', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.407, 'contact': 0.977, 'drag': 0.0, 'F_mean_N': 0.225, 'F_rms_err_N': 0.386, 'F_peak_N': 1.105, 'contact_losses': 8, 'Fhat_rms_err_N': 0.052, 'Fhat_bias_contact_N': -0.002, 'recoveries': 1, 'wall_s': 66}
+{'ctrl': 'R21', 'fs': 'mo_joint_k10', 'case': 'payload200g', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 3.298, 'contact': 0.897, 'drag': 0.0, 'F_mean_N': 0.323, 'F_rms_err_N': 0.347, 'F_peak_N': 1.267, 'contact_losses': 20, 'Fhat_rms_err_N': 0.132, 'Fhat_bias_contact_N': 0.041, 'recoveries': 1, 'wall_s': 73}
+{'ctrl': 'R21', 'fs': 'mo_joint_k10', 'case': 'wall_stiff', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.012, 'contact': 0.966, 'drag': 0.0, 'F_mean_N': 0.378, 'F_rms_err_N': 0.275, 'F_peak_N': 2.409, 'contact_losses': 12, 'Fhat_rms_err_N': 0.079, 'Fhat_bias_contact_N': -0.025, 'recoveries': 0, 'wall_s': 76}
+{'ctrl': 'R21', 'fs': 'mo_joint_k10', 'case': 'motor_slow', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.763, 'contact': 0.912, 'drag': 0.0, 'F_mean_N': 0.343, 'F_rms_err_N': 0.327, 'F_peak_N': 1.588, 'contact_losses': 24, 'Fhat_rms_err_N': 0.124, 'Fhat_bias_contact_N': -0.054, 'recoveries': 11, 'wall_s': 78}
+{'ctrl': 'R21', 'fs': 'sensor', 'case': 'nominal', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.887, 'contact': 0.974, 'drag': 0.0, 'F_mean_N': 0.339, 'F_rms_err_N': 0.293, 'F_peak_N': 1.518, 'contact_losses': 9, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 1, 'wall_s': 81}
+{'ctrl': 'R21', 'fs': 'mo_joint', 'case': 'wind_sine', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.758, 'contact': 0.955, 'drag': 0.0, 'F_mean_N': 0.325, 'F_rms_err_N': 0.316, 'F_peak_N': 1.441, 'contact_losses': 15, 'Fhat_rms_err_N': 0.059, 'Fhat_bias_contact_N': -0.002, 'recoveries': 0, 'wall_s': 82}
+{'ctrl': 'R21', 'fs': 'mo_joint_k10', 'case': 'nominal', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.909, 'contact': 0.968, 'drag': 0.0, 'F_mean_N': 0.339, 'F_rms_err_N': 0.297, 'F_peak_N': 1.496, 'contact_losses': 14, 'Fhat_rms_err_N': 0.065, 'Fhat_bias_contact_N': -0.02, 'recoveries': 1, 'wall_s': 83}
+{'ctrl': 'R21', 'fs': 'mo_joint', 'case': 'nominal', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.864, 'contact': 0.974, 'drag': 0.0, 'F_mean_N': 0.338, 'F_rms_err_N': 0.294, 'F_peak_N': 1.461, 'contact_losses': 10, 'Fhat_rms_err_N': 0.06, 'Fhat_bias_contact_N': -0.007, 'recoveries': 0, 'wall_s': 84}
+{'ctrl': 'R21', 'fs': 'sensor', 'case': 'payload200g', 'text': 'HELLO WPI', 'seed': 0, 'completed': False, 'abort': 'loss of control (failsafe): tilt 40 deg, base error 103 mm', 'strokes': '9/11', 'trace_rms_mm': 2.992, 'contact': 0.931, 'drag': 0.0, 'F_mean_N': 0.311, 'F_rms_err_N': 0.339, 'F_peak_N': 1.073, 'contact_losses': 21, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 20, 'wall_s': 84}
+{'ctrl': 'R21', 'fs': 'sensor', 'case': 'wall_k02', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.385, 'contact': 0.979, 'drag': 0.0, 'F_mean_N': 0.227, 'F_rms_err_N': 0.384, 'F_peak_N': 0.998, 'contact_losses': 7, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 1, 'wall_s': 87}
+{'ctrl': 'R21', 'fs': 'sensor', 'case': 'motor_slow', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.732, 'contact': 0.941, 'drag': 0.0, 'F_mean_N': 0.335, 'F_rms_err_N': 0.318, 'F_peak_N': 1.661, 'contact_losses': 24, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 26, 'wall_s': 95}
+{'ctrl': 'HYB', 'fs': 'sensor', 'case': 'nominal', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.34, 'contact': 0.999, 'drag': 0.0, 'F_mean_N': 0.602, 'F_rms_err_N': 0.185, 'F_peak_N': 1.24, 'contact_losses': 1, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 0, 'wall_s': 111}
+{'ctrl': 'HYB', 'fs': 'sensor', 'case': 'payload200g', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.96, 'contact': 0.997, 'drag': 0.0, 'F_mean_N': 0.466, 'F_rms_err_N': 0.193, 'F_peak_N': 0.941, 'contact_losses': 2, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 0, 'wall_s': 105}
+{'ctrl': 'HYB', 'fs': 'mo_joint_k10', 'case': 'nominal', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.329, 'contact': 0.996, 'drag': 0.0, 'F_mean_N': 0.609, 'F_rms_err_N': 0.187, 'F_peak_N': 1.194, 'contact_losses': 3, 'Fhat_rms_err_N': 0.151, 'Fhat_bias_contact_N': -0.061, 'recoveries': 0, 'wall_s': 106}
+{'ctrl': 'HYB', 'fs': 'mo_joint_k10', 'case': 'payload200g', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.949, 'contact': 0.961, 'drag': 0.0, 'F_mean_N': 0.399, 'F_rms_err_N': 0.271, 'F_peak_N': 0.947, 'contact_losses': 20, 'Fhat_rms_err_N': 0.162, 'Fhat_bias_contact_N': 0.119, 'recoveries': 0, 'wall_s': 106}
+{'ctrl': 'HYB', 'fs': 'mo_joint', 'case': 'wall_k02', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.355, 'contact': 0.992, 'drag': 0.0, 'F_mean_N': 0.541, 'F_rms_err_N': 0.25, 'F_peak_N': 1.532, 'contact_losses': 3, 'Fhat_rms_err_N': 0.185, 'Fhat_bias_contact_N': -0.021, 'recoveries': 0, 'wall_s': 107}
+{'ctrl': 'HYB', 'fs': 'sensor', 'case': 'wall_k02', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.649, 'contact': 0.998, 'drag': 0.0, 'F_mean_N': 0.546, 'F_rms_err_N': 0.232, 'F_peak_N': 1.583, 'contact_losses': 2, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 0, 'wall_s': 117}
+{'ctrl': 'HYB', 'fs': 'mo_joint', 'case': 'payload200g', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.986, 'contact': 0.966, 'drag': 0.0, 'F_mean_N': 0.416, 'F_rms_err_N': 0.26, 'F_peak_N': 1.281, 'contact_losses': 13, 'Fhat_rms_err_N': 0.179, 'Fhat_bias_contact_N': 0.141, 'recoveries': 2, 'wall_s': 120}
+{'ctrl': 'HYB', 'fs': 'sensor', 'case': 'wall_stiff', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.434, 'contact': 0.947, 'drag': 0.0, 'F_mean_N': 0.671, 'F_rms_err_N': 0.334, 'F_peak_N': 1.707, 'contact_losses': 41, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 0, 'wall_s': 112}
+{'ctrl': 'HYB', 'fs': 'mo_joint', 'case': 'nominal', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.403, 'contact': 0.997, 'drag': 0.0, 'F_mean_N': 0.631, 'F_rms_err_N': 0.192, 'F_peak_N': 1.308, 'contact_losses': 1, 'Fhat_rms_err_N': 0.192, 'Fhat_bias_contact_N': -0.038, 'recoveries': 0, 'wall_s': 142}
+{'ctrl': 'HYB', 'fs': 'sensor', 'case': 'motor_slow', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.438, 'contact': 0.993, 'drag': 0.0, 'F_mean_N': 0.591, 'F_rms_err_N': 0.2, 'F_peak_N': 1.266, 'contact_losses': 4, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 0, 'wall_s': 117}
+{'ctrl': 'HYB', 'fs': 'mo_joint_k10', 'case': 'wall_stiff', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.443, 'contact': 0.944, 'drag': 0.0, 'F_mean_N': 0.701, 'F_rms_err_N': 0.36, 'F_peak_N': 1.983, 'contact_losses': 42, 'Fhat_rms_err_N': 0.259, 'Fhat_bias_contact_N': -0.106, 'recoveries': 0, 'wall_s': 120}
+{'ctrl': 'HYB', 'fs': 'mo_joint_k10', 'case': 'motor_slow', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.459, 'contact': 0.989, 'drag': 0.0, 'F_mean_N': 0.613, 'F_rms_err_N': 0.218, 'F_peak_N': 3.987, 'contact_losses': 9, 'Fhat_rms_err_N': 0.185, 'Fhat_bias_contact_N': -0.064, 'recoveries': 0, 'wall_s': 125}
+{'ctrl': 'HYB', 'fs': 'mo_joint_k10', 'case': 'wind_sine', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.468, 'contact': 1.0, 'drag': 0.0, 'F_mean_N': 0.608, 'F_rms_err_N': 0.194, 'F_peak_N': 1.254, 'contact_losses': 0, 'Fhat_rms_err_N': 0.153, 'Fhat_bias_contact_N': -0.059, 'recoveries': 0, 'wall_s': 113}
+{'ctrl': 'HYB', 'fs': 'mo_joint', 'case': 'motor_slow', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.482, 'contact': 0.984, 'drag': 0.0, 'F_mean_N': 0.617, 'F_rms_err_N': 0.215, 'F_peak_N': 1.272, 'contact_losses': 10, 'Fhat_rms_err_N': 0.198, 'Fhat_bias_contact_N': -0.037, 'recoveries': 0, 'wall_s': 128}
+{'ctrl': 'HYB', 'fs': 'mo_joint_k10', 'case': 'wall_k02', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 2.414, 'contact': 0.961, 'drag': 0.0, 'F_mean_N': 0.577, 'F_rms_err_N': 0.277, 'F_peak_N': 1.475, 'contact_losses': 5, 'Fhat_rms_err_N': 0.161, 'Fhat_bias_contact_N': -0.044, 'recoveries': 0, 'wall_s': 139}
+{'ctrl': 'HYB', 'fs': 'mo_joint', 'case': 'wind_sine', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.482, 'contact': 0.994, 'drag': 0.0, 'F_mean_N': 0.616, 'F_rms_err_N': 0.198, 'F_peak_N': 2.131, 'contact_losses': 5, 'Fhat_rms_err_N': 0.201, 'Fhat_bias_contact_N': -0.036, 'recoveries': 1, 'wall_s': 126}
+{'ctrl': 'HYB', 'fs': 'mo_joint', 'case': 'wall_stiff', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.463, 'contact': 0.919, 'drag': 0.0, 'F_mean_N': 0.718, 'F_rms_err_N': 0.384, 'F_peak_N': 1.962, 'contact_losses': 60, 'Fhat_rms_err_N': 0.295, 'Fhat_bias_contact_N': -0.099, 'recoveries': 0, 'wall_s': 136}
+{'ctrl': 'HYB', 'fs': 'sensor', 'case': 'wind_sine', 'text': 'HELLO WPI', 'seed': 0, 'completed': True, 'abort': None, 'strokes': '11/11', 'trace_rms_mm': 1.433, 'contact': 0.997, 'drag': 0.0, 'F_mean_N': 0.597, 'F_rms_err_N': 0.194, 'F_peak_N': 1.418, 'contact_losses': 2, 'Fhat_rms_err_N': None, 'Fhat_bias_contact_N': None, 'recoveries': 0, 'wall_s': 136}
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.

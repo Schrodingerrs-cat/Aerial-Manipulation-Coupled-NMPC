@@ -1,0 +1,93 @@
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+plans done 73 s
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+OCP formulation matches previous via hash, code reuse possible.
+Code reuse possible, skipping code generation.
+acados was compiled without OpenMP.
+flights done 237 s
+ab       exact      E       {'n': 1, 'settled': 1, 'settle_mean': 1.62, 'settle_max': 1.62, 'swing_max': 40.97}
+ab       exact      ENMPC   {'n': 1, 'settled': 1, 'settle_mean': 1.66, 'settle_max': 1.66, 'swing_max': 40.28}
+ab       exact      S       {'n': 1, 'settled': 1, 'settle_mean': 4.05, 'settle_max': 4.05, 'swing_max': 3.71}
+ab       exact      U4.75   {'n': 1, 'settled': 1, 'settle_mean': 4.35, 'settle_max': 4.35, 'swing_max': 5.24}
+ab       noise      E       {'n': 10, 'settled': 10, 'settle_mean': 1.73, 'settle_max': 2.05, 'swing_max': 42.6}
+ab       noise      ENMPC   {'n': 10, 'settled': 10, 'settle_mean': 1.83, 'settle_max': 2.09, 'swing_max': 41.82}
+ab       noise      S       {'n': 10, 'settled': 10, 'settle_mean': 4.04, 'settle_max': 4.05, 'swing_max': 4.33}
+ab       noise      U4.50   {'n': 10, 'settled': 10, 'settle_mean': 6.05, 'settle_max': 9.47, 'swing_max': 7.1}
+ab       noise_wind E       {'n': 10, 'settled': 10, 'settle_mean': 2.78, 'settle_max': 3.84, 'swing_max': 42.23}
+ab       noise_wind ENMPC   {'n': 10, 'settled': 10, 'settle_mean': 4.34, 'settle_max': 9.33, 'swing_max': 41.42}
+ab       noise_wind S       {'n': 10, 'settled': 10, 'settle_mean': 4.07, 'settle_max': 4.09, 'swing_max': 9.21}
+ab       noise_wind U5.00   {'n': 10, 'settled': 10, 'settle_mean': 6.17, 'settle_max': 9.35, 'swing_max': 11.03}
+obstacle exact      E       {'n': 1, 'settled': 1, 'settle_mean': 2.93, 'settle_max': 2.93, 'swing_max': 68.32, 'hits': 0, 'drone_clear_min_cm': 1.06, 'load_clear_min_cm': 3.75}
+obstacle exact      S       {'n': 1, 'settled': 1, 'settle_mean': 6.0, 'settle_max': 6.0, 'swing_max': 4.99, 'hits': 0, 'drone_clear_min_cm': 4.39, 'load_clear_min_cm': 23.9}
+obstacle exact      U6.00   {'n': 1, 'settled': 1, 'settle_mean': 5.69, 'settle_max': 5.69, 'swing_max': 10.3, 'hits': 0, 'drone_clear_min_cm': 3.76, 'load_clear_min_cm': 22.04}
+obstacle noise      E       {'n': 10, 'settled': 10, 'settle_mean': 2.86, 'settle_max': 3.42, 'swing_max': 68.76, 'hits': 0, 'drone_clear_min_cm': 2.05, 'load_clear_min_cm': 1.92}
+obstacle noise      S       {'n': 10, 'settled': 10, 'settle_mean': 6.0, 'settle_max': 6.02, 'swing_max': 5.44, 'hits': 0, 'drone_clear_min_cm': 3.7, 'load_clear_min_cm': 22.8}
+obstacle noise      U6.00   {'n': 10, 'settled': 10, 'settle_mean': 7.22, 'settle_max': 9.58, 'swing_max': 10.87, 'hits': 0, 'drone_clear_min_cm': 3.14, 'load_clear_min_cm': 21.28}
+obstacle noise_wind E       {'n': 10, 'settled': 10, 'settle_mean': 3.34, 'settle_max': 3.85, 'swing_max': 68.69, 'hits': 5, 'drone_clear_min_cm': -1.88, 'load_clear_min_cm': -8.59}
+obstacle noise_wind S       {'n': 10, 'settled': 10, 'settle_mean': 6.05, 'settle_max': 6.17, 'swing_max': 9.72, 'hits': 1, 'drone_clear_min_cm': -0.23, 'load_clear_min_cm': 18.01}
+obstacle noise_wind U5.00   {'n': 10, 'settled': 10, 'settle_mean': 7.75, 'settle_max': 9.38, 'swing_max': 17.85, 'hits': 0, 'drone_clear_min_cm': 0.13, 'load_clear_min_cm': 16.77}

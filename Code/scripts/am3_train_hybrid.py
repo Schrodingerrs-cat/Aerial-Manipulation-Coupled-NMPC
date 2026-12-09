@@ -52,7 +52,7 @@ def main(a):
     global OUT
     OUT = os.path.join(HERE, "..", "results", "am3_rl", a.tag); os.makedirs(OUT, exist_ok=True); preflight(a)
     if a.preflight_only: return
-    json.dump(dict(env="hybrid", nch=a.nch, algo="ppo", steps=a.steps, envs=a.envs, seed=a.seed, ramp=a.ramp, wall=a.wall, lag_max=a.lag_max, noise=a.noise, base="NDF:0.5,f", init=a.init, started=f"{datetime.datetime.now():%Y-%m-%d %H:%M}"), open(os.path.join(OUT, "config.json"), "w"), indent=1)
+    json.dump(dict(env="hybrid", fsense=os.environ.get("AM3_FSENSE"), nch=a.nch, algo="ppo", steps=a.steps, envs=a.envs, seed=a.seed, ramp=a.ramp, wall=a.wall, lag_max=a.lag_max, noise=a.noise, base="NDF:0.5,f", init=a.init, started=f"{datetime.datetime.now():%Y-%m-%d %H:%M}"), open(os.path.join(OUT, "config.json"), "w"), indent=1)
     venv = VecMonitor(SubprocVecEnv([make_env(a.nch, a.seed * 1000 + i, a.ramp, a.wall, a.lag_max, a.noise) for i in range(a.envs)], start_method="forkserver"), info_keywords=("completed", "wall_timeout"))
     ck = sorted(glob.glob(os.path.join(OUT, "model_*k.zip")), key=os.path.getmtime) + glob.glob(os.path.join(OUT, "model_interrupt.zip"))
     if a.resume and ck:

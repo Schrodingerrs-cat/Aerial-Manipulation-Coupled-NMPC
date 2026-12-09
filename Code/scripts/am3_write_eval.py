@@ -72,7 +72,7 @@ def make(ctrl):
         from ocrl.am3_rl_wall import RLCtrl, KIND_KW
         cfg = os.path.join(os.path.dirname(ctrl), "config.json"); cfg = json.load(open(cfg)) if os.path.exists(cfg) else {}
         algo = SAC if cfg.get("algo") == "sac" else PPO
-        return RLCtrl(algo.load(ctrl, device="cpu"), vel_ff=True, **KIND_KW.get(cfg.get("env"), {}))           # same env options the policy was trained with
+        c = RLCtrl(algo.load(ctrl, device="cpu"), vel_ff=True, **KIND_KW.get(cfg.get("env"), {})); c.env.obs_meas = bool(cfg.get("obs_meas", False)); return c           # same env options the policy was trained with
     if ctrl.startswith("NDF"):                                                             # ND + state filter; "NDF:alpha" (observer gains as ND:10,10)
         from ocrl.am3_nmpc_filt import NMPCDF
         from ocrl.am3_nmpc_dob import K_DOB

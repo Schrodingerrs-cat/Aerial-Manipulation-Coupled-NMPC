@@ -163,7 +163,7 @@ class HoverEnv(gym.Env):
     def _set_ref(self, t): pass
 
     def _obs(self, xm):
-        R = np.array(quat2R(xm[3:7]))
+        self.xm_obs = xm; R = np.array(quat2R(xm[3:7]))
         return np.clip(np.nan_to_num(np.r_[(self.pref - xm[0:3]) / 0.5, R[:, 0], R[:, 1], (xm[7:10] - self.vref) / 2.0, xm[10:13] / 4.0,
                                            (xm[13:16] - Q_NOM) / 0.5, xm[16:19] / 2.0, self.a_prev, self._extra_obs()]), -10, 10).astype(np.float32)
 
@@ -192,7 +192,7 @@ class HoverEnv(gym.Env):
         x = self.pl.state(); u = self.inner(self.sens(x), a_d, w_d, psi_d, q_d)
         if self.latency: u, self.u_pend = self.u_pend, u          # one control period of computation latency, as in the NMPC Episode harness (wall rung)
         for _ in range(self.n_sub): self.pl.step(u)
-        self.n += 1; x = self.pl.state(); self._set_ref(self.n * self.dt_c)
+        self.u_last = u; self.n += 1; x = self.pl.state(); self._set_ref(self.n * self.dt_c)
         e = float(np.linalg.norm(x[0:3] - self.pref)); R = np.array(quat2R(x[3:7]))
         tilt = np.degrees(np.arccos(np.clip(R[2, 2], -1, 1)))
         bad = (not np.isfinite(x).all()) or tilt > 60.0 or e > 1.5 or x[2] < 0.3

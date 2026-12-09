@@ -171,7 +171,7 @@ def main(a):
                     gamma=a.gamma, gae_lambda=0.95, clip_range=0.2, ent_coef=a.ent, target_kl=a.target_kl,
                     policy_kwargs=dict(net_arch=[256, 256], activation_fn=torch.nn.ELU, log_std_init=a.log_std_init), seed=a.seed, verbose=0, device=a.device)
         log(f"new PPO model: net [256,256] ELU, lr {a.lr}, rollout {a.rollout}, batch {a.batch}, device {a.device}")
-    json.dump(dict(vars(a), preflight=info), open(os.path.join(out, "config.json"), "w"), indent=1, default=str)
+    json.dump(dict(vars(a), fsense=os.environ.get("AM3_FSENSE"), obs_meas=bool(os.environ.get("AM3_OBS_MEAS")), preflight=info), open(os.path.join(out, "config.json"), "w"), indent=1, default=str)
 
     class Cb(BaseCallback):
         def __init__(self):
