@@ -747,6 +747,26 @@ torque limit, so any swing saturates it) and fails lag
 $\times3$. Widening the randomization (R22) bought lag robustness
 at a cost of 0.6~mm and all 200~g runs.
 
+Why does a learned controller fail at all? Three reasons, each
+visible in the tables. (i) \emph{Training range:} lag was
+randomized up to $\times2$ and thrust down to 0.88; without the
+sensor R21 fails at lag $\times3$ and loses a third of the runs at
+thrust 0.85, both outside that range. R22, trained up to
+$\times2.5$, completes every lag $\times2$ run but still fails
+$\times3$, which is outside its range too. The
+policy interpolates between the robots it has seen; it has no
+model to extrapolate with. (ii) \emph{Average-case objective:} PPO
+maximizes the expected return over random robots, so rare
+combinations of large errors carry little weight. (iii)
+\emph{Observability:} the policy sees 4 steps, 40~ms, about one
+nominal motor time constant, which cannot separate a slow motor
+from a gust; Eq.~\eqref{eq:lag} uses 2~s of rotor data. R32
+(Sec.~\ref{sec:retrain}), which no longer receives the true pad
+position, fails both slow-motor conditions. To test (iii) with
+(i), R33 is R32 with the identified lag $\hat\kappa$ of
+Eq.~\eqref{eq:lag} as one extra input and lag randomized up to
+$\times3.5$; it is in training and not yet evaluated.
+
 \subsection{Learned correction: channels, not tuning}
 
 L2 fails where NDF fails and has three times its force error

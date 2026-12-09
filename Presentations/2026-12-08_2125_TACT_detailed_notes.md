@@ -241,13 +241,19 @@ Words used throughout:
 
 **Result.** 267 of 300 runs, 15 of 20 conditions complete, typical error 1.9 mm. Fails: motors 3× slower 0 of 15, largest added load 9 of 15, weak thrust 10 of 15, the combination 10 of 15.
 
-**Why it fails at 3× slow motors.** Training covered lag up to 2×. Outside the range it has seen, the policy has no model to fall back on. The clip shows this case.
+**Why a learning-based controller fails (the question you will get).** "It learns, so why does it not just work?" Because it learns the robots it is shown, on average, from what it can see:
+1. *Training range.* Motor lag was randomised 1–2×, thrust 0.88–1.08, load 0–250 g. The test has motors 3× slower and thrust 0.85: outside the range, and that is exactly where it fails (0 of 15 at 3×; 10 of 15 at thrust 85 %). Motors 2× slower sit at the very edge (13 of 15). A learned controller interpolates; it does not extrapolate, and it has no model to fall back on. The clip shows the 3× case.
+2. *Average-case objective.* PPO maximises the expected return over random robots. Extreme combinations (heavy load + slow motors + wind) are a small share of episodes, so the policy is good on typical robots and weak on the extremes.
+3. *Observability.* The policy sees 4 steps of history = 40 ms. A motor time constant is about 40–60 ms nominal, so 40 ms cannot tell a 2× slow motor from a gust. The classical lag identification compares commanded and measured rotor speed over 2 s. The hybrid has that estimator and finishes every slow-motor run.
 
-**No-cheating note.** This policy was trained with a force sensor and is tested here with the estimate in its place. We found that its training input also contained the pad position from the true simulator state; a corrected version that uses only measurements is in training. A policy retrained on the estimate alone did not do better on the screening runs.
+**The test of reason 3 (R33, training since 2026-12-09 07:02 on the PC).** Same as R32 (no force sensor, measured inputs only), plus one input: the identified motor-lag scale from the classical estimator, and motor lag randomised 1–3.5× instead of 1–2×. Two things changed (input and range), so a success shows that RL works once it is given the information and the range; it does not separate the two. Result: *pending, to be filled in.*
+
+**No-cheating note.** This policy (R21) was trained with a force sensor and is tested here with the estimate in its place. Its input also contained the pad position from the true simulator state. The corrected version (R32: retrained on the estimate, measured inputs only) is on slide 15: 255 of 300, 2.95 mm, and it fails both slow-motor conditions. So the R21 row is slightly flattered; say so.
 
 **Likely questions.**
 - *Why PPO?* Stable for continuous control, many parallel simulations.
-- *Would more randomisation fix it?* It widens the range but lowers accuracy everywhere; the policy is already less accurate than NMPC at nominal.
+- *Would more randomisation fix it?* It widens the range, usually at some cost in accuracy; R33 tests exactly this together with the lag input.
+- *Is RL just bad here?* No: it completes 85–89 % of all runs and is the least likely to exceed 4 N at touch-down (1–2 % of runs). It is weak where information or training range is missing, which is what the classical estimators supply; that is why the hybrid works.
 
 ## 12. Repair 3: hybrid
 

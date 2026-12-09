@@ -36,8 +36,25 @@ def bad_contact(pairs, phase):
     return any(not (phase in ("ground", "takeoff") and {a[:9], b[:9]} & {"stand_pad"} and (a[0] == "a" or b[0] == "a")) for a, b in pairs)
 
 
+class LagID:
+    """Motor-lag identification as in NDA (ocrl/am3_nmpc_adapt.py): per control period Omega_k - u = (Omega_{k-1} - u) exp(-h / (kappa tau)); kappa is the grid
+    value with the smallest exponentially forgotten squared residual.  Used as an RL input (R33, 2026-12-09)."""
+    def __init__(self, pr, h=0.01):
+        from ocrl.am3_nmpc_adapt import R_GRID, T_FORGET
+        self.R, self.f, self.h = R_GRID, np.exp(-h / T_FORGET), h; self.tau_up, self.tau_dn = pr.P["tau_up_s"], pr.P["tau_down_s"]; self.lo, self.hi = pr.om_min, pr.om_max; self.reset()
+
+    def reset(self): self.J = np.zeros(len(self.R)); self.Om_prev = None; self.kappa = 1.0
+
+    def update(self, Om, u):
+        """Om: measured rotor speeds now; u: rotor command that acted over the period that just ended."""
+        if self.Om_prev is not None:
+            u = np.clip(u, self.lo, self.hi); e0, e1 = self.Om_prev - u, Om - u; tau = np.where(u > self.Om_prev, self.tau_up, self.tau_dn)
+            self.J = self.J * self.f + np.sum((e1[None, :] - e0[None, :] * np.exp(-self.h * self.R[:, None] / tau[None, :])) ** 2, axis=1); self.kappa = float(1.0 / self.R[np.argmin(self.J)])
+        self.Om_prev = np.array(Om, float)
+
+
 class WallEnv(Track9Env):
-    def __init__(self, *args, paths=("line", "line_fast", "line_T1"), arm_res=0.25, dt_p=0.0005, pad_w=1.0, contact_w=1.0, done_bonus=100.0, vel_ff=False, write_p=0.0, dr=False, dr_ramp=0, hist=1, dob=False, dob_kj=0.0, write_max=2, tau_w=0.0, dr_wide=None, real_sens=False, lab_sens=False, pad_fine_w=0.0, takeoff_p=0.0, mid_p=0.0, **kw):
+    def __init__(self, *args, paths=("line", "line_fast", "line_T1"), arm_res=0.25, dt_p=0.0005, pad_w=1.0, contact_w=1.0, done_bonus=100.0, vel_ff=False, write_p=0.0, dr=False, dr_ramp=0, hist=1, dob=False, dob_kj=0.0, write_max=2, tau_w=0.0, dr_wide=None, real_sens=False, lab_sens=False, pad_fine_w=0.0, takeoff_p=0.0, mid_p=0.0, lag_obs=False, **kw):
         super().__init__(*args, ref=HOLD, arm_res=arm_res, dt_p=dt_p, **kw)
         self.hist, self.H, self.pad_fine_w = hist, None, pad_fine_w; self.inner.dob = dob; self.inner.k_dob[6:9] = dob_kj; self.write_max, self.tau_w, self.dr_wide = write_max, tau_w, dr_wide or {}          # tau_w (R21): penalty on joint torque above 80 % of the servo limit; dob_kj: joint channel of the observer (R18: 2/s; off before, arm sagged under payload); R15 (Phase 1): observation history, disturbance observer, fine pad reward
         if real_sens: self.sens = Sensors(kw.get("seed", 0), Sensors.REAL)
@@ -49,13 +66,18 @@ class WallEnv(Track9Env):
         self.pl.m.geom_contype[self.pl.gwall] = 1; self.pl.m.geom_conaffinity[self.pl.gwall] = 1; self.latency = True
         self.inner.kp_j, self.inner.kd_j = 1.0, 0.05          # the track-rung joint gains (1.57, 0.016) go unstable with the harness latency: arm limit cycle at 12 rad/s; chosen from a sweep, see Findings/RL/03
         self.paths, self.pad_w, self.contact_w, self.done_bonus = paths, pad_w, contact_w, done_bonus; self.drive_task = True; self.Fm = 0.0; self.F_rew = 0.0; self.fs = None; self.obs_meas = bool(os.environ.get("AM3_OBS_MEAS")); self.scenario = None; self.vel_ff = vel_ff; self.write_p = write_p; self.dr = dr; self.dr_ramp, self.n_dr = dr_ramp, 0; self.damp0 = self.pl.m.dof_damping.copy()
-        self.observation_space = spaces.Box(-np.inf, np.inf, ((self.observation_space.shape[0] + 6 + len(PHASES) + 3) * hist,), np.float32)
+        self.lag_id = LagID(self.inner.pr) if lag_obs else None          # R33: identified motor lag as one extra input, after the history (so a warm start keeps the old inputs in place)
+        self.observation_space = spaces.Box(-np.inf, np.inf, ((self.observation_space.shape[0] + 6 + len(PHASES) + 3) * hist + (1 if lag_obs else 0),), np.float32)
 
     def _obs(self, xm):
         o = super()._obs(xm)
-        if self.hist == 1: return o
-        self.H = [o] * self.hist if self.H is None else [o] + self.H[:-1]                       # newest first, so a widened warm start keeps the old input in place
-        return np.concatenate(self.H)
+        if self.hist > 1:
+            self.H = [o] * self.hist if self.H is None else [o] + self.H[:-1]                   # newest first, so a widened warm start keeps the old input in place
+            o = np.concatenate(self.H)
+        if self.lag_id is None: return o
+        if self.n > 0: self.lag_id.update(np.asarray(xm, float)[19:23], np.asarray(self.u_last, float)[0:4])
+        else: self.lag_id.reset(); self.lag_id.update(np.asarray(xm, float)[19:23], np.zeros(4))
+        return np.r_[o, np.float32(self.lag_id.kappa - 1.0)].astype(np.float32)
 
     def _state0(self):
         s = self.scenario; self.to_ep = s is None and self.takeoff_p > 0 and self.rng.random() < self.takeoff_p
@@ -150,6 +172,7 @@ KIND_KW = dict(write15=dict(hist=4, dob=True, real_sens=True, pad_fine_w=1.0), w
               write15_drjt_to30=dict(hist=4, dob=True, dob_kj=4.0, write_max=5, tau_w=1.0, real_sens=True, pad_fine_w=1.0, takeoff_p=0.3),      # R27 (2026-11-26, laptop): 30 % take-off episodes, to keep the hover writing skill
               write15_drjt_tomid=dict(hist=4, dob=True, dob_kj=4.0, write_max=5, tau_w=1.0, real_sens=True, pad_fine_w=1.0, takeoff_p=0.5, mid_p=0.5),
               write15_drjt_to30mid=dict(hist=4, dob=True, dob_kj=4.0, write_max=5, tau_w=1.0, real_sens=True, pad_fine_w=1.0, takeoff_p=0.3, mid_p=0.5),     # R30 (2026-11-27): fewer take-off episodes than R29, which lost R21's thrust-deficit robustness        # R28 (2026-11-26): half the take-off episodes start part-way along the climb (R25-R27 died on the stand and never saw the climb)
+              write15_drjt_lab_lag=dict(hist=4, dob=True, dob_kj=4.0, write_max=5, tau_w=1.0, lab_sens=True, pad_fine_w=1.0, lag_obs=True, dr_wide=dict(lag_max=3.5)),     # R33 (2026-12-09): R32 + identified motor lag as input, lag randomized 1-3.5x (estimator range)
               write15_drjtw_lab=dict(hist=4, dob=True, dob_kj=4.0, write_max=5, tau_w=1.0, dr_wide=dict(pl_max=0.28, lag_max=2.5), lab_sens=True, pad_fine_w=1.0))     # R22: test cases (200 g, lag x2) inside the training range, not at its edge; 280 g keeps static shoulder torque about 0.9 of the servo limit         # env options a policy was trained with, by training env kind (Phase 1)
 
 
@@ -162,8 +185,8 @@ class RLCtrl:
     def attach(self, ep): self.env.pl = ep.pl
 
     def reset(self, x0, u0, task):
-        e = self.env; e.x0 = np.array(x0); e.task = task; e.a_prev = np.zeros(10); e.ei = np.zeros(3); e.p = dict(HOLD); e.qref = np.array(x0[13:16]); e.Fm = 0.0; e.n = 0; e.inner.dob_state = None; e.H = None
+        e = self.env; e.x0 = np.array(x0); e.task = task; e.a_prev = np.zeros(10); e.ei = np.zeros(3); e.p = dict(HOLD); e.qref = np.array(x0[13:16]); e.Fm = 0.0; e.n = 0; e.inner.dob_state = None; e.H = None; self.u_ret = [np.asarray(u0, float)] * 2          # the harness applies each command one period late: the one acting now was returned two calls ago
 
     def compute(self, t, xm, Fm, task):
-        e = self.env; e.n = int(round(t / self.period)); e.Fm = float(Fm); e._set_ref(t); obs = e._obs(xm); a = self.pol.predict(obs, deterministic=True)[0] if self.pol != "pd" else e.expert_action(xm)
-        a = np.clip(np.asarray(a, float), -1, 1); a_d, w_d, psi, q_d = e._decode(a); e.a_prev = a.copy(); return e.inner(xm, a_d, w_d, psi, q_d), dict(ok=True)
+        e = self.env; e.u_last = self.u_ret[0]; e.n = int(round(t / self.period)); e.Fm = float(Fm); e._set_ref(t); obs = e._obs(xm); a = self.pol.predict(obs, deterministic=True)[0] if self.pol != "pd" else e.expert_action(xm)
+        a = np.clip(np.asarray(a, float), -1, 1); a_d, w_d, psi, q_d = e._decode(a); e.a_prev = a.copy(); u = e.inner(xm, a_d, w_d, psi, q_d); self.u_ret = [self.u_ret[1], np.asarray(u, float)]; return u, dict(ok=True)

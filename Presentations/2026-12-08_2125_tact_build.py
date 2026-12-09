@@ -254,13 +254,16 @@ def build():
     s = slide("Repair 2: learning only (reinforcement learning)",
               "The second route removes the model. A neural network is trained by trial and error in simulation with PPO. It sees the measured state, the pen target and the last four time steps, and it outputs a desired acceleration and body rate for the drone and small offsets for the three joints, 100 times a second. "
               "A simple inner loop turns those into rotor speeds and joint torques; the network does not command motors directly, which made training far more stable. The reward is mostly pen error, with a bonus for staying in contact and penalties for pushing too hard or saturating the joints. "
-              "During training the robot is randomised: added load, motor lag, thrust, joint friction, wind. "
-              f"Result: {L['ok']} of {L['n']} runs{pend(L)}, typical error {L['med']:.1f} millimetres. It survives more conditions than NMPC but is less accurate, and it fails when the motors are three times slower. The clip shows that failure.")
-    video(s, "rl_lag3", 0.67, 1.6, 5.6, 3.15); text(s, 0.67, 4.85, 5.6, 0.4, ["RL policy, motors 3× slower than in training"], size=15, color=GR)
+              "During training the robot is randomised: added load up to 250 grams, motors up to 2 times slower, thrust 88 to 108 percent, joint friction, wind. "
+              f"Result: {L['ok']} of {L['n']} runs{pend(L)}, typical error {L['med']:.1f} millimetres. It survives more conditions than NMPC but is less accurate. "
+              "Why does a learned controller fail at all? Two reasons. First, it only knows the robots it trained on: motors 3 times slower and thrust at 85 percent are outside its training range, and it fails exactly there. The clip shows that failure. "
+              "Second, it sees only the last 40 milliseconds, about one motor time constant, which is not enough to tell how slow a motor is; the classical estimator uses 2 seconds of rotor data. "
+              "So we are testing a version that gets the estimator's motor-lag value as an input and trains on motors up to 3.5 times slower.")
+    video(s, "rl_lag3", 0.67, 1.6, 5.6, 3.15); text(s, 0.67, 4.85, 5.6, 0.4, ["RL policy, motors 3× slower than nominal (trained up to 2×)"], size=15, color=GR)
     bullets(s, 6.6, 1.6, 6.07, 3.4, [[("Sees: ", {"bold": True}), ("measured state, pen target, 4-step history", {})], [("Outputs (100 Hz): ", {"bold": True}), ("drone acceleration and body rate, joint offsets", {})],
-                                     [("Reward: ", {"bold": True}), ("pen error, contact bonus, penalties above 2 N and near torque limits", {})], [("Training: ", {"bold": True}), ("PPO, randomised load, motor lag, thrust, friction, wind", {})]], size=18, space=10)
+                                     [("Reward: ", {"bold": True}), ("pen error, contact bonus, penalties above 2 N and near torque limits", {})], [("Training: ", {"bold": True}), ("PPO; load ≤ 250 g, motors ≤ 2× slower, thrust 88–108 %, friction, wind", {})]], size=18, space=10)
     box(s, 0.67, 5.5, 12, 1.2); text(s, 0.9, 5.65, 11.6, 0.5, [[("Result: ", {"bold": True}), (f"{L['ok']} of {L['n']} runs, typical pen error {L['med']:.1f} mm", {})]], size=20, align=PP_ALIGN.CENTER)
-    text(s, 0.9, 6.15, 11.6, 0.5, ["More robust than NMPC, less accurate, fails the hardest conditions"], size=17, color=GR, align=PP_ALIGN.CENTER)
+    text(s, 0.9, 6.15, 11.6, 0.5, ["Fails outside its training range (motors 3× slower) and cannot measure a slow motor from 40 ms of history"], size=17, color=GR, align=PP_ALIGN.CENTER)
 
     # 11 -----------------------------------------------------------------------------------------
     s = slide("Repair 3: hybrid. NMPC plans, a small network corrects the model",
@@ -338,7 +341,7 @@ def build():
     d.sec = "Conclusion"
     s = slide("What we learned, and what comes next",
               f"Three lessons. One: a coupled model-based planner is the most accurate controller when its model is right, about 1 millimetre, and it fails completely when the model is wrong. "
-              "Two: contact can be felt from the joints; for this task the estimate was as good as a force sensor. Three: the best result came from keeping the planner and letting a small network correct its model, not from replacing the planner: every run completed, at about 1.4 millimetres. A fully classical stack also completed every run, at about twice that error. "
+              "Two: contact can be felt from the joints; for this task the estimate was as good as a force sensor. Three: the best result came from keeping the planner and letting a small network correct its model, not from replacing the planner: every run completed, at about 1.4 millimetres. A fully classical stack also completed every run, at about twice that error. Pure learning was limited by two things: the range it was trained on, and what it can observe in a short history. "
               "Next steps, each a specific experiment: reduce the touch-down spike by lowering the approach speed in the last millimetres and penalising impact in training; train the hybrid with the wall location randomised so it can search; and run the joint-torque contact estimate on real servos, where friction is the main unknown. "
               "What we built: the robot model, the coupled NMPC, the contact estimate, the estimators, the RL tasks and rewards, and the benchmark. What we borrowed: MuJoCo, CasADi, acados, and Stable-Baselines3 PPO.")
     for i, (h, b) in enumerate([("Planner", f"Most accurate with a correct model ({cell(R, 'N', 'nominal')}); fails when the model is wrong"), ("Touch", "Contact felt from the joints was as good as a force sensor here"), ("Hybrid", f"Planner + learned model correction: {H['ok']} of {H['n']} runs, about {H['med']:.1f} mm ({HR['med']:.1f} retrained)")]):
