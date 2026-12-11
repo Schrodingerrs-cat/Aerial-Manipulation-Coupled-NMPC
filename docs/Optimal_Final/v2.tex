@@ -1,0 +1,1209 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Precise Contact Control for an Aerial Manipulator\\
+: Coupled NMPC, Reinforcement\\
+Learning, and Learned Model Correction under Model Error}
+
+\author{
+\IEEEauthorblockN{Aryan Shah and Sahil Gajera}
+\IEEEauthorblockA{
+\textit{Department of Robotics Engineering}\\
+\textit{Worcester Polytechnic Institute}\\
+Worcester, MA, USA}
+}
+
+\maketitle
+
+\begin{abstract}
+An aerial manipulator that does precise work on a surface must
+fly, move its arm and hold a light contact force at the same
+time, with a model that is never exact and, in practice, no force
+sensor at the tool. We compare, in simulation, a coupled
+nonlinear model predictive controller (NMPC) with a contact
+model, a proximal-policy-optimization (PPO) policy, and NMPC
+whose prediction model is corrected online by classical
+estimation or by a learned policy. The contact force is not
+measured: it is estimated from the arm joints with a momentum
+observer (0.13~N RMS error on a 0.6~N push). The test task is
+writing: every controller writes five sentences under 20
+model-error conditions, 15 runs each. Plain NMPC is the most
+accurate on its own model (1.1~mm) but completes only 225 of 300
+runs; pure RL completes 275 at 1.6--3.0~mm and fails with motors
+three times slower than nominal; NMPC with classical estimation completes 271 and fails
+on soft walls; adding a wall-stiffness estimate and a force loop
+completes all 300 at 2.2--5.2~mm. NMPC with identified motor lag
+and a learned nine-channel model correction completes all 300
+runs at 1.1--1.7~mm, as well as with an ideal force sensor. The proposal's
+question, which model errors need learning, is answered by
+observability: learning is needed for errors that no estimator in
+the loop can see. Remaining failures are touch-down force peaks
+above 4~N in 20~\% of runs and the assumption that the wall
+location is known.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Aerial manipulation, model predictive control, reinforcement
+learning, momentum observer, sensorless contact, system
+identification.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Contact inspection, cleaning and marking require an aerial
+manipulator to slide its end effector along a surface with a
+controlled force while hovering \cite{ruggiero2018,ollero2022,
+bodie2021,tognon2019}. Three things make this hard: the arm and
+the body are dynamically coupled, the contact force is stiff and
+switches on and off, and the model is never exact. NMPC handles
+coupling and constraints \cite{lunni2017,rawlings2017} but is
+only as good as its model; RL needs no model at run time and can
+be trained to be robust \cite{hwangbo2017,kaufmann2023,song2023},
+but is usually less precise. Between them, learning can correct
+the model of an optimizer \cite{hewing2020,torrente2021} or the
+commands of a base controller \cite{johannink2019,silver2018}.
+
+Our proposal asked: \emph{which kinds of model error need
+learning, and which are handled by classical methods?} It
+guessed the answer in a two-by-two table (parametric vs
+non-parametric, slow vs fast). We answer it on a writing task,
+which we use as a test of precise contact: it needs continuous
+contact while the tool moves, and its error is directly visible.
+\textbf{Scope change:} the proposal's spot inspection with a
+probe and force setpoint was replaced on 25~October by path
+tracing in contact, and on 10~November by writing sentences with
+a moving base; the question is unchanged. A pen, a probe tip or
+a marker carries no force sensor, so the contact force is
+estimated from the arm joints; an ideal force sensor at the pen is
+used only as a reference (Sec.~\ref{sec:sens}).
+
+The paper tells the work in the order it happened. A coupled
+NMPC writes at about 1~mm when the robot matches its model
+(Sec.~\ref{sec:base}). The wall is felt through the arm joints,
+because there is no force sensor (Sec.~\ref{sec:fhat}). The
+controller then fails as soon as the robot differs from the model
+(Sec.~\ref{sec:nofs}). Three repairs are tried: classical
+estimation, learning alone, and a learned correction inside the
+NMPC. Each fixes some errors and misses others, and the reasons
+answer the question (Secs.~\ref{sec:obs}--\ref{sec:soft}). Their
+combination completes every run; what it still gets wrong is
+stated in Sec.~\ref{sec:peak} and Sec.~\ref{sec:lim}.
+
+\textbf{Contributions.} (i) A coupled contact NMPC for a drone
+with a three-joint arm and a 20-condition writing benchmark run
+identically for every controller, with the contact force estimated
+from the joints, not measured. (ii) Four ways of handling
+model error on it (observer, parameter identification, pure RL,
+learned model correction), including where each fails and why.
+(iii) An answer to the question in terms of which estimator can
+observe the error, and a hybrid that completes every run with or
+without the force sensor.
+
+\textbf{Who did what.} A.~Shah: vehicle model, coupled NMPC and
+acados solver, coupling study (Sec.~\ref{sec:coupling}).
+S.~Gajera: writing task, RL controllers, observer, filter and
+identification, sensorless contact estimate, learned correction,
+hybrid and benchmark.
+\textbf{Borrowed:} MuJoCo \cite{todorov2012}, CasADi
+\cite{andersson2019}, acados \cite{verschueren2022},
+Stable-Baselines3 PPO/SAC \cite{raffin2021}. The airframe
+and arm model is our own, built by S.~Gajera from earlier lab
+work; its wrist joint is locked because the task needs only the
+pad position.
+
+\section{Related Work}
+
+Interaction control of aerial manipulators builds on impedance
+control \cite{hogan1985} and NMPC \cite{lunni2017}. For model
+error, offset-free MPC estimates a disturbance online
+\cite{pannocchia2003}; momentum observers estimate external
+wrenches without acceleration measurements \cite{deluca2006,
+ruggiero2014,tomic2017}; adaptive NMPC identifies quadrotor
+parameters online \cite{hanover2022}. The same momentum residual
+is the standard way to detect and estimate contact on robot arms
+without a force sensor \cite{haddadin2017}; we use it for the
+pen force. Learning-based MPC
+\cite{hewing2020,torrente2021} learns the model error, residual
+RL the command error \cite{johannink2019,silver2018}, and domain
+randomization \cite{tobin2017} trains robust policies. We
+compare these routes on one task and ask which errors each can
+see.
+
+\section{System and Task}
+
+\subsection{Model}
+
+The vehicle is a 1.52~kg quadrotor with a yaw--shoulder--elbow
+arm (links 5, 16, 14~cm, fixed 20$^\circ$ wrist) ending in a
+12~mm spherical pad. The state and input are
+\begin{equation}
+x=(p,\,Q,\,v,\,\omega,\,q,\,\dot q,\,\Omega)\in\mathbb{R}^{23},
+\qquad u=(\Omega_c,\,\tau)\in\mathbb{R}^{7},
+\end{equation}
+with base position $p$, attitude quaternion $Q$, world velocity
+$v$, body rate $\omega$, joint angles $q$, rotor speeds
+$\Omega$, rotor-speed commands $\Omega_c$ and joint torques
+$\tau$ ($|\tau_j|\le1$~N\,m). With generalized velocity
+$\nu=(v,\omega,\dot q)$ the dynamics are
+\begin{equation}
+M(x)\dot\nu=\tau_{\mathrm{rot}}(x)+S^T(\tau-D\dot q)
++J_C^T(x)f_C-b(x,\nu)-g(x)+d,
+\label{eq:dyn}
+\end{equation}
+where $M$ is the $9\times9$ mass matrix summed over the bodies,
+$b$ the velocity terms, $g$ gravity, $J_C$ the contact Jacobian
+of the pad, $f_C$ the contact force, $S$ the selector of the three joint rows, $D$ the joint damping, $d$ an unmodelled generalized force, and
+$\tau_{\mathrm{rot}}$ the rotor wrench with thrust
+$f_i=k_f\Omega_i^2$. Each rotor follows
+\begin{equation}
+\dot\Omega_i=\frac{\Omega_{c,i}-\Omega_i}{\kappa\,\tau_m},\qquad
+\tau_m\in\{40,60\}~\mathrm{ms}~(\text{up},\text{down}),
+\label{eq:motor}
+\end{equation}
+with lag scale $\kappa$ ($\kappa=1$ nominal; $\kappa=2$ is a motor
+twice as slow).
+
+\textbf{Contact.} With gap $\gamma=x_w-p_{T,x}-r_{\mathrm{pad}}$
+to the wall and penetration rate $v_c$, the pad force is a
+smoothed spring--damper with regularized Coulomb friction,
+\begin{equation}
+F_n=\max\!\big(0,\,k\delta+c\,v_c\big),\quad
+f_t=-\mu F_n\frac{v_t}{\sqrt{\|v_t\|^2+v_\epsilon^2}},
+\label{eq:contact}
+\end{equation}
+where $\delta=\epsilon\,\mathrm{softplus}(-\gamma/\epsilon)$ is a
+smooth penetration, $k=600$~N/m, $c=8$~N\,s/m, $\mu=0.15$ and the
+max is smoothed over 1~mN so the NMPC sees a differentiable model.
+
+\subsection{Writing task}
+
+Letters of a single-stroke capital font are polylines with
+rounded corners. Each stroke is timed with the minimum-jerk
+profile $s(\sigma)=10\sigma^3-15\sigma^4+6\sigma^5$
+\cite{flash1985} at a mean pen speed of 50~mm/s and runs through
+approach, settle, trace, release and travel phases. While
+tracing, the pad reference lies $\delta_{\mathrm{ref}}=1$~mm
+inside the wall, which gives $k\delta_{\mathrm{ref}}=0.6$~N on the
+nominal wall. The base reference is the pen path smoothed with a
+Gaussian of width 10~cm in arclength and pushed so that
+$|p_{\mathrm{pen}}-p_B|$ stays within the arm's reach (3.5~cm
+lateral, 3~cm vertical): the drone moves to where the writing goes and
+the arm draws the detail. The benchmark sentences are ``HELLO
+WPI'', ``AERIAL ROBOT'', ``THE QUICK BROWN'', ``FOX JUMPS OVER''
+and ``THE LAZY DOG'' (all 26 letters), 5~cm high
+(Fig.~\ref{fig:task}). All controllers see measurements delayed
+by one 20~ms period, with laboratory-level noise (0.3~mm
+position, 0.1$^\circ$ attitude, 5~mm/s velocity, correlated over
+50~ms; encoder and rotor-speed noise). Measured are the pose and
+velocity (motion capture and IMU), joint angles and rates, and
+rotor speeds. The wall location is known. \textbf{The pen force is
+not measured} (Sec.~\ref{sec:fhat}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_task.png}
+\caption{The aerial manipulator writing ``HELLO WPI'' (hybrid
+controller, 10~cm letters, from the earlier with-sensor study).
+The red trace is where the pad touched.}
+\label{fig:task}
+\end{figure}
+
+\section{Controllers}
+
+The controllers are introduced in the order in which the
+project needed them: a coupled NMPC that works when its model is
+right; an estimate of the contact force, because there is no
+sensor; and then three ways to repair the model when it is wrong
+(classical estimation, learning alone, and a learned correction
+inside the NMPC). Table~\ref{tab:ctrl} lists them. All NMPC
+variants share the cost, constraints and solver of N; each changes
+only the prediction model (Fig.~\ref{fig:arch}). \textbf{Sign
+convention:} the NMPC \emph{minimizes} a cost $J$; the RL
+policies \emph{maximize} a reward $r$.
+
+\begin{table}[t]
+\centering
+\caption{Controllers. Each NMPC variant adds one estimate to the
+previous one.}
+\label{tab:ctrl}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lp{6.4cm}}
+\toprule
+N & coupled NMPC, Eq.~\eqref{eq:ocp}\\
+NDF & N + momentum observer $\hat d$ + state filter\\
+NDA & NDF + motor-lag identification $\hat\kappa$\\
+NDAW+F & NDA + wall stiffness $\hat s$ + force loop\\
+R21 & pure PPO policy (no NMPC)\\
+L2, L9W & NDF + learned correction, 2 or 9 channels\\
+Hybrid & L9W22 policy on the NDA base\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_arch.pdf}
+\caption{Controller structure. The NMPC computes every command.
+The contact force is estimated from the arm joints; the observer
+and filter (D, F), the lag estimate (A) and the learned correction
+(L) change only the prediction model.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Coupled NMPC (N)}
+
+Every $h=20$~ms the controller solves
+\begin{equation}
+\begin{aligned}
+\min_{u_{0:N-1},\,s}\;&\sum_{k=0}^{N}\big\|\Sigma^{-1}
+(y(x_k)-y_k^{\mathrm{ref}})\big\|_W^2
++\sum_{k=0}^{N-1}\big\|\Delta u_k\big\|_{R}^2
++\rho\big(\|s_k\|^2+\mathbf{1}^Ts_k\big)\\
+\text{s.t.}\;&x_0=\Phi_h(x^{\mathrm{meas}},u_{-1},d),\quad
+x_{k+1}=\Phi_h(x_k,u_k,d),\\
+&h_c(x_k)\le s_k,\quad s_k\ge0,\quad
+u_{\min}\le u_k\le u_{\max},
+\end{aligned}
+\label{eq:ocp}
+\end{equation}
+where $y$ stacks the pad position and velocity, the base
+position and velocity, the attitude, body rate and joint rates;
+$\Sigma$ normalizes each by a scale (1--2~mm for the pad, 5~mm
+for the base) and $W$ weights the pad error more heavily while
+tracing. The first constraint compensates the one-period
+measurement delay. The soft constraints $h_c$ bound tilt
+($15^\circ$), joint ranges, joint rates ($3$~rad/s), the normal
+force ($F_n\le4$~N), the closing speed ($v_c\le5$~cm/s) and
+the elbow height below the rotor plane; $\rho=10^3$. There is no force term in the
+cost: force follows from the depth reference through
+Eq.~\eqref{eq:contact}. $\Phi_h$ is RK4 with four substeps,
+$N=10$ (0.2~s horizon), built in CasADi \cite{andersson2019}
+and solved by acados \cite{verschueren2022} with one
+Gauss--Newton SQP iteration per step (RTI) \cite{diehl2005}.
+With the nominal model this is all that is needed
+(Sec.~\ref{sec:base}). Two things are missing: N must be told when
+the pad touches and how hard, and its model must be correct.
+
+\subsection{Contact force without a sensor}
+\label{sec:fhat}
+
+The task logic switches from approach to tracing when the pad
+touches, and every correction below uses the contact force. There
+is no force sensor at the pad, so the force is inferred from the
+difference between the motion the commands should have produced
+and the motion that was measured. Let $\phi_0(x,u)$ be the
+right-hand side of Eq.~\eqref{eq:dyn} without the contact term
+and without $d$ (the wall-free model), and $p_\nu=M\nu$ the
+generalized momentum. Then
+$\dot p_\nu=\phi_0+\dot M\nu+\tau_e$, where
+$\tau_e=J_C^Tf_C+d$ collects everything the wall-free model does
+not explain. The momentum observer \cite{deluca2006,haddadin2017}
+\begin{equation}
+\hat\tau_e(t)=K_c\Big[p_\nu(t)-p_\nu(0)-\!\int_0^t\!\big(\phi_0
++\dot M\nu+\hat\tau_e\big)\,d\sigma\Big]
+\label{eq:mo}
+\end{equation}
+satisfies $\dot{\hat\tau}_e=K_c(\tau_e-\hat\tau_e)$: it is a
+first-order filter of $\tau_e$ and needs no acceleration
+measurement. A normal force $F$ on the pad contributes $jF$ to
+$\tau_e$, with $j=J_C^Tn\in\mathbb R^9$ and $n$ the unit wall
+normal pointing at the vehicle, so
+\begin{equation}
+\hat F=\frac{j^TW(\hat\tau_e-\tau_0)}{j^TWj}
+\label{eq:fhat}
+\end{equation}
+is the weighted least-squares fit of $\hat\tau_e-\tau_0\approx jF$.
+Three choices make it usable. (i) $W$ selects the three arm
+joints. The six body channels carry thrust and wind errors, and
+reading them gave about twice the error and more false contact
+losses. (ii) $\tau_0$ is the average of $\hat\tau_e$ over 0.3~s
+while the pad is more than 5~mm from the wall. An added load,
+joint friction or a thrust error is present before touching and
+goes into $\tau_0$; the wall is what appears on top of it. (iii)
+$K_c=10$~s$^{-1}$; $30$~s$^{-1}$ was faster but too noisy for the
+learned controllers. Friction at the pad ($\mu=0.15$) is neglected
+in the fit. Contact is declared when $\hat F>0.15$~N for 0.06~s
+and released when $\hat F<0.08$~N for 0.10~s. \textbf{Sign
+convention:} $F\ge0$ means the wall pushes on the pad; the true
+force is never negative, the estimate can be. In the reference
+table (ideal force sensor) $\hat F$ is replaced by the true force
+plus noise; nothing else changes.
+
+\subsection{Classical corrections}
+
+Each classical correction estimates one kind of model error from
+one residual and writes it into the NMPC model.
+
+\textbf{Momentum observer (D).} The same observer on the full
+model estimates the unmodelled force $d$. With
+$\phi=\phi_0+j\hat F$, i.e. the model evaluated with the
+\emph{estimated} contact force,
+\begin{equation}
+\hat d(t)=K\Big[p_\nu(t)-p_\nu(0)-\!\int_0^t\!\big(\phi+\dot M\nu
++\hat d\big)\,d\sigma\Big]
+\label{eq:dob}
+\end{equation}
+yields $\dot{\hat d}=K(d-\hat d)$ with $K=10$~s$^{-1}$ on all nine
+channels. $\hat d$ is held constant over the horizon, which makes
+the NMPC offset-free for constant errors \cite{pannocchia2003}.
+Using $\hat F$ in $\phi$ keeps $\hat d$ from cancelling the pen
+force, but it also means that \emph{an error in the contact model
+never enters $\hat d$}: the observer is given the force that
+occurred, not the force the model would have predicted
+(Sec.~\ref{sec:soft}).
+
+\textbf{State filter (F).} Re-planning from raw measurements made
+rotor commands chatter. The filter predicts with the corrected
+model and blends in the measurement,
+\begin{equation}
+\hat x_k=\hat x_k^-+\alpha\,(x_k^{\mathrm{meas}}-\hat x_k^-),
+\quad \hat x_k^-=\Phi_h(\hat x_{k-1},u_{k-1},\hat d),
+\end{equation}
+with $\alpha=0.5$, which cut rotor-command variation by
+$2.4\times$.
+
+\textbf{Motor-lag identification (A).} A slow motor is not a
+force but a wrong parameter, so $\hat d$ cannot represent it.
+Instead $\kappa$ in Eq.~\eqref{eq:motor} becomes a solver
+parameter. Over one period with the command $\Omega_{c,i}$ held,
+Eq.~\eqref{eq:motor} gives
+$\Omega_{i,k}-\Omega_{c,i}=(\Omega_{i,k-1}-\Omega_{c,i})\,
+e^{-h/(\kappa\tau_m)}$, so with measured rotor speeds
+\begin{equation}
+\begin{aligned}
+\hat\kappa&=\arg\min_{\kappa\in\mathcal G}J_k(\kappa),\\
+J_k(\kappa)&=\lambda J_{k-1}(\kappa)+\sum_{i=1}^4\!\Big(e_{i,k}
+-e_{i,k-1}\,e^{-h/(\kappa\tau_m)}\Big)^2,
+\end{aligned}
+\label{eq:lag}
+\end{equation}
+where $e_{i,k}=\Omega_{i,k}-\Omega_{c,i}$ and
+$e_{i,k-1}=\Omega_{i,k-1}-\Omega_{c,i}$ use the command of that
+period, $\mathcal G$ is a grid of 59 lag scales from $0.6$ to
+$3.5$ in steps of $0.05$, and $\lambda=e^{-h/T}$ with $T=2$~s
+\cite{ljung1999}.
+
+\textbf{Wall stiffness (W) and force loop (+F).} A wall of
+stiffness $sk$ returns $s$ times the force the model predicts.
+With $F^{\mathrm{mod}}_j$ the model force of
+Eq.~\eqref{eq:contact} at step $j$ in contact,
+\begin{equation}
+\hat s=\frac{\sum_j\lambda^{k-j}F^{\mathrm{mod}}_j\hat F_j}
+{\sum_j\lambda^{k-j}\big(F^{\mathrm{mod}}_j\big)^2}
+\end{equation}
+is the least-squares ratio with forgetting, and scales the
+predicted normal force. Optionally the depth reference integrates
+the force error,
+\begin{equation}
+\dot\delta_{\mathrm{ref}}=-K_\delta\,(\hat F-F_{\mathrm{ref}}),
+\qquad K_\delta=3\times10^{-3}~\mathrm{m/(N\,s)},
+\label{eq:floop}
+\end{equation}
+with $F_{\mathrm{ref}}=0.6$~N, a 0.55~s time constant on the
+nominal wall.
+
+\subsection{Pure reinforcement learning (R)}
+
+The second route removes the model. The policy runs at 100~Hz and outputs
+$a\in[-1,1]^{10}$, decoded to a body acceleration
+($\pm5$~m/s$^2$), body rate ($\pm1.5$~rad/s), yaw and a joint
+correction $\pm0.25$~rad around the inverse kinematics of the pad
+reference. A geometric attitude loop, a joint PD loop and its own
+momentum observer turn these into $u$. The observation is a
+four-step history of measured state, pad and base references and
+errors, phase, the contact force and the observer estimate. On top
+of the hover-tracking terms of the base reward, the writing
+reward is
+\begin{equation}
+\begin{aligned}
+r=\;&-\tfrac{\min(e_p,\,20\,\mathrm{mm})}{2\,\mathrm{mm}}
++\mathbb 1_{\mathrm{trace}}\,e^{-(e_p/1\,\mathrm{mm})^2}
+\pm\mathbb 1_{\mathrm{contact}}\\
+&-0.5\max(F-2,0)
+-\tfrac{\max(\|\tau\|_\infty/\tau_c-0.8,\,0)}{0.2}
++100\,\mathbb 1_{\mathrm{done}}-P\,\mathbb 1_{\mathrm{fail}},
+\end{aligned}
+\label{eq:rR}
+\end{equation}
+with pad error $e_p$ and $\pm1$ for touching or not touching the
+wall in contact phases. The torque term was added after the
+shoulder saturated under an added load. Training used PPO
+\cite{schulman2017} for 20--30~M steps with domain randomization
+\cite{tobin2017}: added load $\mathcal U(0,0.25)$~kg (probability
+0.6), thrust gain $\mathcal U(0.88,1.08)$, lag scale
+$\mathcal U(1,2)$, joint damping log-uniform $0.5$--$4\times$,
+sinusoidal wind and steps up to 1.2~N. SAC \cite{haarnoja2018}
+from scratch never learned to touch the wall (0 of 15 runs).
+
+\subsection{Learned model correction (L) and hybrid}
+
+The third route keeps the NMPC and its constraints and lets a
+PPO policy change only its prediction. Each period it outputs $a\in[-1,1]^n$ and
+\begin{equation}
+d=\hat d+\mathrm{diag}(S)\,a,
+\label{eq:L}
+\end{equation}
+enters Eq.~\eqref{eq:ocp}; $a=0$ reproduces NDF exactly.
+\textbf{L2} uses the proposal's two channels (wall-normal force
+and pitch moment, $S=(0.5~\mathrm N,0.1~\mathrm{N\,m})$);
+\textbf{L9} uses all nine ($S=1.5$~N, $0.15$~N\,m, $0.3$~N\,m for
+force, moment and joint torques). Its observation adds the lag
+signature $\Omega-\Omega_c$ and $\hat d$. The
+reward is
+\begin{equation}
+\begin{aligned}
+r=\;&0.5-0.3\min(\tfrac{e_p}{3\,\mathrm{mm}},3)
+-0.1\min(\tfrac{e_B}{1\,\mathrm{cm}},3)
+-0.02\|a\|^2-0.1\|\Delta a\|^2\\
+&-0.5\max(F-2,0)
++\mathbb 1_{\mathrm{trace}}\big(e^{-(e_p/1\,\mathrm{mm})^2}
+\pm0.5\big)\pm100,
+\end{aligned}
+\end{equation}
+with base error $e_B$; the action terms keep the correction
+small and smooth. Training randomizes the same errors as R with
+a lag curriculum from 1.4 to 2.5$\times$; \textbf{W} adds wall
+stiffness (log-uniform 0.4--3.5$\times$) and friction
+(0.4--2.5$\times$); L9W22 is L9W fine-tuned to 2.2$\times$ lag.
+The \textbf{hybrid} runs L9W22 unchanged on the NDA base, so
+Eq.~\eqref{eq:L} is added to a prediction that already uses
+$\hat\kappa$.
+
+\section{Experimental Setup}
+
+Every controller writes the five sentences with three noise
+seeds (15 runs) under each of 20 conditions: nominal; added load
+100, 200~g at the hand; thrust 90, 85~\%; joint damping $\times3$;
+motor lag $\times1.5,\times2,\times3$; a 1~N gust; slow sinusoidal
+wind; a fast approach; wall stiffness
+$\times0.2,\times0.5,\times3,\times6,\times10$; friction
+$\times0.5,\times2$; and a combination (100~g, lag $\times1.5$,
+gust). Lag $\times3$, thrust 85~\% and stiffness $\times0.2$,
+$\times6$, $\times10$ lie outside every training range. A run is
+\emph{completed} if every stroke is written without losing
+control. We report the trace error
+\begin{equation}
+e_{\mathrm{tr}}=\Big(\tfrac{1}{|\mathcal T|}\sum_{k\in\mathcal T}
+\|p_{T,k}-p^{\mathrm{ref}}_{T,k}\|^2\Big)^{1/2},
+\end{equation}
+over tracing steps $\mathcal T$, averaged over completed runs,
+the peak normal force, and the RMS error of $\hat F$ against the
+true force.
+
+\textbf{Two tables.} The headline table uses $\hat F$ of
+Eq.~\eqref{eq:fhat} (no force sensor) for every controller on all
+20 conditions. A reference table gives the controllers an ideal
+force sensor on 17 conditions; it measures what the estimate costs
+(Sec.~\ref{sec:sens}) and holds the estimator ablations of
+Secs.~\ref{sec:obs}--\ref{sec:soft}. The learned policies are
+trained in two stages: first with the ideal force signal, then
+fine-tuned on $\hat F$ with measured inputs only
+(Sec.~\ref{sec:retrain}); the headline rows use the fine-tuned
+policies; the RL row is R33, which also receives the identified
+motor lag (Sec.~\ref{sec:rl}).
+
+\section{Results}
+
+The results follow the order of the project: the coupled
+controller and the force estimate work on the nominal robot
+(Secs.~\ref{sec:coupling}, \ref{sec:base}); the controller breaks
+when the robot differs from its model, and three repairs are
+compared (Sec.~\ref{sec:nofs}), and checked against an ideal force
+sensor (Sec.~\ref{sec:sens}); the ablations explain why each repair works
+or fails (Secs.~\ref{sec:obs}--\ref{sec:soft}); the combination is
+the hybrid (Sec.~\ref{sec:hyb}), with its remaining cost
+(Sec.~\ref{sec:peak}) and the answer to the proposal's question
+(Sec.~\ref{sec:ans}).
+
+\subsection{Coupling matters}
+\label{sec:coupling}
+
+A controller that ignores coupling (separate geometric flight
+and arm control) moved its base by 30--129~mm during arm loops,
+against 0.3~mm for N, and passed none of 30 held-out scenarios
+while N passed 29. In development runs, N with the off-diagonal
+blocks of $M$ removed diverged 0.4~s after the arm started to
+move. All later controllers use the coupled model.
+
+\subsection{The base controller and the force estimate}
+\label{sec:base}
+
+On the nominal robot, without a force sensor, N completes 15 of
+15 runs at 1.1~mm. Fig.~\ref{fig:texts} shows writing of
+different texts by N and by the hybrid. The reference rounds
+corners with a 4~mm radius, which is why sharp peaks are drawn
+rounded; this is a property of the reference, not a tracking
+error.
+
+Fig.~\ref{fig:force} shows $\hat F$ against the true force in
+one run. Over the 15 nominal runs its RMS error is 0.13~N for N,
+0.16~N for NDA, 0.17~N for the hybrid and 0.06~N for RL, on a 0.6~N
+push. It has no bias, and scatters by about 0.06~N around zero
+away from the wall, well below the 0.15~N touch threshold. The
+estimate degrades when the contact itself is far from the model:
+to 0.3--0.5~N for the hybrid on walls 6 and 10 times stiffer,
+and to 1--2~N for N on the soft walls, where it presses far too
+deep.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_texts.png}
+\caption{Final frames of five runs without a force sensor, seen
+from behind the vehicle. The pad rests at the end of the last
+stroke and hides part of the last letter; the trace on the wall is where the pad
+touched. Texts, controllers and trace errors are listed in
+Table~\ref{tab:texts}.}
+\label{fig:texts}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{The runs of Fig.~\ref{fig:texts} (no force sensor, one
+seed each): strokes completed, trace error and peak force.}
+\label{tab:texts}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llllccc}
+\toprule
+& Text & Ctrl. & Condition & Strokes & mm & N\\
+\midrule
+(a) & HI & Hybrid & nominal & 4/4 & 1.11 & 1.4\\
+(b) & ABCD & N & nominal & 6/6 & 0.95 & 1.3\\
+(c) & MPC & N & nominal & 3/3 & 0.86 & 1.5\\
+(d) & ROBOTICS & Hybrid & load 200 g & 10/10 & 1.67 & 4.3\\
+(e) & RBE & N & wall moved 20 mm & 5/5 & 1.75 & 2.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{figures/fig_force.png}
+\caption{One run of N without a force sensor: true and estimated
+normal force with the touch threshold, true and detected contact,
+and trace error.}
+\label{fig:force}
+\end{figure}
+
+\subsection{Where it breaks, and the three repairs}
+\label{sec:nofs}
+
+Fig.~\ref{fig:heatn} shows the four controllers in the 20
+conditions with the estimated force. \textbf{N} completes 225 of
+300 runs (15 conditions). It fails every run with an added load,
+with lag $\times2$ and $\times3$ and in the combination: it plans
+for a robot that does not exist, the error is fed back, and every
+new plan repeats it. Completing is not writing well either: N
+finishes the soft walls at 14 and 30~mm and the high-friction
+wall at 5.8~mm. \textbf{Classical estimation} (NDA) completes 271
+runs (18 conditions) at 2.0--4.3~mm, except 7.0~mm on the
+high-friction wall, and fails the soft walls (1 and 0 of 15).
+\textbf{Learning alone} (RL, R33) completes 275 runs (17
+conditions) at 1.6--3.0~mm (median 1.9~mm); it fails lag $\times3$
+and loses 5 runs each at 200~g and in the combination. \textbf{The
+hybrid} completes all 300 runs at 1.1--1.7~mm (median 1.3~mm).
+
+The intermediate controllers show
+which part does what. The observer alone (NDF) completes 212 runs:
+$\hat d$ fixes the added load but not the slow or lagging motor,
+which identifying the lag (NDA) then fixes. Adding the stiffness
+estimate and force loop (NDAW+F) completes all 300 runs as well,
+including the soft walls, but at 2.2--5.2~mm (median 2.6~mm),
+almost twice the hybrid's error. The learned correction on the
+observer alone (L9W22, stage 1) has median 1.4~mm but
+fails lag $\times3$ and loses 6 runs of the slow motor; the
+hybrid puts it on the NDA base, where $\hat\kappa$ handles the
+lag, and after fine-tuning on $\hat F$ is the most accurate
+(median 1.3~mm). So without a force sensor there are
+two complete solutions, a purely classical one and the hybrid, and
+learning buys a factor of about two in accuracy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_heatmap_nofs.pdf}
+\caption{No force sensor, 15 runs per cell: mean trace error (mm)
+over completed runs. Green: 15 of 15 completed; yellow: some; red:
+none. NDF: observer; NDA: + lag identification; NDAW+F: + wall
+stiffness and force loop; RL is R33; L9W22: learned correction on
+NDF; Hybrid: learned correction on NDA, fine-tuned on $\hat F$.}
+\label{fig:heatn}
+\end{figure}
+
+\subsection{The estimate against an ideal sensor}
+\label{sec:sens}
+
+What does estimating the force cost? Fig.~\ref{fig:sensor}
+compares the headline table with the ideal-sensor reference on
+the 17 shared conditions. N completes 180 of 255 runs either way.
+The hybrid completes 255 of 255 either way, with a median error
+of 1.39~mm with the ideal sensor and 1.25~mm with $\hat F$ (the
+policy fine-tuned on $\hat F$ against the one trained on the
+ideal signal). NDA pays for the estimate: 255 against 241 completed runs and 1.98
+against 2.43~mm. Two things explain it: $\hat s$ divides $\hat F$
+by the model force, so noise in $\hat F$ goes directly into the
+stiffness; and its soft-wall runs, which finished at 18~mm with
+the ideal sensor, are now stopped. The other repairs lose less: NDAW+F
+completes 255 of 255 either way (2.00 against 2.36~mm), and L9W22
+236 and 234 at 1.34~mm both ways. The soft-wall failure of the
+classical controllers is therefore not caused by the estimate
+(Sec.~\ref{sec:soft}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_sensor.pdf}
+\caption{Ideal force sensor (reference) against the estimate of
+Eq.~\eqref{eq:fhat}, 17 shared conditions. Left: runs completed.
+Right: median trace error over conditions completed both ways.}
+\label{fig:sensor}
+\end{figure}
+
+\subsection{Training the policies: ideal signal, then $\hat F$}
+\label{sec:retrain}
+
+Both policies are first trained with the ideal force signal, a
+clean training signal, and then fine-tuned from those weights for
+8~M steps on $\hat F$ (Table~\ref{tab:retrain}). Fine-tuning
+improves the hybrid's correction: median error 1.42 to 1.33~mm,
+lower in 19 of 20 conditions, and the $\times0.2$ wall from 2.59
+to 1.50~mm. It lands harder: 20~\% of its runs exceed 4~N at
+first touch, against 12~\%. For pure RL, fine-tuning hurt. The
+stage-1 policy R21 read the pad position from the true state, an
+input no real robot has; given the measured pad position instead,
+unchanged, it completes 262 runs at 2.03~mm (R21m). R32, fine-tuned
+with measured inputs, completes 255 at 2.95~mm and fails both
+slow-motor conditions. A crossover on the nominal robot locates
+the loss: R21 with the measured pad position writes at 1.95~mm
+(1.83~mm with the true one), R32 with the true pad position at
+2.88~mm, so the fine-tuning, not the noisier input, cost the
+millimetre. R33 (Sec.~\ref{sec:rl}) is fine-tuned from R32 with
+one more input and recovers. Six conditions of the hybrid
+evaluation, run on a shared cluster, were first cut by the
+episode's 400~s wall-clock guard while the nodes were overloaded;
+they were rerun on a dedicated machine and only the reruns are
+reported.
+
+\begin{table}[t]
+\centering
+\caption{Policies before and after fine-tuning on $\hat F$, all
+evaluated with $\hat F$, 20 conditions $\times$ 15 runs. Error:
+median over conditions completed 15 of 15.}
+\label{tab:retrain}
+\begin{tabular}{lccc}
+\toprule
+Policy & Runs & Error (mm) & Runs $>4$~N\\
+\midrule
+Hybrid, stage 1 & 300 & 1.42 & 12~\%\\
+Hybrid, fine-tuned & 300 & 1.33 & 20~\%\\
+R21, stage 1 (true pad pos.) & 267 & 1.94 & 2~\%\\
+R21m, stage 1 (measured) & 262 & 2.03 & 2~\%\\
+R32, fine-tuned (measured) & 255 & 2.95 & 1~\%\\
+R33, R32 + $\hat\kappa$ input & 275 & 1.92 & 2~\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why each repair works or fails: the ablation table}
+
+The ideal-sensor reference table has more intermediate
+controllers (two-channel L2 and L2W, and the RL variants;
+Fig.~\ref{fig:heat}; Fig.~\ref{fig:acc} shows the five hardest
+conditions). Secs.~\ref{sec:obs}--\ref{sec:soft} use it to explain
+why each repair works; where a controller is also in the headline
+table, both agree in which conditions it fails
+(Fig.~\ref{fig:heatn}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_heatmap.pdf}
+\caption{Reference with an ideal force sensor, 15 runs per cell:
+mean trace error (mm) over completed runs. Green: 15 of 15
+completed; yellow: some; red: none. RL is R21 (stage 1); Hybrid is
+L9W22 on NDA (stage 1).}
+\label{fig:heat}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_accuracy.pdf}
+\caption{Ideal-sensor reference: trace error in the hardest
+conditions (15 runs each).
+Hatched: no run completed. Numbers above the axis are values
+beyond it.}
+\label{fig:acc}
+\end{figure}
+
+\subsection{NMPC and the observer}
+\label{sec:obs}
+
+N is the most accurate controller on its own model (1.2~mm) and
+under sudden disturbances (gust 1.2, fast approach 1.1~mm), but
+fails both added loads, lag $\times2$, $\times3$ and the combination.
+With an added load the arm sags, the predicted pad position is wrong
+and the rotor commands saturate. The observer captures an added load
+as a constant term in $d$: NDF completes 15 of 15 runs at both
+added loads, at a cost of 0.7~mm on the nominal case. It fails
+every motor lag, even $\times1.5$, which N survives: a lag
+changes the rotor response, not the force balance, so it shows up
+in $\hat d$ only as a time-varying error the observer lags
+behind.
+
+\subsection{Pure RL}
+\label{sec:rl}
+
+With $\hat F$ and measured inputs, R33 completes 275 of 300 runs
+(17 of 20 conditions) at 1.6--3.0~mm, including both lag
+$\times2$ conditions, and fails lag $\times3$
+(Fig.~\ref{fig:heatn}). In the reference table the
+stage-1 policy R21 completes 13 of 17 conditions, keeps 0.3--0.4~N force error
+everywhere and writes the soft wall (1.7~mm). It is 1.6 times
+less accurate than N nominally (1.9~mm), completes only 7 of 15
+runs at 200~g (the shoulder holds the load at 91~\% of its
+torque limit, so any swing saturates it) and fails lag
+$\times3$. Widening the randomization (R22) bought lag robustness
+at a cost of 0.6~mm and all 200~g runs.
+
+Why does a learned controller fail at all? Three reasons, each
+visible in the tables. (i) \emph{Training range:} for R21 and R32,
+lag was randomized up to $\times2$ and thrust down to 0.88; R32
+fails at lag $\times2$, the edge of that range, and at $\times3$,
+outside it. R22, trained up to
+$\times2.5$, completes every lag $\times2$ run but still fails
+$\times3$, which is outside its range too. The
+policy interpolates between the robots it has seen; it has no
+model to extrapolate with. (ii) \emph{Average-case objective:} PPO
+maximizes the expected return over random robots, so rare
+combinations of large errors carry little weight. (iii)
+\emph{Observability:} the policy sees 4 steps, 40~ms, about one
+nominal motor time constant, which cannot separate a slow motor
+from a gust; Eq.~\eqref{eq:lag} uses 2~s of rotor data. R21, which
+still received the true pad position, completed 13 of 15 runs at
+lag $\times2$; R32, without it, completes none. To test (iii) with
+(i), R33 is R32 fine-tuned for 8~M steps with the identified lag
+$\hat\kappa$ of Eq.~\eqref{eq:lag} as one extra input and lag
+randomized up to $\times3.5$. It completes 15 of 15 at lag
+$\times2$ and improves the median from 2.95 to 1.92~mm, but
+still completes none at lag $\times3$, which is now inside its
+training range. Two changes were made at once, so this does not
+separate (i) from (iii). The remaining failure fits (ii): its
+training return fell from 21.2 to 18.2 per step and its episodes
+shortened over the last 3.5~M steps, so the hard robots it was
+now given were not mastered. NDA completes lag $\times3$, so the
+case is not unsolvable.
+
+\subsection{Learned correction: channels, not tuning}
+
+L2 fails where NDF fails and has three times its force error
+(0.6 vs 0.18~N): two channels in Eq.~\eqref{eq:L} cannot express a
+joint-torque or lateral error. L9W completes 15 of 17
+conditions at 1.2--1.7~mm, two to three times more accurate than
+NDF under load and thrust errors (200~g: 1.2 vs 4.1~mm).
+Lag $\times3$ still defeats every learned controller.
+
+\subsection{Motor lag is identified, not learned}
+
+The estimate of Eq.~\eqref{eq:lag} converges within about 1~s for
+every lag (Fig.~\ref{fig:lag}). NDA completes all 17 conditions,
+including lag $\times3$ (1.9~mm), and NDA told the true lag
+performs identically, so estimation costs nothing. Our earlier
+conclusion that fast parametric error needs learning was wrong:
+it was the observer that could not see the lag, not classical
+control. The simulated motor has exactly the structure of
+Eq.~\eqref{eq:motor}; hardware motors will not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_lag.pdf}
+\caption{Online lag estimate $\hat\kappa$ (Eq.~\ref{eq:lag})
+during one writing episode for four true lag scales (dotted).}
+\label{fig:lag}
+\end{figure}
+
+\subsection{The soft wall}
+\label{sec:soft}
+
+On a wall with true stiffness $sk$, $s=0.5$, N, NDF and NDA
+finish but scrawl (13--18~mm, Fig.~\ref{fig:soft}); the pen goes
+about 9~mm deep instead of 1~mm. The prediction error is the
+force difference $(1-s)k\delta$, but by Eq.~\eqref{eq:dob} the
+observer integrates the model with $F^{\mathrm{meas}}$, so this
+term never enters $\hat d$: the error is unobservable to D by
+construction. Estimating $\hat s$ (NDAW) makes it observable and
+writes the soft wall (1.8~mm), but presses too hard on stiff
+walls (4.8~mm at $s=3$), because the task specifies a depth, not
+a force. Adding Eq.~\eqref{eq:floop} fixes both (2.6, 2.8~mm)
+and gives the lowest force error of all (0.17--0.26~N), with
+1.5--3 times the hybrid's trace error. The learned correction,
+trained on random walls, writes it at 1.4~mm and 0.17~N; without
+the sensor the fine-tuned hybrid writes it at 1.2~mm.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_softwall.png}
+\caption{Soft wall ($s=0.5$), ideal force sensor (reference), one run each;
+labels give the 15-run mean. The NMPC variants scrawl; the hybrid writes
+cleanly. Green is the reference.}
+\label{fig:soft}
+\end{figure}
+
+\subsection{The hybrid}
+\label{sec:hyb}
+
+Each estimator fixes what it can see: $\hat d$ an added load,
+$\hat\kappa$ a slow motor, the learned correction the contact
+error. The hybrid is their combination: the L9W22 correction on
+the NDA base, fine-tuned on $\hat F$ (Sec.~\ref{sec:retrain}).
+Without a force sensor it completes all 20 conditions, 300 of 300
+runs, at 1.1--1.7~mm (nominal and the $\times0.2$ wall both
+1.2~mm), and survives lag $\times3$. Before fine-tuning, the same
+policy on $\hat F$ also completed 300 of 300 but at 1.3--2.6~mm.
+With the ideal sensor the hybrid matches L9W22 within 0.02~mm in
+12 of 16 shared conditions; under lag it is 0.1--0.2~mm worse,
+probably because the policy's learned lag compensation overlaps
+with $\hat\kappa$.
+
+\subsection{What the hybrid still gets wrong: force peaks}
+\label{sec:peak}
+
+The median peak force of a run is 0.9--1.7~N for every
+controller (Fig.~\ref{fig:peak}), but the hybrid exceeds the
+4~N limit of the NMPC in 20~\% of its runs and L9W22 in 17~\%
+(N 8~\%, NDF 6~\%, NDA 4~\%, NDAW+F 2~\%, RL 2~\%), with a worst
+case of 13.6~N for the hybrid on the $\times6$ wall. Fine-tuning
+on $\hat F$ raised the share from 12~\% to 20~\% while lowering
+the error. The learned
+correction makes the arrival harder, not softer. The
+peaks are impacts at first touch: the pad arrives at up to
+5~cm/s, and the force limit in Eq.~\eqref{eq:ocp} is soft and
+uses the model wall. They are not caused by the estimate; with
+the ideal sensor the hybrid peaked at up to 7.3~N on the 17
+conditions.
+The proposal expected a learned correction to anticipate impact;
+that benefit did not appear.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_peak.pdf}
+\caption{Peak normal force per completed run, all 20 conditions,
+no force sensor. Boxes: quartiles; whiskers: 5--95~\%; dotted:
+the 4~N limit.}
+\label{fig:peak}
+\end{figure}
+
+\subsection{Answer to the proposal's question}
+\label{sec:ans}
+
+Table~\ref{tab:2x2} fills in the proposal's table. Its guess held for parameter errors and was wrong in two
+places: a slow contact-model error is invisible to the
+disturbance observer and needs either a dedicated estimator
+(stiffness and force loop, about twice the error) or learning,
+and the expected benefit of learning at impact did not
+appear (Sec.~\ref{sec:peak}).
+
+\begin{table}[t]
+\centering
+\caption{Which errors need learning? (proposal guess
+$\rightarrow$ result, 15 runs per condition)}
+\label{tab:2x2}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.9cm}p{3.45cm}p{3.45cm}}
+\toprule
+& Parametric (mass, thrust, lag) & Non-parametric (contact, wind)\\
+\midrule
+Slow & Classical enough: \textbf{true}. $\hat d$ sees an added load;
+learning adds 2--3$\times$ accuracy. &
+Classical enough: \textbf{false for $\hat d$}. It cannot see
+contact error; $\hat s$ + force loop completes it at 2--3~mm,
+learning at 1.2~mm.\\
+Fast & Mostly classical: \textbf{true once identified}. $\hat\kappa$
+sees the lag in $\Omega$. &
+Learning helps: \textbf{only for combined errors}. N is best for
+gusts and fast approach.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+\textbf{Observability, not speed.} Each classical estimate fixes
+exactly the error that appears in its residual: a constant force
+in Eq.~\eqref{eq:dob}, a time constant in Eq.~\eqref{eq:lag}. A
+contact-model error appears in neither, and its effect depends on
+the state; the learned correction, trained on such errors,
+handles it. Learning earned its place there and in accuracy, not
+on fast errors as such.
+
+\textbf{Design beats tuning.} The proposal's two-channel
+correction was worse than the observer it was meant to improve;
+the gain came from giving Eq.~\eqref{eq:L} enough channels and
+training on the error it must fix.
+
+\textbf{Two metrics, two rankings.} N traces best under gusts but
+has 50~\% more force error than NDF; the force loop has the best
+force error but not the best trace.
+
+\textbf{Failure is not impossibility.} Two early conclusions, that
+motor lag needs learning and that the soft wall cannot be solved
+classically, were limits of one design, not of the method.
+
+\section{Limitations and Future Work}
+\label{sec:lim}
+
+All results are in simulation, with a motor that has exactly the
+identified structure, joint friction that is exactly viscous, and
+five sentences with three seeds per condition. The NMPC does not
+meet its 20~ms deadline on every step in our Python
+implementation (median 10~ms, 3.5~\% of cycles longer).
+
+\textbf{Force peaks.} The 4~N limit is exceeded at touch-down in
+20~\% of hybrid runs (Sec.~\ref{sec:peak}).
+
+\textbf{Wall location.} Every controller is told where the wall
+is. In a separate test the wall was moved by $-20$ to $+40$~mm
+without telling the controller. With the unchanged logic the pen
+either never touched or pressed with 4--7~N and centimetres of
+error. A search by touch (stop 3~mm short of the believed wall,
+advance the belief at 5~mm/s until $\hat F$ reports contact, then
+shift the frame) let N write ``HELLO WPI'' at all six offsets at
+1.4--1.8~mm with the wall found within 0.7~mm; the hybrid also
+completed all six, with peaks up to 7.2~N, NDA with 5--17 contact
+recoveries per run, and R21 completed two of six. This is one
+sentence and one seed, and is not part of the benchmark. The
+same search also works after a take-off from a launch stand (one
+word, N 1.6~mm and hybrid 1.3~mm, wall found within 0.5~mm).
+
+\textbf{Learned policies.} Both policies are trained in two
+stages, first on the ideal force signal and then on $\hat F$
+(Sec.~\ref{sec:retrain}); training directly on $\hat F$ was not
+tried. Fine-tuning helped the hybrid but hurt pure RL (R32)
+until the lag input was added (R33), which still fails lag
+$\times3$ inside its training range; a pure-RL policy retrained on a faster
+estimate ($K_c=30$~s$^{-1}$) was no better than R21 in screening
+runs.
+
+Next experiments, each testing one explanation above: (i) slow
+the last millimetres of the approach and penalize impact in the
+hybrid's reward, to test whether the peaks are an approach-speed
+effect; (ii) train the hybrid with the wall location randomized,
+so that the search by touch is learned; (iii) give the motor a
+second-order or rate-limited response and the joints Coulomb
+friction, to test whether Eq.~\eqref{eq:lag} and
+Eq.~\eqref{eq:fhat} survive a wrong model structure; (iv) run
+Eq.~\eqref{eq:fhat} on real servos against a force plate.
+
+\section{Conclusion}
+
+On a writing task with 20 kinds of model error and no force
+sensor, coupled NMPC is the most precise controller on its own
+model and breaks outside it; pure RL is robust but less precise.
+A classical estimate fixes the errors it can observe, motor lag
+included, and a learned nine-channel model correction fixes the
+contact error it cannot. Together they complete every run at
+about 1.3~mm with the contact force estimated from the arm
+joints, as well as with an ideal force sensor. Learning is needed for errors
+that no estimator in the loop can see, not for fast errors as
+such. Touch-down force peaks and an unknown wall location remain
+open.
+
+\begin{thebibliography}{99}
+
+\bibitem{ruggiero2018}
+F. Ruggiero, V. Lippiello, and A. Ollero,
+``Aerial manipulation: A literature review,''
+\emph{IEEE Robot. Autom. Lett.}, vol.~3, no.~3,
+pp.~1957--1964, 2018.
+
+\bibitem{ollero2022}
+A. Ollero, M. Tognon, A. Su{\'a}rez, D. Lee, and A. Franchi,
+``Past, present, and future of aerial robotic manipulators,''
+\emph{IEEE Trans. Robot.}, vol.~38, no.~1, pp.~626--645, 2022.
+
+\bibitem{bodie2021}
+K. Bodie, M. Brunner, M. Pantic, S. Walser, P. Pf{\"a}ndler,
+U. Angst, R. Siegwart, and J. Nieto,
+``Active interaction force control for contact-based inspection
+with a fully actuated aerial vehicle,''
+\emph{IEEE Trans. Robot.}, vol.~37, no.~3, pp.~709--722, 2021.
+
+\bibitem{tognon2019}
+M. Tognon, H. A. Tello Chávez, E. Gasparin, Q. Sablé,
+D. Bicego, A. Mallet, M. Lany, G. Santi, B. Revaz, J. Cortés,
+and A. Franchi,
+``A truly-redundant aerial manipulator system with application
+to push-and-slide inspection in industrial plants,''
+\emph{IEEE Robot. Autom. Lett.}, vol.~4, no.~2,
+pp.~1846--1851, 2019.
+
+\bibitem{lunni2017}
+D. Lunni, A. Santamaria-Navarro, R. Rossi, P. Rocco,
+L. Bascetta, and J. Andrade-Cetto,
+``Nonlinear model predictive control for aerial manipulation,''
+in \emph{Proc. Int. Conf. Unmanned Aircraft Systems (ICUAS)},
+2017, pp.~87--93.
+
+\bibitem{rawlings2017}
+J. B. Rawlings, D. Q. Mayne, and M. M. Diehl,
+\emph{Model Predictive Control: Theory, Computation, and
+Design}, 2nd~ed. Madison, WI, USA: Nob Hill, 2017.
+
+\bibitem{diehl2005}
+M. Diehl, H. G. Bock, and J. P. Schl{\"o}der,
+``A real-time iteration scheme for nonlinear optimization in
+optimal feedback control,''
+\emph{SIAM J. Control Optim.}, vol.~43, no.~5,
+pp.~1714--1736, 2005.
+
+\bibitem{verschueren2022}
+R. Verschueren, G. Frison, D. Kouzoupis, J. Frey, N. van Duijkeren,
+A. Zanelli, B. Novoselnik, T. Albin, R. Quirynen, and M. Diehl,
+``acados---a modular open-source framework for fast embedded
+optimal control,''
+\emph{Math. Program. Comput.}, vol.~14, pp.~147--183, 2022.
+
+\bibitem{andersson2019}
+J. A. E. Andersson, J. Gillis, G. Horn, J. B. Rawlings, and
+M. Diehl,
+``CasADi: A software framework for nonlinear optimization and
+optimal control,''
+\emph{Math. Program. Comput.}, vol.~11, pp.~1--36, 2019.
+
+\bibitem{pannocchia2003}
+G. Pannocchia and J. B. Rawlings,
+``Disturbance models for offset-free model-predictive control,''
+\emph{AIChE J.}, vol.~49, no.~2, pp.~426--437, 2003.
+
+\bibitem{deluca2006}
+A. De Luca, A. Albu-Sch{\"a}ffer, S. Haddadin, and G. Hirzinger,
+``Collision detection and safe reaction with the DLR-III
+lightweight manipulator arm,''
+in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst.
+(IROS)}, 2006, pp.~1623--1630.
+
+\bibitem{ruggiero2014}
+F. Ruggiero, J. Cacace, H. Sadeghian, and V. Lippiello,
+``Impedance control of VToL UAVs with a momentum-based external
+generalized forces estimator,''
+in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2014,
+pp.~2093--2099.
+
+\bibitem{haddadin2017}
+S. Haddadin, A. De Luca, and A. Albu-Sch\"affer,
+``Robot collisions: A survey on detection, isolation, and
+identification,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~6,
+pp.~1292--1312, 2017.
+
+\bibitem{tomic2017}
+T. Tomi{\'c}, C. Ott, and S. Haddadin,
+``External wrench estimation, collision detection, and reflex
+reaction for flying robots,''
+\emph{IEEE Trans. Robot.}, vol.~33, no.~6, pp.~1467--1482, 2017.
+
+\bibitem{hanover2022}
+D. Hanover, P. Foehn, S. Sun, E. Kaufmann, and D. Scaramuzza,
+``Performance, precision, and payloads: Adaptive nonlinear MPC
+for quadrotors,''
+\emph{IEEE Robot. Autom. Lett.}, vol.~7, no.~2, pp.~690--697,
+2022.
+
+\bibitem{ljung1999}
+L. Ljung, \emph{System Identification: Theory for the User},
+2nd~ed. Upper Saddle River, NJ, USA: Prentice Hall, 1999.
+
+\bibitem{hogan1985}
+N. Hogan, ``Impedance control: An approach to manipulation,
+Parts I--III,''
+\emph{J. Dyn. Syst. Meas. Control}, vol.~107, no.~1,
+pp.~1--24, 1985.
+
+\bibitem{flash1985}
+T. Flash and N. Hogan,
+``The coordination of arm movements: An experimentally confirmed
+mathematical model,''
+\emph{J. Neurosci.}, vol.~5, no.~7, pp.~1688--1703, 1985.
+
+\bibitem{hwangbo2017}
+J. Hwangbo, I. Sa, R. Siegwart, and M. Hutter,
+``Control of a quadrotor with reinforcement learning,''
+\emph{IEEE Robot. Autom. Lett.}, vol.~2, no.~4,
+pp.~2096--2103, 2017.
+
+\bibitem{kaufmann2023}
+E. Kaufmann, L. Bauersfeld, A. Loquercio, M. M{\"u}ller,
+V. Koltun, and D. Scaramuzza,
+``Champion-level drone racing using deep reinforcement
+learning,'' \emph{Nature}, vol.~620, pp.~982--987, 2023.
+
+\bibitem{song2023}
+Y. Song, A. Romero, M. M{\"u}ller, V. Koltun, and
+D. Scaramuzza,
+``Reaching the limit in autonomous racing: Optimal control
+versus reinforcement learning,''
+\emph{Sci. Robot.}, vol.~8, no.~82, eadg1462, 2023.
+
+\bibitem{tobin2017}
+J. Tobin, R. Fong, A. Ray, J. Schneider, W. Zaremba, and
+P. Abbeel,
+``Domain randomization for transferring deep neural networks
+from simulation to the real world,''
+in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst.
+(IROS)}, 2017, pp.~23--30.
+
+\bibitem{hewing2020}
+L. Hewing, K. P. Wabersich, M. Menner, and M. N. Zeilinger,
+``Learning-based model predictive control: Toward safe learning
+in control,''
+\emph{Annu. Rev. Control Robot. Auton. Syst.}, vol.~3,
+pp.~269--296, 2020.
+
+\bibitem{torrente2021}
+G. Torrente, E. Kaufmann, P. F{\"o}hn, and D. Scaramuzza,
+``Data-driven MPC for quadrotors,''
+\emph{IEEE Robot. Autom. Lett.}, vol.~6, no.~2,
+pp.~3769--3776, 2021.
+
+\bibitem{johannink2019}
+T. Johannink, S. Bahl, A. Nair, J. Luo, A. Kumar, M. Loskyll,
+J. A. Ojea, E. Solowjow, and S. Levine,
+``Residual reinforcement learning for robot control,''
+in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2019,
+pp.~6023--6029.
+
+\bibitem{silver2018}
+T. Silver, K. Allen, J. Tenenbaum, and L. Kaelbling,
+``Residual policy learning,'' arXiv:1812.06298, 2018.
+
+\bibitem{schulman2017}
+J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov,
+``Proximal policy optimization algorithms,''
+arXiv:1707.06347, 2017.
+
+\bibitem{haarnoja2018}
+T. Haarnoja, A. Zhou, P. Abbeel, and S. Levine,
+``Soft actor-critic: Off-policy maximum entropy deep
+reinforcement learning with a stochastic actor,''
+in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2018,
+pp.~1861--1870.
+
+\bibitem{raffin2021}
+A. Raffin, A. Hill, A. Gleave, A. Kanervisto, M. Ernestus, and
+N. Dormann,
+``Stable-Baselines3: Reliable reinforcement learning
+implementations,''
+\emph{J. Mach. Learn. Res.}, vol.~22, no.~268, pp.~1--8, 2021.
+
+\bibitem{todorov2012}
+E. Todorov, T. Erez, and Y. Tassa,
+``MuJoCo: A physics engine for model-based control,''
+in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst.
+(IROS)}, 2012, pp.~5026--5033.
+
+\end{thebibliography}
+
+\end{document}

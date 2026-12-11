@@ -1,0 +1,26 @@
+{
+ "name": "imu_r1",
+ "note": "R1 trivial scenario: line, attitude bias pitch -1 deg (N hard failure, tuned D hard failure), fixed noise seed",
+ "scenarios": [
+  {
+   "id": "r1_line_pitch_m1",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -1,
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

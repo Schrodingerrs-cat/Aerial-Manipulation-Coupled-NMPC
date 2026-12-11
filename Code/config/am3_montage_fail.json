@@ -1,0 +1,215 @@
+[
+ {
+  "id": "band_003",
+  "family": "contact",
+  "path": "circle",
+  "seed": 313825,
+  "gap0": 0.0566,
+  "dyz": [
+   0.0083,
+   0.0063
+  ],
+  "mismatch": {
+   "k_scale": 0.9403,
+   "c_scale": 1.9442,
+   "mu_scale": 1.5257
+  },
+  "label": "N FAILS (contact mismatch): path RMS 5.0 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "band_006",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "seed": 233365,
+  "gap0": 0.0609,
+  "dyz": [
+   -0.0002,
+   0.0014
+  ],
+  "mismatch": {
+   "k_scale": 1.4733,
+   "c_scale": 1.5447,
+   "mu_scale": 1.7413
+  },
+  "label": "N FAILS (contact mismatch): path RMS 4.9 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "band_009",
+  "family": "contact",
+  "path": "circle",
+  "seed": 549254,
+  "gap0": 0.0661,
+  "dyz": [
+   0.0073,
+   0.0011
+  ],
+  "mismatch": {
+   "k_scale": 1.305,
+   "c_scale": 1.8947,
+   "mu_scale": 1.8901
+  },
+  "label": "N FAILS (contact mismatch): path RMS 6.1 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "band_024",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "seed": 307451,
+  "gap0": 0.056,
+  "dyz": [
+   0.0035,
+   0.0021
+  ],
+  "mismatch": {
+   "k_scale": 1.4286,
+   "c_scale": 1.9333,
+   "mu_scale": 1.9892
+  },
+  "label": "N FAILS (contact mismatch): path RMS 6.5 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "band_039",
+  "family": "contact",
+  "path": "circle",
+  "seed": 472412,
+  "gap0": 0.0621,
+  "dyz": [
+   0.0003,
+   0.0077
+  ],
+  "mismatch": {
+   "k_scale": 0.6576,
+   "c_scale": 0.8525,
+   "mu_scale": 0.7982
+  },
+  "label": "N FAILS (contact mismatch): path RMS 10.0 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "band_052",
+  "family": "contact",
+  "path": "line",
+  "seed": 863998,
+  "gap0": 0.0627,
+  "dyz": [
+   -0.0039,
+   -0.0055
+  ],
+  "mismatch": {
+   "k_scale": 0.8322,
+   "c_scale": 0.7359,
+   "mu_scale": 1.6655
+  },
+  "label": "N FAILS (contact mismatch): path RMS 8.5 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "band_002",
+  "family": "contact",
+  "path": "circle",
+  "seed": 43019,
+  "gap0": 0.0784,
+  "dyz": [
+   0.0083,
+   0.0044
+  ],
+  "mismatch": {
+   "k_scale": 0.7228,
+   "c_scale": 1.864,
+   "mu_scale": 1.5699
+  },
+  "label": "N FAILS (contact mismatch): path RMS 13.7 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "band_007",
+  "family": "contact",
+  "path": "line",
+  "seed": 915728,
+  "gap0": 0.0608,
+  "dyz": [
+   -0.0098,
+   0.0099
+  ],
+  "mismatch": {
+   "k_scale": 0.7379,
+   "c_scale": 1.5766,
+   "mu_scale": 1.6746
+  },
+  "label": "N FAILS (contact mismatch): path RMS 12.9 mm (limit 3.0)",
+  "outcome": "fail"
+ },
+ {
+  "id": "mm_train_005",
+  "family": "payload",
+  "path": "rounded_triangle",
+  "seed": 437829,
+  "gap0": 0.0694,
+  "dyz": [
+   0.0005,
+   -0.0077
+  ],
+  "mismatch": {
+   "payload": {
+    "kg": 0.0939,
+    "pos_hand_m": [
+     0.0,
+     -0.0167,
+     -0.0284
+    ]
+   }
+  },
+  "label": "N FAILS (payload 94 g: loses control)",
+  "outcome": "fail"
+ },
+ {
+  "id": "mm_train_020",
+  "family": "payload",
+  "path": "line",
+  "seed": 398126,
+  "gap0": 0.0758,
+  "dyz": [
+   -0.0068,
+   0.002
+  ],
+  "mismatch": {
+   "payload": {
+    "kg": 0.0734,
+    "pos_hand_m": [
+     0.0,
+     -0.0168,
+     -0.0356
+    ]
+   }
+  },
+  "label": "N FAILS (payload 73 g: loses control)",
+  "outcome": "fail"
+ },
+ {
+  "id": "mm_train_030",
+  "family": "payload",
+  "path": "line",
+  "seed": 137004,
+  "gap0": 0.0717,
+  "dyz": [
+   -0.0058,
+   -0.0011
+  ],
+  "mismatch": {
+   "payload": {
+    "kg": 0.0487,
+    "pos_hand_m": [
+     0.0,
+     -0.0392,
+     -0.0285
+    ]
+   }
+  },
+  "label": "N FAILS (payload 49 g: large transient, recovers)",
+  "outcome": "fail"
+ }
+]

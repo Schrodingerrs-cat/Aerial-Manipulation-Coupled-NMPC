@@ -1,0 +1,37 @@
+[
+ {
+  "id": "clean",
+  "label": "N, no IMU error: PASS",
+  "completed": true,
+  "abort": "None",
+  "track_rms": 0.3445196656813278
+ },
+ {
+  "id": "pitch_m0.5",
+  "label": "N with attitude measurement bias pitch -0.5 deg: HARD FAIL (force 2.6 N, tilt 9.5 deg, thrust at limit)",
+  "completed": true,
+  "abort": "None",
+  "track_rms": 3.642974113887729
+ },
+ {
+  "id": "pitch_m1",
+  "label": "N with attitude measurement bias pitch -1 deg: HARD FAIL (force 4.3 N, tilt 15.7 deg)",
+  "completed": true,
+  "abort": "None",
+  "track_rms": 6.218605484854708
+ },
+ {
+  "id": "pitch_m2",
+  "label": "N with attitude measurement bias pitch -2 deg: HARD FAIL (force 4.7 N, tilt 17.3 deg)",
+  "completed": true,
+  "abort": "None",
+  "track_rms": 15.590717854624499
+ },
+ {
+  "id": "pitch_p1",
+  "label": "N with attitude measurement bias pitch +1 deg: tolerance only (path 8.3 mm)",
+  "completed": true,
+  "abort": "None",
+  "track_rms": 8.310106785968385
+ }
+]

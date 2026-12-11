@@ -1,0 +1,105 @@
+{
+ "name": "imu_oracle_small",
+ "scenarios": [
+  {
+   "id": "s1_line_pitch_m0.25",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.25,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "s2_line_pitch_m0.5",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.5,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "s3_line_pitch_m0.75",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.75,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "s4_circle_pitch_m0.5",
+   "family": "imu",
+   "path": "circle",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.5,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "s5_line_pitch_p0.5",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

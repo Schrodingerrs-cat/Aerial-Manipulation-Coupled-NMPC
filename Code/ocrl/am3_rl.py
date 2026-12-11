@@ -10,6 +10,7 @@ from gymnasium import spaces
 from ocrl.am3_episode import Episode, DT_C, BASE, initial_state
 from ocrl.am3_ctrl_corr import CorrectedNMPC
 from ocrl.am3_nmpc import D_MAX
+from ocrl.am3_plant import KF
 from ocrl.am3_curriculum import sample_stage
 from ocrl.am3_eval import metrics, passes
 from ocrl.am3_pred import C
@@ -18,7 +19,7 @@ PH = ("hover", "position", "approach", "recover", "settle", "settle_resume", "tr
 U_SCALE = np.r_[[1000.0] * 4, [0.5] * 3]          # the NMPC solver's input scaling (rotor speeds, joint torques)
 NOBS = len(PH) + 2 + 3 + 2 + 3 * 7 + 3 + 14 + 2 + 3 + 4          # phases, contact/progress, forces, gap/closing speed, 7 three-vectors, joint positions, last-applied and next-to-act command, correction, solver, history
 F_BOUND = C["contact"]["F_max_N"]; T_NORM = 20.0; T_MAX = 40.0; MAX_STEPS = 2100; FAIL_COST_RATE = 7.0          # FAIL_COST_RATE: typical summed normalised cost of a failing episode per T_NORM (reward_grid.json, zero action on target scenarios: 6.0-7.5)
-W = dict(base=1.0, pad=1.0, loss=1.0, force=1.0, tilt=1.0, effort=0.1, slew=0.1); CONTACT_PHASES = ("settle", "settle_resume", "trace", "endhold")
+W = dict(base=1.0, pad=1.0, loss=1.0, force=1.0, tilt=1.0, effort=0.1, slew=0.1, reserve=1.0); FAIL_COST_RATE_2 = 2.5; RESERVE_SOFT_N = 0.8; CONTACT_PHASES = ("settle", "settle_resume", "trace", "endhold")
 CRIT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "config", "am3_acceptance_v2.json")))["criteria"]
 
 def soft(z): return z / (1.0 + z / 20.0)          # normalised error, bounded by 20 but with a non-zero slope everywhere (no clipping plateau)
@@ -75,18 +76,20 @@ class CorrectionEnv(gym.Env):
         sc = sample_stage(self.rng, self.stage, self.pool) if self.stage is not None else self.pool[int(self.rng.integers(0, len(self.pool)))]
         self.sc = sc; self.ext = ExternalCorrector(); ctrl = CorrectedNMPC(self.ext, "L_train")
         self.ep = StepEpisode(ctrl, sc["path"], seed=sc["seed"] + (7 * int(self.rng.integers(0, 1000)) if self.noise_aug else 0), mismatch=sc["mismatch"], T_max=T_MAX, x0=initial_state(sc["gap0"], (sc["dyz"][0], 1.04 + sc["dyz"][1]))); ctrl.reset(self.ep.x0, self.ep.u0, self.ep.task)
-        self.hist = []; self.n = 0; self.nloss = 0; self.a_prev = np.zeros(2); self.comp = dict.fromkeys(W, 0.0); xm, Fm = self.ep.start(); self.pr = self.ep.kin
+        self.hist = []; self.n = 0; self.sum_a = np.zeros(2); self.nloss = 0; self.a_prev = np.zeros(2); self.comp = dict.fromkeys(W, 0.0); xm, Fm = self.ep.start(); self.pr = self.ep.kin
         return self._obs(xm, Fm), {}
     def _obs(self, xm, Fm): ep = self.ep; return build_obs(xm, Fm, ep.task, self.pr, ep.ctrl.d, ep.ctrl.last_info, self.hist, ep.u_app, ep.u_pend)
     def step(self, a):
-        ep = self.ep; a = np.clip(np.asarray(a, float), -1, 1); self.ext.next_d = a * D_MAX; self.hist.append(ep.Fm - float(np.array(self.pr.contact_f(ep.xm, np.zeros(7), np.zeros(2))[2]))); ep.commit(); self.n += 1
+        ep = self.ep; a = np.clip(np.asarray(a, float), -1, 1); self.sum_a += np.abs(a); self.ext.next_d = a * D_MAX; self.hist.append(ep.Fm - float(np.array(self.pr.contact_f(ep.xm, np.zeros(7), np.zeros(2))[2]))); ep.commit(); self.n += 1
         row = ep.rows[-1]; x = row["x"]; peak = max(ep.pl.log["Fn"][-ep.n_sub:]); tilt = np.degrees(2 * np.arcsin(min(1.0, np.hypot(x[4], x[5]))))
         c = dict(base=soft(np.linalg.norm(x[0:3] - BASE) / 0.005), pad=soft(np.linalg.norm(row["pad"] - row["ref"]["p"]) / 0.003), loss=float(row["phase"] in CONTACT_PHASES and row["F"] < 0.08),
-                 force=min(max(0.0, (peak - 0.5 * F_BOUND) / F_BOUND), 2.0), tilt=float(tilt > CRIT["tilt_max_deg"]), effort=float(a @ a), slew=float((a - self.a_prev) @ (a - self.a_prev))); self.a_prev = a
+                 force=min(max(0.0, (peak - 0.5 * F_BOUND) / F_BOUND), 2.0), tilt=float(tilt > CRIT["tilt_max_deg"]), effort=float(a @ a), slew=float((a - self.a_prev) @ (a - self.a_prev)))
+        if self.reward_mode == "ordered2": f = KF * np.asarray(x[19:23]) ** 2; c["reserve"] = float(np.clip((RESERVE_SOFT_N - min(f.min() - 0.1, 10.0 - f.max())) / (RESERVE_SOFT_N - 0.3), 0.0, 1.0))          # rotor margin below 0.8 N rises to 1 at the acceptance limit 0.3 N
+        self.a_prev = a
         for k in c: self.comp[k] += W[k] * c[k] * DT_C / T_NORM
         xm, Fm = ep.observe(); fail = ep.abort is not None; success = False
         if ep.finished: success = bool(passes(metrics(ep), CRIT)["all"])
         terminated = bool(fail or ep.finished); truncated = bool(self.n >= self.max_steps and not terminated)
-        r = (-sum(W[k] * c[k] for k in c) * DT_C / T_NORM if self.reward_mode in ("shaped", "ordered") else 0.0) + (1.0 if success else -1.0 if terminated else 0.0)
-        if self.reward_mode == "ordered" and terminated and not success: r -= FAIL_COST_RATE * max(0.0, T_MAX - ep.pl.d.time) / T_NORM
-        return self._obs(xm, Fm), float(r), terminated, truncated, {"success": float(success), "stage": float(self.sc.get("stage", -1)), **({"comp_" + k: v for k, v in self.comp.items()} if terminated or truncated else {})}
+        r = (-sum(W[k] * c[k] for k in c) * DT_C / T_NORM if self.reward_mode in ("shaped", "ordered", "ordered2") else 0.0) + (1.0 if success else -1.0 if terminated else 0.0)
+        if self.reward_mode in ("ordered", "ordered2") and terminated and not success: r -= (FAIL_COST_RATE_2 if self.reward_mode == "ordered2" else FAIL_COST_RATE) * max(0.0, T_MAX - ep.pl.d.time) / T_NORM
+        return self._obs(xm, Fm), float(r), terminated, truncated, {"success": float(success), "stage": float(self.sc.get("stage", -1)), **({"comp_" + k: v for k, v in self.comp.items()} | {"ma0": self.sum_a[0] / self.n, "ma1": self.sum_a[1] / self.n} if terminated or truncated else {})}

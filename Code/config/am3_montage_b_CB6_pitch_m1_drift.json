@@ -1,0 +1,29 @@
+[
+ {
+  "family": "imu",
+  "path": "line",
+  "seed": 0,
+  "gap0": 0.06,
+  "dyz": [
+   0.0,
+   0.0
+  ],
+  "id": "pitch_m1_drift_CB6",
+  "ctrl": "CB:results/am3_ctrlC/c3_v6/model_best.npz",
+  "mismatch": {
+   "imu": {
+    "att_bias_deg": [
+     0,
+     -1,
+     0
+    ],
+    "att_drift_deg_s": [
+     0,
+     -0.08,
+     0
+    ]
+   }
+  },
+  "label": "C (bias-trained, v6), attitude bias pitch -1 deg + drift -0.08 deg/s"
+ }
+]

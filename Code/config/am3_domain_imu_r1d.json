@@ -1,0 +1,38 @@
+{
+ "name": "imu_r1d",
+ "note": "R1d: 50/50 clean and attitude bias pitch -0.25 deg (retention of clean task)",
+ "scenarios": [
+  {
+   "id": "r1d_line_clean",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {}
+  },
+  {
+   "id": "r1b_line_pitch_m0.25",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.25,
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

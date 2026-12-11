@@ -1,0 +1,129 @@
+{
+ "name": "imu_oracle",
+ "scenarios": [
+  {
+   "id": "o1_line_pitch_m1",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "o2_line_pitch_m2",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "o3_circle_pitch_m1",
+   "family": "imu",
+   "path": "circle",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "o4_line_roll_p3",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      3,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "o5_line_yaw_p2",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      0,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": "o6_line_contact_pitch_m2_held",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "contact_event": {
+      "att_deg": [
+       0,
+       -2,
+       0
+      ],
+      "t_ramp": 0.1,
+      "tau_decay": null
+     }
+    }
+   }
+  }
+ ]
+}

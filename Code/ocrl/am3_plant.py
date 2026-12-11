@@ -38,6 +38,8 @@ class AMPlant3:
         """Named model mismatch unknown to controllers: payload {kg, pos_hand_m}, kf_scale, motor_tau_scale, joint_damping_scale, disturbance [{kind step|sine, axis 0-5 world force/torque on the base, amp, t0, dur|freq}]."""
         m = self.m; self.kf_scale = mm.get("kf_scale", 1.0); self.tau_scale = mm.get("motor_tau_scale", 1.0); self.dist = mm.get("disturbance", [])
         if "joint_damping_scale" in mm: m.dof_damping[self.vadr] *= mm["joint_damping_scale"]
+        if "wall_radius_m" in mm:          # curved structure (pipe / tank / chimney): convex vertical cylinder whose nearest line is the flat wall plane; the predictor and the controllers still assume a flat wall
+            g = self.gwall; R = mm["wall_radius_m"]; m.geom_type[g] = mujoco.mjtGeom.mjGEOM_CYLINDER; m.geom_size[g] = [R, 1.5, 0.0]; m.geom_pos[g] = [WALL_X + R, 0.0, 1.5]; m.geom_rbound[g] = float(np.hypot(R, 1.5)); m.geom_aabb[g] = [0.0, 0.0, 0.0, R, R, 1.5]; mujoco.mj_forward(m, self.d)          # bounding data of the replaced box would hide contacts from the broad phase
         if "payload" in mm:
             b = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "payload"); kg = mm["payload"]["kg"]; m.body_pos[b] = mm["payload"]["pos_hand_m"]; m.body_mass[b] = kg; m.body_inertia[b] = 0.4 * kg * 0.02 ** 2
             mujoco.mj_setConst(m, self.d); self.mass = m.body_mass.sum(); self.set_contact(self.k, self.c, self.mu)
