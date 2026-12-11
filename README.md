@@ -1,5 +1,14 @@
 # Aerial Manipulation: coupled NMPC for hover under arm motion and wall-contact trajectories
 
+**Authors:** [Aryan Shah](https://github.com/Schrodingerrs-cat) and [Sahil Gajera](https://github.com/sgajera12), Robotics Engineering, Worcester Polytechnic Institute. Course project for RBE 595 Optimal Control and Reinforcement Learning, December 2026.
+
+| Author | GitHub | Work |
+|---|---|---|
+| Aryan Shah | [@Schrodingerrs-cat](https://github.com/Schrodingerrs-cat) | vehicle model, coupled NMPC, baseline B, wall-path gate |
+| Sahil Gajera | [@sgajera12](https://github.com/sgajera12) | writing task, estimators, reinforcement learning, learned correction, hybrid controller, writing benchmark |
+
+The final report is in `docs/Optimal_Final/` (LaTeX source `full_report.tex`, PDF `OCRL_final.pdf`).
+
 A 1.52 kg quadrotor with a three-joint arm (yaw, shoulder, elbow; wrist fixed) holds a **fixed hover-position reference** while the arm's own end effector (a compact pad on the hand, no probe) follows trajectories on a wall in sustained contact. Everything runs in MuJoCo with a full floating-base plant; controllers are compared on the same plant.
 
 * **N** - coupled NMPC (CasADi model, acados SQP-RTI, 50 Hz): full 9x9 mass matrix, rotor lag, pad-wall contact in the prediction.
