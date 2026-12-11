@@ -1,0 +1,391 @@
+{
+ "name": "imu_reach",
+ "note": "oracle debias reach: larger biases, other axes, drift",
+ "scenarios": [
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_-3",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -3,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_-2",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_-1",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_-0.5",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.5,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_+0.5",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_+1",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_+2",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      2,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_+3",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      3,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "circle",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "circle_pitch_-1",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "circle",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "circle_pitch_+1",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_roll_-3",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      -3,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_roll_+3",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      3,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_yaw_-5",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      0,
+      -5
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_yaw_+5",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      0,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitchdrift_-0.1",
+   "mismatch": {
+    "imu": {
+     "att_drift_deg_s": [
+      0,
+      -0.1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitchdrift_-0.05",
+   "mismatch": {
+    "imu": {
+     "att_drift_deg_s": [
+      0,
+      -0.05,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitchdrift_+0.05",
+   "mismatch": {
+    "imu": {
+     "att_drift_deg_s": [
+      0,
+      0.05,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitchdrift_+0.1",
+   "mismatch": {
+    "imu": {
+     "att_drift_deg_s": [
+      0,
+      0.1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "id": "line_pitch_-0.5_drift_-0.05",
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.5,
+      0
+     ],
+     "att_drift_deg_s": [
+      0,
+      -0.05,
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

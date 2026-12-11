@@ -1,0 +1,26 @@
+{
+ "name": "imu_r1b",
+ "note": "R1b: line, attitude bias pitch -0.25 deg (oracle P1b: a passing correction exists, 3/3 seeds; zero correction fails on rotor reserve)",
+ "scenarios": [
+  {
+   "id": "r1b_line_pitch_m0.25",
+   "family": "imu",
+   "path": "line",
+   "seed": 0,
+   "gap0": 0.06,
+   "dyz": [
+    0.0,
+    0.0
+   ],
+   "mismatch": {
+    "imu": {
+     "att_bias_deg": [
+      0,
+      -0.25,
+      0
+     ]
+    }
+   }
+  }
+ ]
+}

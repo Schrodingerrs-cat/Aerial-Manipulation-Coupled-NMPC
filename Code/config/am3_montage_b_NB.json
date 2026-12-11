@@ -1,0 +1,24 @@
+[
+ {
+  "family": "imu",
+  "path": "line",
+  "seed": 0,
+  "gap0": 0.06,
+  "dyz": [
+   0.0,
+   0.0
+  ],
+  "id": "pitch_m1.5_NB",
+  "ctrl": "NB:results/am3_biasB/b1_v4/model.npz",
+  "mismatch": {
+   "imu": {
+    "att_bias_deg": [
+     0,
+     -1.5,
+     0
+    ]
+   }
+  },
+  "label": "N + learned attitude-bias correction, attitude bias pitch -1.5 deg"
+ }
+]

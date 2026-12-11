@@ -1,0 +1,138 @@
+[
+ {
+  "id": "band_000",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "seed": 474640,
+  "gap0": 0.0701,
+  "dyz": [
+   -0.0053,
+   -0.0064
+  ],
+  "mismatch": {
+   "k_scale": 0.9466,
+   "c_scale": 0.7282,
+   "mu_scale": 0.9671
+  },
+  "label": "N PASSES (contact mismatch): path RMS 0.4 mm (limit 3.0)",
+  "outcome": "pass"
+ },
+ {
+  "id": "band_008",
+  "family": "contact",
+  "path": "rounded_triangle",
+  "seed": 167069,
+  "gap0": 0.0571,
+  "dyz": [
+   -0.0041,
+   0.0029
+  ],
+  "mismatch": {
+   "k_scale": 0.8461,
+   "c_scale": 1.5693,
+   "mu_scale": 0.8935
+  },
+  "label": "N PASSES (contact mismatch): path RMS 1.6 mm (limit 3.0)",
+  "outcome": "pass"
+ },
+ {
+  "id": "band_001",
+  "family": "contact",
+  "path": "line",
+  "seed": 944168,
+  "gap0": 0.0663,
+  "dyz": [
+   0.0084,
+   -0.0011
+  ],
+  "mismatch": {
+   "k_scale": 1.3603,
+   "c_scale": 1.3629,
+   "mu_scale": 1.2678
+  },
+  "label": "N PASSES (contact mismatch): path RMS 2.3 mm (limit 3.0)",
+  "outcome": "pass"
+ },
+ {
+  "id": "band_004",
+  "family": "contact",
+  "path": "line",
+  "seed": 468164,
+  "gap0": 0.0615,
+  "dyz": [
+   -0.0072,
+   -0.0029
+  ],
+  "mismatch": {
+   "k_scale": 1.5677,
+   "c_scale": 1.3934,
+   "mu_scale": 1.0937
+  },
+  "label": "N PASSES (contact mismatch): path RMS 1.5 mm (limit 3.0)",
+  "outcome": "pass"
+ },
+ {
+  "id": "band_010",
+  "family": "contact",
+  "path": "circle",
+  "seed": 308241,
+  "gap0": 0.0569,
+  "dyz": [
+   0.0022,
+   0.0044
+  ],
+  "mismatch": {
+   "k_scale": 1.0597,
+   "c_scale": 1.6114,
+   "mu_scale": 1.2281
+  },
+  "label": "N PASSES (contact mismatch): path RMS 2.3 mm (limit 3.0)",
+  "outcome": "pass"
+ },
+ {
+  "id": "band_019",
+  "family": "contact",
+  "path": "circle",
+  "seed": 347884,
+  "gap0": 0.0538,
+  "dyz": [
+   0.0082,
+   -0.0056
+  ],
+  "mismatch": {
+   "k_scale": 1.19,
+   "c_scale": 0.9979,
+   "mu_scale": 1.0675
+  },
+  "label": "N PASSES (contact mismatch): path RMS 1.2 mm (limit 3.0)",
+  "outcome": "pass"
+ },
+ {
+  "id": "nominal_line",
+  "family": "none",
+  "path": "line",
+  "seed": 5,
+  "gap0": 0.06,
+  "dyz": [
+   0.0,
+   0.0
+  ],
+  "mismatch": {},
+  "label": "N PASSES (no mismatch)",
+  "outcome": "pass"
+ },
+ {
+  "id": "nominal_circle",
+  "family": "none",
+  "path": "circle",
+  "seed": 5,
+  "gap0": 0.06,
+  "dyz": [
+   0.0,
+   0.0
+  ],
+  "mismatch": {},
+  "label": "N PASSES (no mismatch)",
+  "outcome": "pass"
+ }
+]

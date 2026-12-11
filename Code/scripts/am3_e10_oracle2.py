@@ -22,8 +22,8 @@ def evaluate(job):
     m = metrics(ep); p = passes(m, CRIT); failed = [k for k, v in p.items() if not v and k != "all"]; tr = m.get("trace", {}).get("track_rms_mm", 100.0)
     return dict(J=float(100 * len(failed) + tr + m["base"]["max_mm"] + 2 * m["attitude"]["tilt_max_deg"]), ok=bool(p["all"]), failed=failed, track_rms=float(tr), base_max=float(m["base"]["max_mm"]), tilt_max=float(m["attitude"]["tilt_max_deg"]), contact_fraction=float(m["contact"]["valid_fraction"]) if not np.isnan(m["contact"]["valid_fraction"]) else None, abort=ep.abort[1] if ep.abort else None)
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("tag"); ap.add_argument("ids"); ap.add_argument("--n0", type=int, default=40); ap.add_argument("--refine", type=int, default=6); ap.add_argument("--workers", type=int, default=16); a = ap.parse_args()
-    sc = {x["id"]: x for x in json.load(open(os.path.join(os.path.dirname(__file__), "..", "config", "am3_domain_mm_train.json")))["scenarios"]}; panel = [sc[i] for i in a.ids.split(",")]; nd = 2 * len(PHASES); pool = Pool(a.workers); C = {}; R = {}
+    ap = argparse.ArgumentParser(); ap.add_argument("tag"); ap.add_argument("ids"); ap.add_argument("--n0", type=int, default=40); ap.add_argument("--refine", type=int, default=6); ap.add_argument("--workers", type=int, default=16); ap.add_argument("--pool", default="am3_domain_mm_train.json"); a = ap.parse_args()
+    sc = {x["id"]: x for x in json.load(open(os.path.join(os.path.dirname(__file__), "..", "config", a.pool)))["scenarios"]}; panel = [sc[i] for i in a.ids.split(",")]; nd = 2 * len(PHASES); pool = Pool(a.workers); C = {}; R = {}
     for s in panel:
         rng = np.random.default_rng(zlib.crc32(s["id"].encode())); C[s["id"]] = [np.zeros(nd)] + [np.tile(c, len(PHASES)) for c in ([0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [1, 0], [-1, 0], [0, 1], [0, -1])] + [rng.uniform(-1, 1, nd) for _ in range(a.n0)]
     def run_round(items):

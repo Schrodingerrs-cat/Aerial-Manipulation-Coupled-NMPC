@@ -9,7 +9,7 @@ from ocrl.am3_ref import Equilibrium
 from ocrl.am3_static import Rig
 from ocrl.am3_plant import servo_limit, OM_MIN, OM_MAX
 from ocrl.am3_path import line_path, circle_path, rounded_polygon, reference
-TASK = json.load(open(os.path.join(HERE, "..", "config", "am3_task_v1.json"))); R_PAD, XW = C["pad"]["radius_m"], C["wall_x_m"]; BASE = np.array(TASK["base_ref_world"]); YZ0 = np.array(TASK["patch_centre_world_yz_m"])
+TASK = json.load(open(os.path.join(HERE, "..", "config", os.environ.get("OCRL_TASK_CONFIG", "am3_task_v1.json")))); R_PAD, XW = C["pad"]["radius_m"], C["wall_x_m"]; BASE = np.array(TASK["base_ref_world"]); YZ0 = np.array(TASK["patch_centre_world_yz_m"])
 OP = C["joint_limits_deg"]["operational"]; QLO, QHI = np.radians([OP[k][0] for k in ("q1", "q2", "q3")]), np.radians([OP[k][1] for k in ("q1", "q2", "q3")]); KF = C["propulsion"]["f_max_N"] / C["propulsion"]["omega_max_rad_s"] ** 2
 
 def make_path(name):

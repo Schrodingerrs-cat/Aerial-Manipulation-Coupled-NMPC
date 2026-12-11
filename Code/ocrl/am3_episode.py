@@ -12,13 +12,22 @@ DT_C = TASK["control_period_s"]          # default period (NMPC); a controller c
 class Sensors:
     """Noisy full state (output of a high-grade estimator: mocap + IMU fusion; rotor speeds as telemetry) and a scalar normal-force sensor.  Identical for every controller."""
     SIG = dict(p=1e-4, att=np.radians(0.01), v=1e-3, w=5e-4, q=5e-5, qd=1e-3, Om=0.5, F=0.01)
-    def __init__(self, seed=0, enabled=True): self.seed = seed; self.on = enabled
+    def __init__(self, seed=0, enabled=True, imu=None): self.seed = seed; self.on = enabled; self.imu = imu or {}; self.t_ev = None
+    def imu_error(self, F, t):
+        """Opt-in IMU/estimator error (default none), identical for every controller.  imu keys: att_bias_deg [roll, pitch, yaw] and att_drift_deg_s (body-axis small rotation applied to the measured attitude), gyro_bias [rad/s] and gyro_drift [rad/s^2] (added to the measured body rates),
+        vel_bias [m/s] and vel_drift [m/s^2] (added to the measured world velocity), contact_event {att_deg [r, p, y], t_ramp, tau_decay}: attitude error that ramps in when the pad first presses (F > 0.1 N) and decays with tau_decay (None = stays).  Returns (attitude rad, rate, velocity)."""
+        i = self.imu; z = np.zeros(3); a = np.radians(np.array(i.get("att_bias_deg", z), float) + np.array(i.get("att_drift_deg_s", z), float) * t); w = np.array(i.get("gyro_bias", z), float) + np.array(i.get("gyro_drift", z), float) * t; v = np.array(i.get("vel_bias", z), float) + np.array(i.get("vel_drift", z), float) * t
+        ev = i.get("contact_event")
+        if ev:
+            if self.t_ev is None and F > 0.1: self.t_ev = t
+            if self.t_ev is not None: u = t - self.t_ev; k = min(1.0, u / ev.get("t_ramp", 0.1)) * (np.exp(-max(0.0, u - ev.get("t_ramp", 0.1)) / ev["tau_decay"]) if ev.get("tau_decay") else 1.0); a = a + np.radians(np.array(ev["att_deg"], float)) * k
+        return a, w, v
     def measure(self, x, F, t=0.0):
         """Noise is a deterministic function of (seed, physical time on a 5 ms grid): two controllers sampling at different rates see the same noise values at coincident times."""
         if not self.on: return x.copy(), F
-        s, r = self.SIG, np.random.default_rng([int(self.seed), int(round(t / 0.005))]).standard_normal; xm = x.copy(); xm[0:3] += s["p"] * r(3); dth = s["att"] * r(3); Q = x[3:7]
+        s, r = self.SIG, np.random.default_rng([int(self.seed), int(round(t / 0.005))]).standard_normal; xm = x.copy(); xm[0:3] += s["p"] * r(3); dth = s["att"] * r(3); ea, ew, ev_ = self.imu_error(F, t) if self.imu else (0.0, 0.0, 0.0); dth = dth + ea; Q = x[3:7]
         dq = 0.5 * np.array([-Q[1] * dth[0] - Q[2] * dth[1] - Q[3] * dth[2], Q[0] * dth[0] + Q[2] * dth[2] - Q[3] * dth[1], Q[0] * dth[1] - Q[1] * dth[2] + Q[3] * dth[0], Q[0] * dth[2] + Q[1] * dth[1] - Q[2] * dth[0]])
-        xm[3:7] = (Q + dq) / np.linalg.norm(Q + dq); xm[7:10] += s["v"] * r(3); xm[10:13] += s["w"] * r(3); xm[13:16] += s["q"] * r(3); xm[16:19] += s["qd"] * r(3); xm[19:23] += s["Om"] * r(4); return xm, F + s["F"] * r()
+        xm[3:7] = (Q + dq) / np.linalg.norm(Q + dq); xm[7:10] += s["v"] * r(3) + ev_; xm[10:13] += s["w"] * r(3) + ew; xm[13:16] += s["q"] * r(3); xm[16:19] += s["qd"] * r(3); xm[19:23] += s["Om"] * r(4); return xm, F + s["F"] * r()
 
 def initial_state(gap0=0.06, yz=(0.0, 1.04)):
     """Hover in free flight, base at its fixed reference, pad at gap0 from the wall in front of the patch centre; rotor speeds, joints and torques at the predictor's equilibrium for that pose (no wall force)."""
@@ -28,7 +37,7 @@ class Episode:
     def __init__(self, controller, path_name, seed=0, mismatch=None, T_max=40.0, free_waypoints=None, miss=None, sensors=True, record=None, x0=None, enforce_deadline=False, segment_s=None, wall_limit_s=400.0):
         self.ctrl, self.name, self.seed, self.T_max, self.miss, self.enforce = controller, path_name, seed, T_max, miss or (lambda k: False), enforce_deadline; self.wall_limit = wall_limit_s; mm = mismatch or {}; from ocrl.am3_plant import CFG; self.pl = AMPlant3(k=CFG["contact"]["k_N_m"] * mm.get("k_scale", 1.0), c=CFG["contact"]["c_Ns_m"] * mm.get("c_scale", 1.0), mu=CFG["contact"]["mu"] * mm.get("mu_scale", 1.0))
         if mm: self.pl.apply_mismatch(mm)
-        self.x0, self.u0 = initial_state() if x0 is None else x0; self.pl.set_state(self.x0); self.kin = AMPred3(); self.sens = Sensors(seed, sensors); self.record = record
+        self.x0, self.u0 = initial_state() if x0 is None else x0; self.pl.set_state(self.x0); self.kin = AMPred3(); self.sens = Sensors(seed, sensors, imu=mm.get("imu")); self.record = record
         self.p0 = np.array(self.kin.pad_f(self.x0)[0]).ravel(); self.task = Task(path_name, self.p0, free_waypoints, segment_s); self.rows = []; self.abort = None
         if hasattr(controller, "reset"): controller.reset(self.x0, self.u0, self.task)
     def gap_meas(self, xm): return WALL_X - R_PAD - float(self.kin.pad_f(xm)[0][0])

@@ -9,7 +9,7 @@ Usage: am3_failure_validate.py [--ctrl N|D] [--only <validation json whose scena
 import sys, os, json, argparse, collections
 from multiprocessing import Pool
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..")); sys.path.insert(0, os.path.dirname(__file__))
-SEEDS = (0, 1000, 2000)
+SEEDS = tuple(1000 * i for i in range(int(os.environ.get("OCRL_NSEEDS", 3))))
 
 def run1(job):
     from am3_run import make_ctrl

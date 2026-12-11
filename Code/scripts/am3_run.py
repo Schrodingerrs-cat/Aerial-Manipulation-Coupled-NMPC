@@ -6,7 +6,10 @@ from ocrl.am3_episode import Episode, initial_state
 from ocrl.am3_eval import metrics
 from ocrl.am3_pred import AMPred3
 FREE_WPS = None
+TRUTH = None          # scenario mismatch for the diagnostic true-model controller "NT" (set by am3_compare.py)
 def make_ctrl(name):
+    if name == "NT":
+        from ocrl.am3_ctrl_n import NMPC; return NMPC(truth=TRUTH, name="N_true")
     if name == "D":
         from ocrl.am3_ctrl_corr import CorrectedNMPC, ZeroCorrector; from ocrl.am3_ekf import ClassicalCorrector
         n = CorrectedNMPC(ZeroCorrector(), "D"); r = os.path.join(HERE, "..", "results", "am3_predictor", "ekf_residuals.json")
@@ -15,9 +18,20 @@ def make_ctrl(name):
         n.corrector = ClassicalCorrector(n.form.pr, n.form.step_d, q_state=qs); return n
     if name == "D_tuned":          # D with the configuration selected on the development list (scripts/am3_e11_dtune.py): q_scale 1.0, qd_scale 0.3, r_scale 1.0
         from am3_e11_dtune import ctrl_for; return ctrl_for((1.0, 0.3, 1.0))
+    if name == "D_bias":          # D_tuned configuration + attitude-bias states (ocrl/am3_ekf_bias.py)
+        import am3_e11_dtune; from ocrl.am3_ekf_bias import BiasCorrector, BiasCorrectedNMPC
+        n = BiasCorrectedNMPC(__import__("ocrl.am3_ctrl_corr", fromlist=["x"]).ZeroCorrector(), "D_bias"); d = am3_e11_dtune.ctrl_for((1.0, 0.3, 1.0)).corrector; n.corrector = BiasCorrector(n.form.pr, n.form.step_d, q_state=np.sqrt(d.Qx), q_d=np.sqrt(d.Qd), r_scale=1.0); return n
     if name.startswith("L:"):
         from stable_baselines3 import SAC, PPO; from ocrl.am3_ctrl_corr import CorrectedNMPC; from ocrl.am3_rl import PolicyCorrector
         path = os.path.join(HERE, "..", name[2:]); n = CorrectedNMPC(None, "L"); n.corrector = PolicyCorrector((PPO if "ppo_" in path else SAC).load(path, device="cpu"), n.form.pr); return n
+    if name.startswith("C:"):          # learned controller (Track C): C:<model.npz relative to Code/>
+        from ocrl.am3_ctrl_learned import LearnedController; return LearnedController(dict(np.load(os.path.join(HERE, "..", name[2:]))))
+    if name.startswith("RL:"):          # RL-trained direct-control policy: RL:<model.zip relative to Code/>
+        from stable_baselines3 import SAC; from ocrl.am3_rl_control import DirectController; return DirectController(dict(np.load(os.path.join(HERE, "..", "results", "am3_ctrlC", "c1_v1", "model.npz"))), SAC.load(os.path.join(HERE, "..", name[3:]), device="cpu"))
+    if name.startswith("CB:"):          # learned controller trained on the bias cases (bias features): CB:<model.npz>
+        from ocrl.am3_ctrl_learned import LearnedController; return LearnedController(dict(np.load(os.path.join(HERE, "..", name[3:]))), bias=True)
+    if name.startswith("NB:"):          # N with the learned attitude-bias estimator (Track B): NB:<model.npz>
+        from ocrl.am3_ctrl_bias import BiasEstimatingNMPC; return BiasEstimatingNMPC(dict(np.load(os.path.join(HERE, "..", name[3:]))), "est")
     if name == "Z":
         from ocrl.am3_ctrl_corr import CorrectedNMPC, ZeroCorrector; return CorrectedNMPC(ZeroCorrector(), "Z")
     if name == "B4": from ocrl.am3_ctrl_b_v4 import BaselineBV4; return BaselineBV4()          # archived information-sharing B v4
