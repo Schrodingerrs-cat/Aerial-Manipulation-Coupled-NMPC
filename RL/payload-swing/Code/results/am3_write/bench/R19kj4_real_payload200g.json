@@ -1,0 +1,419 @@
+{
+ "ctrl": "results/am3_rl/R19_write15drj_fromR16_s0/model_final.zip",
+ "noise": "real",
+ "dob": null,
+ "case": "payload200g",
+ "height": 0.05,
+ "speed": 0.05,
+ "sig": {
+  "p": 0.001,
+  "att": 0.008726646259971648,
+  "v": 0.01,
+  "w": 0.02,
+  "q": 0.001,
+  "qd": 0.02,
+  "Om": 5.0,
+  "F": 0.02
+ },
+ "summary": {
+  "n": 15,
+  "completed": 1,
+  "trace_rms_mean": 3.29,
+  "trace_rms_max": 3.29,
+  "drag_max": 0.0,
+  "coverage_mean": 0.732,
+  "aborts": [
+   "loss of control (failsafe): tilt 2 deg, base error 257 mm",
+   "loss of control (failsafe): tilt 25 deg, base error 256 mm",
+   "loss of control (failsafe): tilt 4 deg, base error 255 mm",
+   "loss of control (failsafe): tilt 40 deg, base error 70 mm",
+   "loss of control (failsafe): tilt 41 deg, base error 170 mm",
+   "loss of control (failsafe): tilt 41 deg, base error 50 mm",
+   "loss of control (failsafe): tilt 41 deg, base error 61 mm",
+   "loss of control (failsafe): tilt 41 deg, base error 87 mm",
+   "loss of control (failsafe): tilt 41 deg, base error 89 mm",
+   "loss of control (failsafe): tilt 42 deg, base error 122 mm",
+   "loss of control (failsafe): tilt 42 deg, base error 33 mm",
+   "loss of control (failsafe): tilt 42 deg, base error 50 mm",
+   "loss of control (failsafe): tilt 42 deg, base error 51 mm",
+   "loss of control (failsafe): tilt 43 deg, base error 195 mm"
+  ]
+ },
+ "rows": [
+  {
+   "text": "HELLO WPI",
+   "seed": 0,
+   "completed": true,
+   "abort": null,
+   "strokes": "11/11",
+   "trace_rms_mm": 3.29,
+   "trace_max_mm": 12.393,
+   "coverage": 0.732,
+   "contact": 0.9,
+   "drag": 0.0,
+   "base_max_mm": 29.01,
+   "tilt_max_deg": 9.04,
+   "time_s": 84.6,
+   "arm_rel_range_mm": [
+    76.6,
+    80.3
+   ],
+   "joint_range_deg": [
+    19.9,
+    39.2,
+    42.6
+   ],
+   "wall_s": 107
+  },
+  {
+   "text": "HELLO WPI",
+   "seed": 1,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 42 deg, base error 50 mm",
+   "strokes": "2/11",
+   "trace_rms_mm": 3.203,
+   "trace_max_mm": 5.639,
+   "coverage": 0.123,
+   "contact": 0.873,
+   "drag": 0.0,
+   "base_max_mm": 85.0,
+   "tilt_max_deg": 40.03,
+   "time_s": 21.3,
+   "arm_rel_range_mm": [
+    55.5,
+    63.6
+   ],
+   "joint_range_deg": [
+    24.1,
+    39.9,
+    42.3
+   ],
+   "wall_s": 16
+  },
+  {
+   "text": "HELLO WPI",
+   "seed": 2,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 41 deg, base error 50 mm",
+   "strokes": "2/11",
+   "trace_rms_mm": 3.163,
+   "trace_max_mm": 6.013,
+   "coverage": 0.128,
+   "contact": 0.885,
+   "drag": 0.0,
+   "base_max_mm": 47.55,
+   "tilt_max_deg": 37.62,
+   "time_s": 22.8,
+   "arm_rel_range_mm": [
+    52.3,
+    62.9
+   ],
+   "joint_range_deg": [
+    22.8,
+    40.9,
+    42.0
+   ],
+   "wall_s": 24
+  },
+  {
+   "text": "AERIAL ROBOT",
+   "seed": 0,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 43 deg, base error 195 mm",
+   "strokes": "4/16",
+   "trace_rms_mm": 3.585,
+   "trace_max_mm": 10.769,
+   "coverage": 0.154,
+   "contact": 0.86,
+   "drag": 0.0,
+   "base_max_mm": 195.25,
+   "tilt_max_deg": 39.45,
+   "time_s": 34.0,
+   "arm_rel_range_mm": [
+    70.0,
+    57.3
+   ],
+   "joint_range_deg": [
+    36.9,
+    45.4,
+    41.5
+   ],
+   "wall_s": 26
+  },
+  {
+   "text": "AERIAL ROBOT",
+   "seed": 1,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 42 deg, base error 33 mm",
+   "strokes": "4/16",
+   "trace_rms_mm": 3.982,
+   "trace_max_mm": 11.027,
+   "coverage": 0.159,
+   "contact": 0.875,
+   "drag": 0.0,
+   "base_max_mm": 57.09,
+   "tilt_max_deg": 38.64,
+   "time_s": 35.4,
+   "arm_rel_range_mm": [
+    69.0,
+    57.7
+   ],
+   "joint_range_deg": [
+    26.4,
+    41.2,
+    41.4
+   ],
+   "wall_s": 41
+  },
+  {
+   "text": "AERIAL ROBOT",
+   "seed": 2,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 40 deg, base error 70 mm",
+   "strokes": "4/16",
+   "trace_rms_mm": 3.53,
+   "trace_max_mm": 11.625,
+   "coverage": 0.151,
+   "contact": 0.863,
+   "drag": 0.0,
+   "base_max_mm": 59.61,
+   "tilt_max_deg": 36.71,
+   "time_s": 37.4,
+   "arm_rel_range_mm": [
+    67.0,
+    61.7
+   ],
+   "joint_range_deg": [
+    27.5,
+    42.0,
+    41.7
+   ],
+   "wall_s": 29
+  },
+  {
+   "text": "THE QUICK BROWN",
+   "seed": 0,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 4 deg, base error 255 mm",
+   "strokes": "16/20",
+   "trace_rms_mm": 3.797,
+   "trace_max_mm": 13.79,
+   "coverage": 0.498,
+   "contact": 0.902,
+   "drag": 0.0,
+   "base_max_mm": 245.08,
+   "tilt_max_deg": 26.19,
+   "time_s": 121.1,
+   "arm_rel_range_mm": [
+    81.7,
+    69.2
+   ],
+   "joint_range_deg": [
+    42.8,
+    39.8,
+    42.8
+   ],
+   "wall_s": 139
+  },
+  {
+   "text": "THE QUICK BROWN",
+   "seed": 1,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 41 deg, base error 87 mm",
+   "strokes": "5/20",
+   "trace_rms_mm": 3.169,
+   "trace_max_mm": 6.727,
+   "coverage": 0.112,
+   "contact": 0.874,
+   "drag": 0.0,
+   "base_max_mm": 103.04,
+   "tilt_max_deg": 39.08,
+   "time_s": 39.6,
+   "arm_rel_range_mm": [
+    74.7,
+    68.1
+   ],
+   "joint_range_deg": [
+    27.8,
+    43.4,
+    41.9
+   ],
+   "wall_s": 41
+  },
+  {
+   "text": "THE QUICK BROWN",
+   "seed": 2,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 2 deg, base error 257 mm",
+   "strokes": "5/20",
+   "trace_rms_mm": 3.06,
+   "trace_max_mm": 8.81,
+   "coverage": 0.111,
+   "contact": 0.878,
+   "drag": 0.0,
+   "base_max_mm": 242.78,
+   "tilt_max_deg": 27.65,
+   "time_s": 38.7,
+   "arm_rel_range_mm": [
+    76.1,
+    68.0
+   ],
+   "joint_range_deg": [
+    50.6,
+    39.4,
+    42.1
+   ],
+   "wall_s": 41
+  },
+  {
+   "text": "FOX JUMPS OVER",
+   "seed": 0,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 41 deg, base error 61 mm",
+   "strokes": "12/15",
+   "trace_rms_mm": 3.516,
+   "trace_max_mm": 12.281,
+   "coverage": 0.483,
+   "contact": 0.907,
+   "drag": 0.0,
+   "base_max_mm": 54.3,
+   "tilt_max_deg": 38.58,
+   "time_s": 90.1,
+   "arm_rel_range_mm": [
+    90.6,
+    72.2
+   ],
+   "joint_range_deg": [
+    26.3,
+    38.9,
+    43.1
+   ],
+   "wall_s": 85
+  },
+  {
+   "text": "FOX JUMPS OVER",
+   "seed": 1,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 42 deg, base error 122 mm",
+   "strokes": "9/15",
+   "trace_rms_mm": 3.644,
+   "trace_max_mm": 12.396,
+   "coverage": 0.395,
+   "contact": 0.91,
+   "drag": 0.0,
+   "base_max_mm": 126.66,
+   "tilt_max_deg": 39.31,
+   "time_s": 72.1,
+   "arm_rel_range_mm": [
+    75.1,
+    72.5
+   ],
+   "joint_range_deg": [
+    36.8,
+    45.7,
+    42.3
+   ],
+   "wall_s": 74
+  },
+  {
+   "text": "FOX JUMPS OVER",
+   "seed": 2,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 25 deg, base error 256 mm",
+   "strokes": "2/15",
+   "trace_rms_mm": 3.478,
+   "trace_max_mm": 9.962,
+   "coverage": 0.039,
+   "contact": 0.88,
+   "drag": 0.0,
+   "base_max_mm": 239.66,
+   "tilt_max_deg": 38.04,
+   "time_s": 19.5,
+   "arm_rel_range_mm": [
+    63.1,
+    61.1
+   ],
+   "joint_range_deg": [
+    45.1,
+    52.0,
+    42.6
+   ],
+   "wall_s": 26
+  },
+  {
+   "text": "THE LAZY DOG",
+   "seed": 0,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 42 deg, base error 51 mm",
+   "strokes": "5/16",
+   "trace_rms_mm": 3.06,
+   "trace_max_mm": 6.507,
+   "coverage": 0.153,
+   "contact": 0.871,
+   "drag": 0.0,
+   "base_max_mm": 54.83,
+   "tilt_max_deg": 39.48,
+   "time_s": 39.8,
+   "arm_rel_range_mm": [
+    78.8,
+    67.2
+   ],
+   "joint_range_deg": [
+    32.1,
+    51.0,
+    42.8
+   ],
+   "wall_s": 52
+  },
+  {
+   "text": "THE LAZY DOG",
+   "seed": 1,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 41 deg, base error 89 mm",
+   "strokes": "5/16",
+   "trace_rms_mm": 3.169,
+   "trace_max_mm": 6.722,
+   "coverage": 0.161,
+   "contact": 0.875,
+   "drag": 0.0,
+   "base_max_mm": 104.56,
+   "tilt_max_deg": 39.34,
+   "time_s": 39.6,
+   "arm_rel_range_mm": [
+    74.8,
+    68.1
+   ],
+   "joint_range_deg": [
+    27.8,
+    43.4,
+    41.9
+   ],
+   "wall_s": 47
+  },
+  {
+   "text": "THE LAZY DOG",
+   "seed": 2,
+   "completed": false,
+   "abort": "loss of control (failsafe): tilt 41 deg, base error 170 mm",
+   "strokes": "6/16",
+   "trace_rms_mm": 3.212,
+   "trace_max_mm": 9.364,
+   "coverage": 0.224,
+   "contact": 0.888,
+   "drag": 0.0,
+   "base_max_mm": 171.3,
+   "tilt_max_deg": 38.88,
+   "time_s": 48.8,
+   "arm_rel_range_mm": [
+    80.3,
+    68.0
+   ],
+   "joint_range_deg": [
+    29.1,
+    48.0,
+    42.6
+   ],
+   "wall_s": 50
+  }
+ ]
+}

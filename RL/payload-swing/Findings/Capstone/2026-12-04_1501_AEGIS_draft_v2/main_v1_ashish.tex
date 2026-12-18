@@ -1,0 +1,994 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{cleveref}
+\usepackage{placeins}
+
+\begin{document}
+
+\title{AEGIS: Payload-Aware Flight Control for Robust 
+Aerial Transportation in Gusty Environments}
+
+\author{
+\IEEEauthorblockN{Ashish Sukumar and Sahil Gajera}
+\IEEEauthorblockA{
+\textit{Department of Robotics Engineering}\\
+\textit{Worcester Polytechnic Institute}\\
+Worcester, MA, USA}
+}
+
+\maketitle
+
+\begin{abstract}
+This project presents AEGIS (Adaptive Estimation and
+Gust-resilient Integrated Stabilization), a physics-based
+controller for aerial manipulators transporting unknown
+payloads in gusty environments. The controller combines
+geometric control, online payload mass estimation,
+disturbance compensation, adaptive gains, and
+payload-aware arm control. A gradual heading recovery
+mechanism is implemented to reduce excessive yaw demands
+under strong wind disturbances. Performance was evaluated
+in MuJoCo against tuned implementations of established
+control methods. Across 1,600 matched missions with
+payloads of 0.2--0.4~kg and wind disturbances of
+2.07--4.14~m/s RMS, AEGIS achieved a delivery success
+rate of 75.1\%, compared with 55.4\% for L1 adaptive
+control and 62.4\% for nonlinear model predictive control
+with shared mass handling. These results demonstrate
+improved transportation reliability within the evaluated
+operating conditions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Aerial manipulation, adaptive control, geometric control,
+payload estimation, disturbance rejection, aerial
+transportation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Aerial manipulators combine the mobility of unmanned
+aerial vehicles (UAVs) with the ability to interact with
+and transport objects. Unlike conventional quadrotors,
+their dynamics change with manipulator configuration
+and payload mass. External disturbances further
+complicate flight control, particularly when the
+vehicle must maintain trajectory accuracy while limiting
+payload acceleration \cite{ruggiero2018,ollero2022}.
+
+Existing research has addressed these challenges through
+geometric control, adaptive parameter estimation,
+model predictive control, and learning-based disturbance
+compensation \cite{lee2010,neuralfly2022}. Although these
+methods address trajectory tracking and disturbance
+rejection, transportation also requires consideration
+of payload motion, changing inertia, and actuator
+limitations.
+
+In this project, AEGIS was developed for a quadrotor
+equipped with a four-joint robotic arm. The controller
+estimates payload mass and external disturbances during
+flight, adjusts control parameters and arm configuration,
+and limits commanded acceleration during transportation.
+Gradual heading recovery is introduced to address the
+limited yaw authority of the vehicle under strong gusts.
+
+The objective of this study is to evaluate whether
+integrating these mechanisms improves transportation
+reliability compared with established control methods,
+identify the operating conditions where AEGIS provides
+an advantage, and assess the limitations and potential
+for further development.
+
+
+
+\section{Methodology}
+
+\subsection{System Dynamics}
+
+The aerial manipulator consists of a quadrotor and a
+four-joint robotic arm with a combined unloaded mass
+of $M_r=1.52$~kg. Let $m_p$ denote the unknown payload
+mass and $\hat{m}_p$ its estimate. The estimated total
+mass is $m=M_r+\hat{m}_p$.
+
+Let $x,v\in\mathbb{R}^3$ denote the position and velocity
+of the combined center of mass (CoM), $R\in SO(3)$ the
+body-to-inertial rotation matrix, and $\Omega$ the body
+angular velocity. The translational dynamics are
+
+\begin{align}
+    \dot{x}&=v,\\
+    m_{\mathrm{true}}\dot{v}
+    &=fRe_3-m_{\mathrm{true}}ge_3+F_w,
+    \label{eq:translation}
+\end{align}
+
+where $m_{\mathrm{true}}=M_r+m_p$, $f$ is the total
+thrust, $e_3=[0\;0\;1]^T$, and $F_w$ is the external
+wind force. The combined inertia $J_c(q,\hat{m}_p)$
+and CoM offset $r_c(q,\hat{m}_p)$ are evaluated from
+the robot model using the current arm configuration
+$q$ and estimated payload mass.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/fig01_aerial_manipulator_geometry_side_view.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{figures/fig02a_sim_model_render_carrying_pose.png}
+\caption{Aerial manipulator geometry (left) and simulated carrying configuration (right).}
+\label{fig:robot_geometry}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig03_aegis_controller_architecture.pdf}
+\caption{AEGIS controller architecture.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Geometric Flight Control}
+
+The controller follows the geometric formulation
+on $SE(3)$ \cite{lee2010}. For the desired position
+$x_d$ and velocity $v_d$, the tracking errors are
+
+\begin{equation}
+    e_x=x-x_d,\qquad e_v=v-v_d.
+\end{equation}
+
+The desired inertial force and position gains are
+
+\begin{align}
+    A&=-k_xe_x-k_ve_v+mge_3+ma_{\mathrm{cmd}},\\
+    k_x&=m\omega_x^2,\qquad
+    k_v=2m\zeta_x\omega_x,
+\end{align}
+
+where $\omega_x=2.2$~rad/s and $\zeta_x=0.9$.
+Scaling the gains with mass maintains the nominal
+position-error dynamics as the payload changes.
+
+The thrust and desired attitude are obtained from
+
+\begin{align}
+    f&=A^TRe_3,\qquad b_{3d}=\frac{A}{\|A\|},\\
+    b_{1c}&=[\cos\psi_{\mathrm{cmd}}\;
+    \sin\psi_{\mathrm{cmd}}\;0]^T,\\
+    b_{2d}&=\frac{b_{3d}\times b_{1c}}
+    {\|b_{3d}\times b_{1c}\|},\\
+    R_d&=[b_{2d}\times b_{3d}\;\;b_{2d}\;\;b_{3d}].
+\end{align}
+
+The attitude error and commanded moment are
+
+\begin{align}
+    e_R&=\frac{1}{2}(R_d^TR-R^TR_d)^\vee,\\
+    M&=-K_Re_R-K_\Omega\Omega
+    +\Omega\times J_c\Omega \nonumber\\
+    &\quad+r_c\times fe_3+M_h
+    -\frac{k_{R,z}}{t_i}I_\psi e_3.
+    \label{eq:moment}
+\end{align}
+
+The additional moment terms compensate for the
+CoM offset, planned manipulator motion, and
+accumulated heading error.
+
+\subsection{Payload Mass Estimation}
+
+The payload mass is estimated using the difference
+between measured and predicted unloaded joint
+torques. Let
+
+\begin{equation}
+    r_k=\tau_{\mathrm{meas},k}-\tau_{\mathrm{arm},k}
+\end{equation}
+
+be the torque residual, and let $\phi_k$ denote the
+predicted torque contribution of a unit payload
+mass. Minimizing the squared residual gives
+
+\begin{equation}
+    \boxed{
+    \hat{m}_w=
+    \frac{\sum_k\phi_k^Tr_k}
+    {\sum_k\phi_k^T\phi_k}.
+    }
+    \label{eq:mass_estimation}
+\end{equation}
+
+The estimator uses shoulder, elbow, and wrist
+measurements over a 1~s window and updates the
+controller mass at 10~Hz.
+
+A temporary mass prior provides immediate load
+compensation following payload acquisition:
+
+\begin{equation}
+    \hat{m}_p(t)=
+    \begin{cases}
+        0, & t<5,\\
+        0.3, & 5\leq t<5.6,\\
+        \hat{m}_w(t), & t\geq5.6.
+    \end{cases}
+\end{equation}
+
+The prior provides immediate compensation while delaying
+use of the mass estimate until after the grasp transient.
+
+\subsection{Disturbance Estimation and Adaptive Gains}
+
+External forces are estimated using a momentum-based
+disturbance observer \cite{ruggiero2014impedance}.
+For constant estimated mass between updates,
+
+\begin{equation}
+\begin{aligned}
+    \hat{F}_w=k_o\Bigg[mv-p_0-
+    \int_0^t\Big(&Re_3\hat{f}_r-mge_3\\
+    &+\hat{F}_w\Big)d\tau\Bigg],
+\end{aligned}
+\end{equation}
+
+where $k_o=2.8827$~s$^{-1}$, $\hat{f}_r$ is the
+predicted rotor thrust, and $p_0$ is the momentum
+initialization term. The estimate is bounded by
+$\|\hat{F}_w\|\leq0.5mg$. When the mass estimate
+changes by $\Delta m$, the observer is corrected
+using $p_0\leftarrow p_0+\Delta m\,v$.
+
+The disturbance estimate is also used to adjust
+the attitude-control bandwidth. A normalized gust
+intensity is obtained from
+
+\begin{align}
+    2\dot{\bar{g}}_2
+    &=\|\hat{F}_{w,xy}\|^2-\bar{g}_2,\\
+    \gamma&=\operatorname{clip}
+    \left(\frac{\sqrt{\bar{g}_2}}{0.0324mg},0,1\right).
+\end{align}
+
+The payload-dependent bandwidth is
+
+\begin{equation}
+    \omega_p=\operatorname{clip}
+    \left(10\sqrt{
+    \frac{m/J_{c,yy}}{(m/J_{c,yy})_0}},5,10\right).
+\end{equation}
+
+During transportation, the roll and pitch bandwidth
+is adjusted according to
+
+\begin{equation}
+    \omega_a=\operatorname{clip}
+    \left(\omega_p+(\omega_g-\omega_p)\gamma,4,12\right),
+\end{equation}
+
+where $\omega_g=8.8835$~rad/s. The attitude gains
+follow the second-order response relationships
+
+\begin{equation}
+    K_{R,ii}=J_{c,ii}\omega_i^2,\qquad
+    K_{\Omega,ii}=2\zeta_RJ_{c,ii}\omega_i,
+\end{equation}
+
+with $\zeta_R=0.8$. The yaw bandwidth is scaled
+separately, and gust-dependent gain adjustments
+during transportation are applied to roll and pitch.
+
+This allows the controller to respond to changing
+disturbances and inertia without using a fixed
+attitude gain throughout the mission.
+
+\subsection{Payload-Aware Manipulator Control}
+
+The approximate horizontal CoM offset is
+
+\begin{equation}
+    d_c=\frac{(S_{\mathrm{arm}}+\hat{m}_ps_e)
+    \sin\phi_a}{M_r+\hat{m}_p},
+\end{equation}
+
+where $S_{\mathrm{arm}}=0.0675$~kg\,m and
+$s_e=0.325$~m. Restricting the nominal offset to
+$D_{\mathrm{lim}}=0.06$~m gives the reach limit
+
+\begin{equation}
+\begin{aligned}
+    \phi_{\max}=\operatorname{clip}\Bigg[
+    \sin^{-1}\left(\min\left(
+    1,\frac{D_{\mathrm{lim}}m}
+    {S_{\mathrm{arm}}+\hat{m}_ps_e}
+    \right)\right),\\
+    0.3,\frac{\pi}{2}\Bigg].
+\end{aligned}
+\end{equation}
+
+The joint references are passed through a critically
+damped second-order filter with a bandwidth of
+8~rad/s to prevent abrupt configuration changes.
+
+The joint control law is
+
+\begin{equation}
+    \tau_j=K_j(q_{d,j}-q_j)
+    +D_j(\dot{q}_{d,j}-\dot{q}_j)+g_j(q,\hat{m}_p),
+\end{equation}
+
+where the shoulder, elbow, and wrist damping
+coefficients are calculated as
+
+\begin{equation}
+    \boxed{
+    D_j=\max\left(D_{j,0},
+    2\zeta_q\sqrt{K_jI_j}\right).
+    }
+\end{equation}
+
+Here, $\zeta_q=0.8007$ and $I_j$ is the effective
+joint inertia. The damping therefore increases
+with the estimated load, reducing arm oscillation.
+
+Planned arm motion is compensated in the flight
+controller through
+
+\begin{equation}
+    M_h=\dot{J}_{\mathrm{plan}}\Omega+
+    R^T\dot{H}_{\mathrm{arm}},
+\end{equation}
+
+where the derivatives are evaluated using finite
+differences of the planned manipulator motion.
+
+\subsection{Acceleration Limiting}
+
+During transportation, aggressive corrective
+accelerations can increase payload motion. The
+unconstrained acceleration command is
+
+\begin{equation}
+    u_a=a_d-\frac{\hat{F}_w}{m}
+    -\frac{k_xe_x+k_ve_v}{m}-k_iI_x,
+\end{equation}
+
+where $I_x$ is the horizontal position-error
+integral and $k_i=4$~s$^{-3}$.
+
+The horizontal component is limited to $0.4g$:
+
+\begin{equation}
+    \boxed{
+    u_{a,xy}^{\mathrm{lim}}=
+    u_{a,xy}\min\left(1,
+    \frac{0.4g}{\|u_{a,xy}\|}\right).
+    }
+\end{equation}
+
+The expression is interpreted as zero when the
+horizontal command is zero. The vertical component
+is unchanged, and the resulting desired force is
+
+\begin{equation}
+    A=m(ge_3+u_a^{\mathrm{lim}}).
+\end{equation}
+
+Thus, the limit applies to the combined position
+feedback, feedforward, and disturbance compensation
+rather than only the reference acceleration.
+It does not directly constrain the actual
+end-effector acceleration.
+
+\subsection{Heading Recovery and Rotor Allocation}
+
+Wind acting on the quadrotor body generates a
+moment about the displaced CoM:
+
+\begin{equation}
+    M_w=-r_c\times R^TF_w.
+\end{equation}
+
+A wind-aware heading reference reduces this moment
+by orienting the CoM offset upwind. When the filtered
+disturbance exceeds $0.06mg$, the target heading is
+
+\begin{equation}
+    \psi_t=\operatorname{wrap}
+    \left[\operatorname{atan2}(-\bar{F}_{w,y},
+    -\bar{F}_{w,x})-\alpha\right],
+\end{equation}
+
+where $\alpha$ is the horizontal CoM offset angle.
+Otherwise, the nominal heading is used.
+
+Large heading errors can demand more yaw torque
+than the rotors can provide. A gradual heading
+recovery mechanism modifies the reference using
+a reference-governor approach
+\cite{garone2017governors,trakas2023governor}:
+
+\begin{equation}
+    \boxed{
+    \psi_t'=\operatorname{wrap}\left[
+    \psi+\operatorname{clip}
+    \big(\operatorname{wrap}(\psi_t-\psi),
+    -60^\circ,60^\circ\big)\right].
+    }
+    \label{eq:heading_governor}
+\end{equation}
+
+The resulting heading command is rate-limited
+to $45^\circ$/s. A bounded heading integral
+provides additional correction through
+\eqref{eq:moment}.
+
+The rotor thrusts are allocated according to
+
+\begin{equation}
+    [f\;M_x\;M_y\;M_z]^T=\Gamma u,
+    \qquad 0\leq u_i\leq10~\mathrm{N},
+\end{equation}
+
+where $\Gamma$ is the rotor allocation matrix.
+Thrust, roll, and pitch are prioritized before
+yaw. Although the maximum theoretical yaw moment
+is $0.32$~N\,m, the available moment decreases
+when the other axes require corrective action.
+
+Gradual heading recovery reduces the demand placed
+on the limited yaw authority without modifying
+the physical actuator constraints.
+
+
+
+\section{Experimental Evaluation and Results}
+
+\subsection{Experimental Conditions}
+
+The controllers were evaluated in MuJoCo
+\cite{todorov2012mujoco} using straight-line and
+three-dimensional zigzag trajectories. The simulation
+included actuator limitations, sensor noise, estimation
+delay, wind disturbances, and randomized physical
+parameters.
+
+The straight-line trajectory covers 4.75~m at
+0.25~m/s, while the zigzag covers 13.65~m at an
+average velocity of 0.74~m/s while moving.
+The payload is attached at $t=5$~s and transported
+for the remainder of the 20~s mission.
+
+\begin{table}[!t]
+\centering
+\caption{Experimental Conditions}
+\label{tab:experiment_conditions}
+\begin{tabular}{ll}
+\toprule
+Parameter & Value \\
+\midrule
+Unloaded robot mass & 1.52~kg \\
+Payload mass & 0.20--0.40~kg \\
+Payload increment & 0.05~kg \\
+Wind intensity (RMS) & 2.07--4.14~m/s \\
+Gust levels & 4 \\
+Trajectories & Line, zigzag \\
+Mission duration & 20~s \\
+Payload acquisition & 5~s \\
+Control frequency & 500~Hz \\
+Logging frequency & 100~Hz \\
+State-estimation delay & 10~ms \\
+Primary test missions & 1,600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Wind disturbances were generated using an
+Ornstein--Uhlenbeck stochastic process. The evaluated
+operating range was identified during development
+and subsequently tested using reserved random seeds.
+
+\subsection{Performance Evaluation Criteria}
+
+A successful delivery requires satisfaction of all
+the following conditions:
+
+\begin{enumerate}
+    \item Mission completion without ground contact
+    or numerical instability.
+    \item Vehicle tilt not exceeding $100^\circ$.
+    \item Position tracking error not exceeding 1~m.
+    \item No payload acceleration above $0.5g$ for
+    five consecutive samples at 100~Hz (50~ms).
+\end{enumerate}
+
+The delivery success rate is calculated as
+
+\begin{equation}
+    \boxed{
+    P_{\mathrm{delivery}}=
+    \frac{N_{\mathrm{delivered}}}{N_{\mathrm{total}}}
+    \times100\%.
+    }
+\end{equation}
+
+Trajectory tracking accuracy is evaluated separately:
+
+\begin{equation}
+    \mathrm{RMSE}=
+    \sqrt{\frac{1}{N_s}
+    \sum_{k=1}^{N_s}\|x_k-x_{d,k}\|^2},
+\end{equation}
+
+where $N_s$ denotes the recorded samples after the
+initial 2~s of the mission.
+
+The acceleration criterion serves as a payload
+retention proxy rather than a measurement of actual
+slipping, since the simulated payload is rigidly
+attached to the end-effector.
+
+\subsection{Benchmark Controllers and Test Procedure}
+
+AEGIS was compared against adapted implementations
+of $\mathcal{L}_1$ adaptive control
+\cite{wu2025l1quad}, NMPC with disturbance observation
+\cite{kamel2017mpc}, incremental nonlinear dynamic
+inversion (INDI) \cite{smeur2016indi,smeur2018cascaded},
+Neural-Fly-based disturbance compensation
+\cite{neuralfly2022}, and PID+I control.
+
+Each method replaces the outer-loop controller
+within the same aerial manipulation framework,
+sharing the attitude controller, arm damping,
+heading logic, and rotor allocation. Each method
+was evaluated with and without the shared AEGIS
+mass-handling mechanism, producing ten competing
+configurations.
+
+Controller tuning consisted of 40 candidate
+configurations evaluated on 60 development
+missions each. Following tuning, the parameters
+and evaluation criteria were fixed before testing
+on reserved seeds.
+
+Five payload masses, four wind intensities, 40
+seeds per mass--wind combination, and two
+trajectories produced
+
+\begin{equation}
+    N=5\times4\times40\times2=1600
+\end{equation}
+
+primary missions. AEGIS and the two principal
+comparators were evaluated on all 1,600 missions.
+The remaining configurations were evaluated on
+balanced subsets of 800 missions.
+
+Matched comparisons used identical disturbance
+realizations, payloads, trajectories, and physical
+parameter variations. Statistical significance was
+evaluated using clustered McNemar tests
+\cite{durkalski2003clustered}, seed-cluster bootstrap
+confidence intervals, and Holm correction
+\cite{holm1979simple}.
+
+\subsection{Overall Delivery Performance}
+
+AEGIS successfully delivered 1,201 of the 1,600
+payloads, corresponding to a delivery success rate
+of 75.1\%. The results for all competing configurations are shown in Fig.~\ref{fig:delivery_comparison}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]
+{figures/fig05_delivery_success_all_configurations.pdf}
+\caption{Delivery success rates of AEGIS and the ten
+competing configurations. }
+\label{fig:delivery_comparison}
+\end{figure}
+
+AEGIS improved delivery by 19.7 percentage points
+over $\mathcal{L}_1$ adaptive control and by 12.7
+percentage points over NMPC-DOB with shared mass
+handling. The corresponding 95\% confidence intervals
+were [17.3, 22.1] and [10.4, 15.1] percentage points,
+respectively.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]
+{figures/fig06_paired_delivery_differences_95ci.pdf}
+\caption{Paired delivery-rate differences with 95\%
+seed-cluster bootstrap confidence intervals.
+Positive values favor AEGIS.}
+\label{fig:paired_effects}
+\end{figure}
+
+The matched comparisons remained statistically
+significant following multiple-comparison
+correction. The results indicate that the observed
+advantage cannot be attributed solely to the
+additional mass-handling mechanism.
+
+\subsection{Effect of Wind Intensity and Payload Mass}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]
+{figures/fig07_delivery_vs_wind_intensity.pdf}
+\caption{Delivery success under increasing RMS wind
+intensity.}
+\label{fig:wind_performance}
+\end{figure}
+
+Delivery reliability decreased with increasing wind
+intensity for all controllers. AEGIS achieved
+98.5\% delivery at 2.07~m/s RMS and 44.0\% at
+4.14~m/s RMS. At the highest wind intensity,
+$\mathcal{L}_1$ and NMPC-DOB with shared mass
+handling achieved 22.5\% and 24.8\%, respectively.
+
+The estimated wind intensity corresponding to
+90\% delivery for AEGIS was 2.75~m/s RMS, with
+a 95\% confidence interval of [2.64, 2.86]~m/s.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]
+{figures/fig08_delivery_vs_payload_mass.pdf}
+\caption{Delivery success as a function of payload
+mass, pooled across the evaluated gust intensities.}
+\label{fig:payload_performance}
+\end{figure}
+
+The relative advantage of AEGIS was generally
+greater for heavier payloads, where changes in
+inertia and CoM have a larger influence on the
+vehicle dynamics. The advantage was smaller at
+0.20~kg. These mass-specific comparisons are
+descriptive and do not establish superiority
+at every individual payload mass.
+
+\subsection{Trajectory Tracking and Mission Outcomes}
+
+AEGIS achieved delivery success rates of 86.3\%
+and 63.9\% on the straight-line and zigzag
+trajectories, respectively. The lower zigzag
+delivery rate is consistent with its greater
+velocity and changes in direction.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]
+{figures/fig10_tracking_rmse_comparison.pdf}
+\caption{Median position-tracking RMSE across
+completed missions.}
+\label{fig:tracking_comparison}
+\end{figure}
+
+For completed missions, the median tracking RMSE
+was 16.1~cm for AEGIS, compared with 21.1~cm for
+$\mathcal{L}_1$ adaptive control and 27.3~cm for
+NMPC-DOB with shared mass handling.
+
+Although AEGIS achieved a mission completion rate
+of 90.1\%, only 75.1\% satisfied all delivery
+conditions. This difference demonstrates the
+importance of evaluating payload acceleration in
+addition to trajectory tracking.
+
+The results establish improved transportation
+reliability within the evaluated simulation
+conditions. They do not establish universal
+superiority over the original published control
+systems or guarantee physical payload retention.
+
+
+
+
+
+% =============================================
+% REMAINING REPORT SECTIONS
+% =============================================
+% \section{Discussion and Research Novelty}
+% \section{Limitations and Future Work}
+% \section{Conclusion}
+
+\begin{thebibliography}{99}
+
+% =============================================
+% AERIAL MANIPULATION AND FOUNDATIONAL RESEARCH
+% =============================================
+
+\bibitem{ruggiero2018}
+F. Ruggiero, V. Lippiello, and A. Ollero,
+``Aerial manipulation: A literature review,''
+\emph{IEEE Robotics and Automation Letters},
+vol. 3, no. 3, pp. 1957--1964, 2018.
+
+\bibitem{ollero2022}
+A. Ollero, M. Tognon, A. Su{\'a}rez, D. Lee, 
+and A. Franchi,
+``Past, present, and future of aerial robotic manipulators,''
+\emph{IEEE Transactions on Robotics},
+vol. 38, no. 1, pp. 626--645, 2022.
+
+\bibitem{mellinger2011grasping}
+D. Mellinger, Q. Lindsey, M. Shomin, and V. Kumar,
+``Design, modeling, estimation and control for aerial 
+grasping and manipulation,''
+in \emph{Proc. IEEE/RSJ International Conference on
+Intelligent Robots and Systems (IROS)},
+2011, pp. 2668--2673.
+
+
+% =============================================
+% UNKNOWN PAYLOAD AND INERTIA ESTIMATION
+% =============================================
+
+\bibitem{lee2015payload}
+H. Lee, S. Kim, and H. J. Kim,
+``Control of an aerial manipulator using on-line
+parameter estimator for an unknown payload,''
+in \emph{Proc. IEEE International Conference on
+Automation Science and Engineering (CASE)}, 2015.
+
+\bibitem{wuest2019online}
+V. W{\"u}est, V. Kumar, and G. Loianno,
+``Online estimation of geometric and inertia parameters
+for multirotor aerial vehicles,''
+in \emph{Proc. IEEE International Conference on
+Robotics and Automation (ICRA)},
+2019, pp. 1884--1890.
+
+\bibitem{ye2026flyaware}
+B. Ye, N. Fan, Z. Fan, W. Deng, H. Chen, Q. Chen,
+and X. Lyu,
+``FlyAware: Inertia-aware aerial manipulation via
+vision-based estimation and post-grasp adaptation,''
+\emph{IEEE Robotics and Automation Letters},
+vol. 11, no. 3, pp. 3780--3787, 2026.
+
+
+% =============================================
+% GEOMETRIC CONTROL AND QUADROTOR DYNAMICS
+% =============================================
+
+\bibitem{lee2010}
+T. Lee, M. Leok, and N. H. McClamroch,
+``Geometric tracking control of a quadrotor UAV
+on SE(3),''
+in \emph{Proc. 49th IEEE Conference on Decision
+and Control (CDC)},
+2010, pp. 5420--5425.
+
+\bibitem{mahony2012multirotor}
+R. Mahony, V. Kumar, and P. Corke,
+``Multirotor aerial vehicles: Modeling, estimation,
+and control of quadrotor,''
+\emph{IEEE Robotics \& Automation Magazine},
+vol. 19, no. 3, pp. 20--32, 2012.
+
+
+% =============================================
+% DISTURBANCE OBSERVERS AND WIND REJECTION
+% =============================================
+
+\bibitem{ruggiero2014impedance}
+F. Ruggiero, J. Cacace, H. Sadeghian, and V. Lippiello,
+``Impedance control of VToL UAVs with a momentum-based
+external generalized forces estimator,''
+in \emph{Proc. IEEE International Conference on
+Robotics and Automation (ICRA)},
+2014, pp. 2093--2099.
+
+\bibitem{tomic2017wrench}
+T. Tomi{\'c}, C. Ott, and S. Haddadin,
+``External wrench estimation, collision detection,
+and reflex reaction for flying robots,''
+\emph{IEEE Transactions on Robotics},
+vol. 33, no. 6, pp. 1467--1482, 2017.
+
+\bibitem{zhang2019windgrasp}
+G. Zhang, Y. He, B. Dai, F. Gu, L. Yang, J. Han,
+and G. Liu,
+``Aerial grasping of an object in the strong wind:
+Robust control of an aerial manipulator,''
+\emph{Applied Sciences},
+vol. 9, no. 11, Art. no. 2230, 2019.
+
+
+% =============================================
+% INCREMENTAL NONLINEAR DYNAMIC INVERSION (INDI)
+% =============================================
+
+\bibitem{smeur2016indi}
+E. J. J. Smeur, Q. Chu, and G. C. H. E. de Croon,
+``Adaptive incremental nonlinear dynamic inversion
+for attitude control of micro air vehicles,''
+\emph{Journal of Guidance, Control, and Dynamics},
+vol. 39, no. 3, pp. 450--461, 2016.
+
+\bibitem{smeur2018cascaded}
+E. J. J. Smeur, G. C. H. E. de Croon, and Q. Chu,
+``Cascaded incremental nonlinear dynamic inversion
+for MAV disturbance rejection,''
+\emph{Control Engineering Practice},
+vol. 73, pp. 79--90, 2018.
+
+\bibitem{tal2021indi}
+E. Tal and S. Karaman,
+``Accurate tracking of aggressive quadrotor trajectories
+using incremental nonlinear dynamic inversion and
+differential flatness,''
+\emph{IEEE Transactions on Control Systems Technology},
+vol. 29, no. 3, 2021.
+
+
+% =============================================
+% L1 ADAPTIVE CONTROL
+% =============================================
+
+\bibitem{hovakimyan2010l1}
+N. Hovakimyan and C. Cao,
+\emph{$\mathcal{L}_1$ Adaptive Control Theory:
+Guaranteed Robustness with Fast Adaptation}.
+Philadelphia, PA, USA: SIAM, 2010.
+
+\bibitem{wu2025l1quad}
+Z. Wu, S. Cheng, P. Zhao, A. Gahlawat,
+K. A. Ackerman, A. Lakshmanan, C. Yang,
+J. Yu, and N. Hovakimyan,
+``$\mathcal{L}_1$Quad: $\mathcal{L}_1$ adaptive
+augmentation of geometric control for agile
+quadrotors with performance guarantees,''
+\emph{IEEE Transactions on Control Systems Technology},
+vol. 33, no. 2, pp. 597--612, 2025.
+
+\bibitem{hanover2022l1mpc}
+D. Hanover, P. Foehn, S. Sun, E. Kaufmann,
+and D. Scaramuzza,
+``Performance, precision, and payloads:
+Adaptive nonlinear MPC for quadrotors,''
+\emph{IEEE Robotics and Automation Letters},
+vol. 7, no. 2, pp. 690--697, 2022.
+
+
+% =============================================
+% LEARNING-BASED DISTURBANCE COMPENSATION
+% =============================================
+
+\bibitem{neuralfly2022}
+M. O'Connell, G. Shi, X. Shi, K. Azizzadenesheli,
+A. Anandkumar, Y. Yue, and S.-J. Chung,
+``Neural-Fly enables rapid learning for agile
+flight in strong winds,''
+\emph{Science Robotics},
+vol. 7, no. 66, Art. no. eabm6597, 2022.
+
+
+% =============================================
+% MODEL PREDICTIVE CONTROL (MPC / NMPC)
+% =============================================
+
+\bibitem{kamel2017mpc}
+M. Kamel, M. Burri, and R. Siegwart,
+``Linear vs nonlinear MPC for trajectory tracking
+applied to rotary wing micro aerial vehicles,''
+\emph{IFAC-PapersOnLine},
+vol. 50, no. 1, pp. 3463--3469, 2017.
+
+\bibitem{emami2021mpc}
+S. A. Emami and A. Banazadeh,
+``Simultaneous trajectory tracking and aerial
+manipulation using a multi-stage model predictive
+control,''
+\emph{Aerospace Science and Technology},
+vol. 112, Art. no. 106573, 2021.
+
+\bibitem{cheung2024dompc}
+H. C. Cheung et al.,
+``Aerial grasping with soft aerial vehicle using
+disturbance observer-based model predictive control,''
+arXiv:2409.14115, 2024.
+
+
+% =============================================
+% WHOLE-BODY AERIAL MANIPULATION
+% =============================================
+
+\bibitem{deng2025whole}
+W. Deng, H. Chen, B. Ye, H. Chen, Z. Li,
+and X. Lyu,
+``Whole-body integrated motion planning for
+aerial manipulators,''
+\emph{IEEE Transactions on Robotics},
+vol. 41, pp. 6661--6679, 2025.
+
+
+% =============================================
+% HEADING CONTROL AND REFERENCE GOVERNORS
+% =============================================
+
+\bibitem{brescianini2020tilt}
+D. Brescianini and R. D'Andrea,
+``Tilt-prioritized quadrocopter attitude control,''
+\emph{IEEE Transactions on Control Systems Technology},
+2020.
+
+\bibitem{garone2017governors}
+E. Garone, S. Di Cairano, and I. Kolmanovsky,
+``Reference and command governors for systems with
+constraints: A survey on theory and applications,''
+\emph{Automatica},
+vol. 75, pp. 306--328, 2017.
+
+\bibitem{trakas2023governor}
+P. S. Trakas, A. Tantoulas, and C. P. Bechlioulis,
+``A reference governor with adaptive performance
+for quadrotors under safety constraints,''
+\emph{Machines},
+vol. 11, no. 11, Art. no. 984, 2023.
+
+
+% =============================================
+% EXTERNAL BENCHMARKS
+% =============================================
+
+\bibitem{zhang2025aqb}
+D. Zhang, R. Tao, S. Cheng, N. Hovakimyan,
+and M. W. Mueller,
+``A simulation evaluation suite for robust
+adaptive quadcopter control,''
+arXiv:2510.03471, 2025.
+
+\bibitem{wang2026ambench}
+Y. Wang, D. Lee, X. Guo, Y. Zhan, Y. Jiang,
+B. Saravanan, M. Cao, J. Xie, C. Mao,
+S. Scherer, J. Geng, and G. Shi,
+``AM-Bench: A modular simulation suite and benchmark
+for aerial manipulation policy learning,''
+CoRL, arXiv:2609.00641, 2026.
+[Online]. Available: https://ambench.github.io/
+
+
+% =============================================
+% SIMULATION ENVIRONMENT
+% =============================================
+
+\bibitem{todorov2012mujoco}
+E. Todorov, T. Erez, and Y. Tassa,
+``MuJoCo: A physics engine for model-based control,''
+in \emph{Proc. IEEE/RSJ International Conference on
+Intelligent Robots and Systems (IROS)},
+2012, pp. 5026--5033.
+
+
+% =============================================
+% STATISTICAL EVALUATION
+% =============================================
+
+\bibitem{durkalski2003clustered}
+V. L. Durkalski, Y. Y. Palesch, S. R. Lipsitz,
+and P. F. Rust,
+``Analysis of clustered matched-pair data,''
+\emph{Statistics in Medicine},
+vol. 22, no. 15, pp. 2417--2428, 2003.
+
+\bibitem{holm1979simple}
+S. Holm,
+``A simple sequentially rejective multiple
+test procedure,''
+\emph{Scandinavian Journal of Statistics},
+vol. 6, no. 2, pp. 65--70, 1979.
+
+\end{thebibliography}
+
+\end{document}
